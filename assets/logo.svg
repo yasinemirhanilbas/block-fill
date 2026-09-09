@@ -1,0 +1,32 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="crystalGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bffaf3"/>
+      <stop offset="55%" stop-color="#6be7db"/>
+      <stop offset="100%" stop-color="#3d8a82"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- five puzzle blocks, plus/cross arrangement -->
+  <g>
+    <rect x="374" y="56" width="276" height="276" rx="61" fill="#a855e8"/>
+    <rect x="56" y="374" width="276" height="276" rx="61" fill="#3d84e8"/>
+    <rect x="374" y="374" width="276" height="276" rx="61" fill="#3dd97a"/>
+    <rect x="691" y="374" width="276" height="276" rx="61" fill="#f0973d"/>
+    <rect x="374" y="691" width="276" height="276" rx="61" fill="#e8478f"/>
+  </g>
+
+  <!-- crystal, nested inside the center block -->
+  <g filter="url(#glow)">
+    <polygon points="452,405 572,405 620,476 512,620 405,476" fill="url(#crystalGrad)" stroke="#0b0812" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="452,405 512,620 405,476" fill="#ffffff" opacity="0.12"/>
+    <polygon points="452,405 620,476 512,498 405,476" fill="#ffffff" opacity="0.28"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+node_modules/
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/.idea/
+android/*.jks
+android/*.keystore
+ios/App/Pods/
+ios/App/output/
+.DS_Store
+
+# Generated copies of index.html — index.html is the single source of truth,
+# regenerate these with `npm run cap:sync` (CI should run this before building).
+www/
+android/app/src/main/assets/public/
+ios/App/App/public/
+
+.claude/
