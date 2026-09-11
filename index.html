@@ -259,6 +259,10 @@
   .hud-stat.center .hud-value{ font-size:32px; color:var(--crystal); text-shadow:0 0 18px color-mix(in srgb, var(--crystal) 55%, transparent); }
   .hud-value.crystal-value{ display:flex; align-items:center; gap:5px; color:var(--crystal); }
   .hud-value.crystal-value svg{ width:15px; height:15px; flex:none; }
+  .hud-value.score-pop{ animation:scorePop .32s cubic-bezier(.3,1.6,.4,1); }
+  @keyframes scorePop{
+    0%{ transform:scale(1); } 45%{ transform:scale(1.3); } 100%{ transform:scale(1); }
+  }
 
   .daily-target{
     display:flex; align-items:center; justify-content:center; gap:5px;
@@ -295,6 +299,11 @@
     box-shadow:0 0 0 1px rgba(0,0,0,.5) inset, 0 10px 26px rgba(0,0,0,.55) inset;
     padding:10px;
   }
+  .well.perfect-flash{ animation:perfectFlash .65s ease; }
+  @keyframes perfectFlash{
+    0%,100%{ box-shadow:0 0 0 1px rgba(0,0,0,.5) inset, 0 10px 26px rgba(0,0,0,.55) inset; }
+    35%{ box-shadow:0 0 46px 10px color-mix(in srgb, var(--crystal) 70%, transparent), 0 0 0 1px rgba(0,0,0,.5) inset; }
+  }
 
   .board{
     display:grid;
@@ -317,6 +326,12 @@
     0%{ opacity:1; transform:scale(1); }
     100%{ opacity:0; transform:scale(.22); }
   }
+  .cell.placed-bounce{ animation:placedBounce .28s cubic-bezier(.3,1.6,.4,1); }
+  @keyframes placedBounce{
+    0%{ transform:scale(.6); }
+    60%{ transform:scale(1.1); }
+    100%{ transform:scale(1); }
+  }
   .cell.preview-ok{ background:color-mix(in srgb, var(--crystal) 55%, var(--bg-well)); }
   .cell.preview-bad{ background:color-mix(in srgb, var(--danger) 45%, var(--bg-well)); }
   .cell.preview-zone{
@@ -336,51 +351,141 @@
     display:flex; align-items:center; justify-content:center;
     pointer-events:none;
   }
+  .particle{
+    position:absolute;
+    width:6px; height:6px;
+    margin:-3px 0 0 -3px;
+    border-radius:2px;
+    pointer-events:none;
+    animation:particleBurst .55s cubic-bezier(.2,.8,.4,1) forwards;
+  }
+  @keyframes particleBurst{
+    0%{ opacity:1; transform:translate(0,0) scale(1); }
+    100%{ opacity:0; transform:translate(var(--px),var(--py)) scale(.25); }
+  }
+  .confetti-particle{
+    position:absolute;
+    width:7px; height:10px;
+    margin:-5px 0 0 -3.5px;
+    border-radius:1.5px;
+    pointer-events:none;
+    animation:confettiFall 1s cubic-bezier(.2,.6,.3,1) forwards;
+  }
+  @keyframes confettiFall{
+    0%{ opacity:1; transform:translate(0,0) rotate(0deg) scale(1); }
+    100%{ opacity:0; transform:translate(var(--px),var(--py)) rotate(var(--rot)) scale(.6); }
+  }
+  .fly-crystal{
+    position:fixed; left:0; top:0;
+    width:16px; height:16px;
+    color:var(--crystal);
+    pointer-events:none;
+    z-index:60;
+    animation:flyToCounter .55s cubic-bezier(.3,.1,.3,1) forwards;
+  }
+  @keyframes flyToCounter{
+    0%{ transform:translate(var(--fx0),var(--fy0)) translate(-50%,-50%) scale(1); opacity:1; }
+    100%{ transform:translate(var(--fx1),var(--fy1)) translate(-50%,-50%) scale(.4); opacity:0; }
+  }
+  .crystal-bump{ animation:crystalBump .3s ease; }
+  @keyframes crystalBump{
+    0%,100%{ transform:scale(1); } 50%{ transform:scale(1.35); }
+  }
   .float-text{
     position:absolute;
     display:flex; align-items:center; justify-content:center;
-    font:800 21px/1 var(--font-display);
+    box-sizing:border-box;
+    max-width:calc(100% - 4px);
+    font:800 21px/1.2 var(--font-display);
     color:var(--crystal);
     text-shadow:0 1px 3px rgba(0,0,0,.7);
-    white-space:nowrap;
+    text-align:center;
+    white-space:normal;
     padding:6px 16px;
     border-radius:999px;
     background:color-mix(in srgb, var(--bg-void) 78%, transparent);
     box-shadow:0 0 0 1px color-mix(in srgb, var(--crystal) 45%, transparent), 0 6px 18px rgba(0,0,0,.45), 0 0 20px color-mix(in srgb, var(--crystal) 40%, transparent);
-    animation:floatUp .95s cubic-bezier(.2,1.5,.4,1) forwards;
+    animation:floatUp 1.7s cubic-bezier(.2,1.5,.4,1) forwards;
   }
   @keyframes floatUp{
     0%{ opacity:0; transform:translateY(6px) scale(.55); }
-    14%{ opacity:1; transform:translateY(-3px) scale(1.12); }
-    26%{ transform:translateY(-5px) scale(.98); }
-    100%{ opacity:0; transform:translateY(-52px) scale(1.02); }
+    10%{ opacity:1; transform:translateY(-3px) scale(1.12); }
+    18%{ transform:translateY(-6px) scale(1); }
+    78%{ opacity:1; transform:translateY(-40px) scale(1); }
+    100%{ opacity:0; transform:translateY(-54px) scale(1.02); }
   }
   .float-text-combo{
     font-size:30px;
     color:#ffd966;
     text-shadow:0 1px 4px rgba(0,0,0,.75);
     box-shadow:0 0 0 1.5px rgba(255,217,102,.7), 0 8px 22px rgba(0,0,0,.5), 0 0 28px rgba(255,217,102,.55);
-    animation:floatUpBig 1.2s cubic-bezier(.2,1.4,.4,1) forwards;
+    animation:floatUpBig 1.9s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  .float-text-combo-2{
+    font-size:32px;
+    padding:6px 14px;
+    color:#ffb347;
+    text-shadow:0 1px 4px rgba(0,0,0,.8);
+    box-shadow:0 0 0 2px rgba(255,179,71,.75), 0 10px 26px rgba(0,0,0,.55), 0 0 34px rgba(255,179,71,.6);
+  }
+  .float-text-combo-3{
+    font-size:34px;
+    padding:6px 14px;
+    color:#ff8a3d;
+    text-shadow:0 1px 5px rgba(0,0,0,.85);
+    box-shadow:0 0 0 2.5px rgba(255,138,61,.85), 0 12px 30px rgba(0,0,0,.6), 0 0 44px rgba(255,138,61,.7);
+    animation:floatUpBig 1.9s cubic-bezier(.2,1.4,.4,1) forwards, comboShake .28s ease-in-out 2;
+  }
+  @keyframes comboShake{
+    0%,100%{ margin-left:0; } 25%{ margin-left:-3px; } 75%{ margin-left:3px; }
   }
   @keyframes floatUpBig{
     0%{ opacity:0; transform:translateY(4px) scale(.4) rotate(-3deg); }
-    12%{ opacity:1; transform:translateY(-4px) scale(1.35) rotate(2deg); }
-    24%{ transform:translateY(-6px) scale(1.05) rotate(-1deg); }
-    35%{ transform:translateY(-8px) scale(1.15) rotate(0deg); }
-    100%{ opacity:0; transform:translateY(-58px) scale(1.1); }
+    10%{ opacity:1; transform:translateY(-4px) scale(1.35) rotate(2deg); }
+    20%{ transform:translateY(-6px) scale(1.05) rotate(-1deg); }
+    28%{ transform:translateY(-8px) scale(1.15) rotate(0deg); }
+    80%{ opacity:1; transform:translateY(-46px) scale(1.12); }
+    100%{ opacity:0; transform:translateY(-62px) scale(1.1); }
+  }
+  .float-text-perfect{
+    font-size:24px;
+    color:var(--crystal);
+    text-shadow:0 1px 4px rgba(0,0,0,.75);
+    box-shadow:0 0 0 1.5px color-mix(in srgb, var(--crystal) 70%, transparent), 0 8px 22px rgba(0,0,0,.5), 0 0 28px color-mix(in srgb, var(--crystal) 55%, transparent);
+    animation:floatUpBig 2.4s cubic-bezier(.2,1.4,.4,1) forwards;
   }
   @media (prefers-reduced-motion: reduce){
     .cell.clearing{ animation:none; transition:opacity .2s ease; opacity:0; }
     .cell.preview-zone{ animation:none; }
+    .cell.placed-bounce{ animation:none; }
     .float-text{ animation:none; opacity:0; }
     .float-text-combo{ animation:none; opacity:0; }
+    .float-text-combo-2{ animation:none; opacity:0; }
+    .float-text-combo-3{ animation:none; opacity:0; }
+    .float-text-perfect{ animation:none; opacity:0; }
+    .particle{ display:none; }
+    .confetti-particle{ display:none; }
+    .fly-crystal{ display:none; }
+    .crystal-bump{ animation:none; }
+    .score-pop{ animation:none; }
+    .well.perfect-flash{ animation:none; }
     .cabinet{ animation:none; }
   }
   /* explicit in-app override, independent of the OS-level setting above */
   :root.reduced-motion .cell.clearing{ animation:none; transition:opacity .2s ease; opacity:0; }
   :root.reduced-motion .cell.preview-zone{ animation:none; }
+  :root.reduced-motion .cell.placed-bounce{ animation:none; }
   :root.reduced-motion .float-text{ animation:none; opacity:0; }
   :root.reduced-motion .float-text-combo{ animation:none; opacity:0; }
+  :root.reduced-motion .float-text-combo-2{ animation:none; opacity:0; }
+  :root.reduced-motion .float-text-combo-3{ animation:none; opacity:0; }
+  :root.reduced-motion .float-text-perfect{ animation:none; opacity:0; }
+  :root.reduced-motion .particle{ display:none; }
+  :root.reduced-motion .confetti-particle{ display:none; }
+  :root.reduced-motion .fly-crystal{ display:none; }
+  :root.reduced-motion .crystal-bump{ animation:none; }
+  :root.reduced-motion .score-pop{ animation:none; }
+  :root.reduced-motion .well.perfect-flash{ animation:none; }
   :root.reduced-motion .cabinet{ animation:none; }
   :root.reduced-motion body::before{ animation:none; }
   :root.no-clear-warning .cell.preview-zone{ animation:none; }
@@ -547,6 +652,15 @@
   }
   .tutorial-step-icon svg{ width:19px; height:19px; }
   .tutorial-step span:last-child{ font:600 13px/1.4 var(--font-display); color:var(--ink-dim); }
+  .tutorial-page h2{ margin-bottom:14px; }
+  .tutorial-dots{ display:flex; justify-content:center; gap:6px; margin:2px 0 -2px; }
+  .tutorial-dot{
+    width:6px; height:6px; border-radius:50%; background:var(--ink-faint);
+    transition:background .15s ease, transform .15s ease; cursor:pointer;
+  }
+  .tutorial-dot.active{ background:var(--crystal); transform:scale(1.35); }
+  .tutorial-actions{ flex-direction:row; }
+  .tutorial-actions .btn{ flex:1; }
 
   /* achievements */
   .achievements-modal h2{ display:flex; align-items:center; justify-content:center; gap:8px; }
@@ -679,6 +793,13 @@
             <line x1="7" y1="17.5" x2="17" y2="17.5"/>
           </svg>
           <span class="ad-icon-plus" id="achv-badge" style="display:none">0</span>
+        </button>
+        <button class="icon-btn" id="home-help" aria-label="How to Play">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.3 9.3c.3-1.5 1.6-2.5 3.1-2.3 1.4.2 2.4 1.3 2.4 2.6 0 1.6-1.3 2.1-2.1 2.7-.6.4-.9.9-.9 1.7"/>
+            <circle cx="12" cy="17.3" r=".3" fill="currentColor" stroke="none"/>
+          </svg>
         </button>
       </div>
       <span class="home-crystal">
@@ -918,14 +1039,49 @@
 
 <div class="overlay" id="overlay-tutorial">
   <div class="modal facet-sm">
-    <h2>How to Play</h2>
-    <div class="tutorial-steps">
-      <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="19" cy="9" r="2.3"/><circle cx="9" cy="19" r="2.3"/></svg></span><span>Drag a piece from the tray onto the grid.</span></div>
-      <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3 13.3 9.5 20 12 13.3 14.5 12 21 10.7 14.5 4 12 10.7 9.5Z"/></svg></span><span>Fill a full row or column to clear it and score.</span></div>
-      <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 C9 6 8 9 8.5 12 C8.8 14 10 15.3 11 16 C10.3 14.8 10.2 13.2 11 12 C11.3 14 12.5 15.5 13.5 16.2 C14.5 15.3 15.2 14 15 12.3 C15.8 13 16 14.3 15.5 15.5 C17 14 17.5 11.5 16.5 9 C15.5 6.5 13.5 4 12 2.5 Z"/></svg></span><span>Clear lines back-to-back to build a combo multiplier.</span></div>
+    <div class="tutorial-page" data-page="0">
+      <h2>Choose Your Mode</h2>
+      <div class="tutorial-steps">
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6,12 C6,8 10,8 12,12 C14,16 18,16 18,12 C18,8 14,8 12,12 C10,16 6,16 6,12 Z"/></svg></span><span><b>Endless Mode</b> — play at your own pace and chase your best score. Spend crystals to keep going if you get stuck.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7.5" y1="2" x2="7.5" y2="6.5"/><line x1="16.5" y1="2" x2="16.5" y2="6.5"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg></span><span><b>Daily Puzzle</b> — one puzzle a day, same for everyone. Reach the goal to win crystals.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13 12 8.5"/><path d="M12 13 15.2 15"/><path d="M9.5 2.5 14.5 2.5"/></svg></span><span><b>Time Attack</b> — race the clock. Score high enough for a crystal bonus, once per day.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.8,8.3 15.5,12 9.8,15.7Z" fill="currentColor" stroke="none"/></svg></span><span><b>Earn Crystals</b> — watch ads for crystals. The reward grows the more days in a row you watch.</span></div>
+      </div>
     </div>
-    <div class="modal-actions">
-      <button class="btn facet-sm primary" id="btn-tutorial-close">Let's Play</button>
+    <div class="tutorial-page" data-page="1" style="display:none">
+      <h2>Fill the Grid</h2>
+      <div class="tutorial-steps">
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="19" cy="9" r="2.3"/><circle cx="9" cy="19" r="2.3"/></svg></span><span>Drag a piece from the tray onto the grid.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3 13.3 9.5 20 12 13.3 14.5 12 21 10.7 14.5 4 12 10.7 9.5Z"/></svg></span><span>Fill a full row or column to clear it and score.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 C9 6 8 9 8.5 12 C8.8 14 10 15.3 11 16 C10.3 14.8 10.2 13.2 11 12 C11.3 14 12.5 15.5 13.5 16.2 C14.5 15.3 15.2 14 15 12.3 C15.8 13 16 14.3 15.5 15.5 C17 14 17.5 11.5 16.5 9 C15.5 6.5 13.5 4 12 2.5 Z"/></svg></span><span>Clear lines back-to-back to build a combo multiplier.</span></div>
+      </div>
+    </div>
+    <div class="tutorial-page" data-page="2" style="display:none">
+      <h2>Power-Ups &amp; Shop</h2>
+      <div class="tutorial-steps">
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6.5"/><path d="M12,7.5 C13,5 15,5.5 15,3"/><circle cx="15" cy="2.3" r="1" fill="currentColor" stroke="none"/></svg></span><span><b>Bomb</b> — destroys a 3×3 area, even filled cells.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 20 12"/><path d="M16 8 20 12 16 16"/></svg></span><span><b>Row Breaker</b> — clears an entire row instantly.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 12 20"/><path d="M8 16 12 20 16 16"/></svg></span><span><b>Column Breaker</b> — clears an entire column instantly.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3 17 3 21 9 12 21 3 9Z"/><path d="M3 9 21 9"/><path d="M9 3 7 9 12 21"/><path d="M15 3 17 9 12 21"/></svg></span><span>Buy them with crystals in the shop, or find them as rare drops. Endless Mode only.</span></div>
+      </div>
+    </div>
+    <div class="tutorial-page" data-page="3" style="display:none">
+      <h2>Crystals &amp; Achievements</h2>
+      <div class="tutorial-steps">
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3 17 3 21 9 12 21 3 9Z"/><path d="M3 9 21 9"/><path d="M9 3 7 9 12 21"/><path d="M15 3 17 9 12 21"/></svg></span><span>Earn crystals from ads, mode rewards, and achievements — spend them on power-ups or to keep an Endless run going.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="8" rx="3"/><path d="M7 5 4 7 5.5 10.5 7 9.5"/><path d="M17 5 20 7 18.5 10.5 17 9.5"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="7" y1="17.5" x2="17" y2="17.5"/></svg></span><span>7 achievements to complete — finishing all of them gives a bonus. Progress and rewards reset every day.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3 13.3 9.5 20 12 13.3 14.5 12 21 10.7 14.5 4 12 10.7 9.5Z"/></svg></span><span>Tap the ⚙ or trophy icons on the home screen anytime to check settings or track your progress.</span></div>
+      </div>
+    </div>
+    <div class="tutorial-dots" id="tutorial-dots">
+      <span class="tutorial-dot" data-page="0"></span>
+      <span class="tutorial-dot" data-page="1"></span>
+      <span class="tutorial-dot" data-page="2"></span>
+      <span class="tutorial-dot" data-page="3"></span>
+    </div>
+    <div class="modal-actions tutorial-actions">
+      <button class="btn facet-sm ghost" id="btn-tutorial-back">Back</button>
+      <button class="btn facet-sm primary" id="btn-tutorial-next">Next</button>
     </div>
   </div>
 </div>
@@ -1060,6 +1216,11 @@
   function sfxClear(){ playTone(540, 0.16, "triangle", 0.16); }
   function sfxCombo(){ playTone(720, 0.2, "triangle", 0.18); setTimeout(function(){ playTone(980, 0.18, "triangle", 0.14); }, 70); }
   function sfxBomb(){ playTone(140, 0.28, "sawtooth", 0.16); }
+  function sfxPerfectClear(){
+    playTone(660, 0.12, "triangle", 0.16);
+    setTimeout(function(){ playTone(880, 0.14, "triangle", 0.16); }, 90);
+    setTimeout(function(){ playTone(1100, 0.22, "triangle", 0.18); }, 180);
+  }
   function sfxClick(){ playTone(440, 0.05, "square", 0.06); }
   function haptic(pattern){
     if (!settings.haptics) return;
@@ -1131,9 +1292,9 @@
     return Math.round(10 * linesCleared * linesCleared * comboMultiplier());
   }
   var COMBO_GRACE = 3;
-  function registerClearOutcome(didClear){
-    if (didClear){
-      combo++;
+  function registerClearOutcome(linesCleared){
+    if (linesCleared > 0){
+      combo += linesCleared;
       if (combo > stats.bestCombo) stats.bestCombo = combo;
       noClearStreak = 0;
     } else {
@@ -1318,6 +1479,7 @@
       '</span>';
     layer.appendChild(el);
     setTimeout(function(){ if (el.parentNode) el.remove(); }, 3000);
+    return el.querySelector(".achv-toast-icon");
   }
 
   function updateAchievementsBadge(){
@@ -1337,7 +1499,7 @@
         var reward = a.reward||ACHIEVEMENT_REWARD;
         shared.crystals += reward;
         stats.crystalsEarned += reward;
-        showAchievementToast(a);
+        flyCrystalToCounter(showAchievementToast(a));
       }
     });
     saveStats();
@@ -1377,12 +1539,33 @@
 
   // ---------- tutorial ----------
   var overlayTutorial = document.getElementById("overlay-tutorial");
-  function openTutorial(){ overlayTutorial.classList.add("show"); }
+  var tutorialPages = document.querySelectorAll(".tutorial-page");
+  var tutorialDots = document.querySelectorAll(".tutorial-dot");
+  var tutorialPageIndex = 0;
+  function showTutorialPage(i){
+    tutorialPageIndex = Math.max(0, Math.min(tutorialPages.length-1, i));
+    tutorialPages.forEach(function(p, idx){ p.style.display = (idx===tutorialPageIndex) ? "block" : "none"; });
+    tutorialDots.forEach(function(d, idx){ d.classList.toggle("active", idx===tutorialPageIndex); });
+    document.getElementById("btn-tutorial-back").style.visibility = tutorialPageIndex===0 ? "hidden" : "visible";
+    document.getElementById("btn-tutorial-next").textContent = tutorialPageIndex===tutorialPages.length-1 ? "Let's Play" : "Next";
+  }
+  function openTutorial(){
+    showTutorialPage(0);
+    overlayTutorial.classList.add("show");
+  }
   function closeTutorial(){
     overlayTutorial.classList.remove("show");
     try{ localStorage.setItem(TUTORIAL_KEY, "1"); }catch(e){}
   }
-  document.getElementById("btn-tutorial-close").addEventListener("click", closeTutorial);
+  document.getElementById("btn-tutorial-back").addEventListener("click", function(){ showTutorialPage(tutorialPageIndex-1); });
+  document.getElementById("btn-tutorial-next").addEventListener("click", function(){
+    if (tutorialPageIndex===tutorialPages.length-1) closeTutorial();
+    else showTutorialPage(tutorialPageIndex+1);
+  });
+  tutorialDots.forEach(function(d, idx){
+    d.addEventListener("click", function(){ showTutorialPage(idx); });
+  });
+  document.getElementById("home-help").addEventListener("click", openTutorial);
 
   function loadEndless(){
     try{
@@ -1500,6 +1683,7 @@
     }
     saveTimeattackMeta();
     updateHud();
+    if (timeattackMeta.rewardJustClaimed) flyCrystalToCounter(document.getElementById("ds-score"));
   }
   function restartTimeattack(){
     startTimeattack();
@@ -1523,10 +1707,21 @@
   }
 
   // ---------- hud ----------
+  var lastScoreShown = null;
+  function popScore(el, newVal, lastVal){
+    if (lastVal!==null && newVal!==lastVal){
+      el.classList.remove("score-pop");
+      void el.offsetWidth;
+      el.classList.add("score-pop");
+    }
+  }
   function updateHud(){
     document.getElementById("hud-crystal").textContent = shared.crystals;
     document.getElementById("home-crystal-count").textContent = shared.crystals;
-    document.getElementById("hud-score").textContent = score;
+    var hudScoreEl = document.getElementById("hud-score");
+    popScore(hudScoreEl, score, lastScoreShown);
+    lastScoreShown = score;
+    hudScoreEl.textContent = score;
 
     if (currentMode==="endless"){
       document.getElementById("hud-stat-left").style.display = "flex";
@@ -1825,11 +2020,89 @@
     }
     return {rows:rows, cols:cols};
   }
+  function spawnParticles(cells){
+    if (settings.reduceMotion) return;
+    var layer = document.getElementById("float-layer");
+    var layerRect = layer.getBoundingClientRect();
+    cells.forEach(function(rc){
+      var color = grid[rc[0]][rc[1]];
+      if (color===null || color===undefined) return;
+      var cellRect = cellEls[rc[0]][rc[1]].getBoundingClientRect();
+      var cx = cellRect.left + cellRect.width/2 - layerRect.left;
+      var cy = cellRect.top + cellRect.height/2 - layerRect.top;
+      var col = gemColor(color);
+      var n = 5;
+      for (var i=0;i<n;i++){
+        var angle = (Math.PI*2*i/n) + (Math.random()*0.6-0.3);
+        var dist = 18 + Math.random()*14;
+        var p = document.createElement("span");
+        p.className = "particle";
+        p.style.left = cx+"px"; p.style.top = cy+"px";
+        p.style.background = col;
+        p.style.setProperty("--px", (Math.cos(angle)*dist)+"px");
+        p.style.setProperty("--py", (Math.sin(angle)*dist)+"px");
+        layer.appendChild(p);
+        p.addEventListener("animationend", function(){ this.remove(); });
+        setTimeout(function(el){ if (el.parentNode) el.remove(); }, 700, p);
+      }
+    });
+  }
+  function spawnConfetti(){
+    if (settings.reduceMotion) return;
+    var layer = document.getElementById("float-layer");
+    var layerRect = layer.getBoundingClientRect();
+    var n = 28;
+    for (var i=0;i<n;i++){
+      var cx = Math.random()*layerRect.width;
+      var cy = layerRect.height * (0.15 + Math.random()*0.3);
+      var dx = Math.random()*70-35;
+      var dy = 55 + Math.random()*85;
+      var rot = Math.random()*360-180;
+      var p = document.createElement("span");
+      p.className = "confetti-particle";
+      p.style.left = cx+"px"; p.style.top = cy+"px";
+      p.style.background = gemColor(Math.floor(Math.random()*GEMS.length));
+      p.style.setProperty("--px", dx+"px");
+      p.style.setProperty("--py", dy+"px");
+      p.style.setProperty("--rot", rot+"deg");
+      p.style.animationDelay = (Math.random()*180)+"ms";
+      layer.appendChild(p);
+      p.addEventListener("animationend", function(){ this.remove(); });
+      setTimeout(function(el){ if (el.parentNode) el.remove(); }, 1400, p);
+    }
+  }
+  function isBoardEmpty(){
+    for (var r=0;r<ROWS;r++) for (var c=0;c<COLS;c++) if (grid[r][c]!==null) return false;
+    return true;
+  }
+  var PERFECT_CLEAR_BONUS = 100;
+  function showPerfectClearBanner(){
+    var layer = document.getElementById("float-layer");
+    var span = document.createElement("span");
+    span.className = "float-text float-text-perfect";
+    span.textContent = "✨ PERFECT CLEAR +"+PERFECT_CLEAR_BONUS;
+    layer.appendChild(span);
+    span.addEventListener("animationend", function(){ span.remove(); });
+    setTimeout(function(){ if (span.parentNode) span.remove(); }, 2700);
+  }
+  function celebratePerfectClear(){
+    score += PERFECT_CLEAR_BONUS;
+    var well = document.querySelector(".well");
+    well.classList.remove("perfect-flash");
+    void well.offsetWidth;
+    well.classList.add("perfect-flash");
+    showPerfectClearBanner();
+    spawnConfetti();
+    sfxPerfectClear();
+    haptic([30,20,30,20,80]);
+  }
   async function clearCells(cells){
+    spawnParticles(cells);
     cells.forEach(function(rc){ cellEls[rc[0]][rc[1]].classList.add("clearing"); });
     await sleep(220);
     cells.forEach(function(rc){ grid[rc[0]][rc[1]] = null; });
     renderBoard();
+    if (isBoardEmpty()) celebratePerfectClear();
   }
   async function clearLines(found){
     var seen = {}, cells = [];
@@ -1837,14 +2110,56 @@
     found.cols.forEach(function(c){ for (var r=0;r<ROWS;r++){ var k=r+"_"+c; if (!seen[k]){ seen[k]=1; cells.push([r,c]); } } });
     await clearCells(cells);
   }
-  function showFloat(text, big){
+  // comboCount is the raw, uncapped combo streak (unlike comboMultiplier(), which
+  // caps the score multiplier at 3x — the streak itself keeps climbing past that).
+  function showFloat(text, comboCount, forceBig){
+    var tier = comboCount<=1 ? 0 : comboCount<=3 ? 1 : comboCount<=6 ? 2 : 3;
+    if (forceBig && tier===0) tier = 1;
+    var cls = "float-text";
+    if (tier>=1) cls += " float-text-combo";
+    if (tier>=2) cls += " float-text-combo-2";
+    if (tier>=3) cls += " float-text-combo-3";
     var layer = document.getElementById("float-layer");
     var span = document.createElement("span");
-    span.className = big ? "float-text float-text-combo" : "float-text";
+    span.className = cls;
     span.textContent = text;
     layer.appendChild(span);
-    span.addEventListener("animationend", function(){ span.remove(); });
-    setTimeout(function(){ if (span.parentNode) span.remove(); }, 1400);
+    // tier-3 runs a second, shorter "comboShake" animation alongside the main
+    // float — ignore its animationend so the text isn't removed early.
+    span.addEventListener("animationend", function(e){
+      if (e.animationName==="comboShake") return;
+      span.remove();
+    });
+    setTimeout(function(){ if (span.parentNode) span.remove(); }, 2100);
+  }
+  function flyCrystalToCounter(originEl){
+    if (settings.reduceMotion || !originEl) return;
+    var gameVisible = document.getElementById("screen-game").style.display !== "none";
+    var targetEl = gameVisible ? document.getElementById("hud-crystal") : document.getElementById("home-crystal-count");
+    if (!targetEl) return;
+    var originRect = originEl.getBoundingClientRect();
+    var targetRect = targetEl.getBoundingClientRect();
+    if ((originRect.width===0 && originRect.height===0) || (targetRect.width===0 && targetRect.height===0)) return;
+    var fx0 = originRect.left + originRect.width/2, fy0 = originRect.top + originRect.height/2;
+    var fx1 = targetRect.left + targetRect.width/2, fy1 = targetRect.top + targetRect.height/2;
+    var el = document.createElement("span");
+    el.className = "fly-crystal";
+    el.innerHTML = ICONS.crystal;
+    el.style.setProperty("--fx0", fx0+"px"); el.style.setProperty("--fy0", fy0+"px");
+    el.style.setProperty("--fx1", fx1+"px"); el.style.setProperty("--fy1", fy1+"px");
+    document.body.appendChild(el);
+    var bumpTarget = targetEl.parentElement;
+    var done = function(){
+      if (el.parentNode) el.remove();
+      if (bumpTarget){
+        bumpTarget.classList.remove("crystal-bump");
+        void bumpTarget.offsetWidth;
+        bumpTarget.classList.add("crystal-bump");
+        setTimeout(function(){ bumpTarget.classList.remove("crystal-bump"); }, 320);
+      }
+    };
+    el.addEventListener("animationend", done);
+    setTimeout(done, 650);
   }
 
   async function commitPlacement(slotIndex, originRow, originCol){
@@ -1866,20 +2181,20 @@
       region.forEach(function(rc){
         if (grid[rc[0]][rc[1]]!==null) destroyed++;
       });
-      registerClearOutcome(true);
+      registerClearOutcome(1);
       var bombPoints = Math.round((10 + destroyed*5) * comboMultiplier());
       score += bombPoints;
-      showFloat("💥 +"+bombPoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), true);
+      showFloat("💥 +"+bombPoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
       sfxBomb(); haptic([15,20,15,20,30]);
       renderTray(); updateHud(); saveCurrent();
       await clearCells(region);
     } else if (piece.kind==="linebreak-row" || piece.kind==="linebreak-col"){
       var found0 = piece.kind==="linebreak-row" ? {rows:[originRow], cols:[]} : {rows:[], cols:[originCol]};
       stats.linesCleared += 1;
-      registerClearOutcome(true);
+      registerClearOutcome(1);
       var lbPoints = lineClearPoints(1);
       score += lbPoints;
-      showFloat("⚡ +"+lbPoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), true);
+      showFloat("⚡ +"+lbPoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
       if (combo>1){ sfxCombo(); haptic([20,30,20]); } else { sfxClear(); haptic(25); }
       renderTray(); updateHud(); saveCurrent();
       await clearLines(found0);
@@ -1890,15 +2205,22 @@
       });
       score += pieceValue(piece);
       renderBoard(); renderTray(); updateHud(); saveCurrent();
+      piece.cells.forEach(function(rc){
+        var r=originRow+rc[0], c=originCol+rc[1];
+        var el = cellEls[r][c];
+        el.classList.remove("placed-bounce");
+        void el.offsetWidth;
+        el.classList.add("placed-bounce");
+      });
 
       var found = findFullLines();
       var linesCleared = found.rows.length + found.cols.length;
-      registerClearOutcome(linesCleared>0);
+      registerClearOutcome(linesCleared);
       if (linesCleared>0){
         stats.linesCleared += linesCleared;
         var linePoints = lineClearPoints(linesCleared);
         score += linePoints;
-        showFloat("+"+linePoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo>1);
+        showFloat("+"+linePoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, false);
         if (combo>1){ sfxCombo(); haptic([20,30,20]); } else { sfxClear(); haptic(20); }
         await clearLines(found);
       } else {
@@ -1916,6 +2238,7 @@
       if (score>dailyMeta.dailyBestEver) dailyMeta.dailyBestEver = score;
       phase = "finished";
       saveDaily(); saveShared(); updateHud();
+      flyCrystalToCounter(document.getElementById("ds-score"));
       checkAchievements();
       return;
     }
@@ -2262,6 +2585,7 @@
     shared.crystals += reward;
     stats.crystalsEarned += reward;
     saveShared(); updateHud();
+    flyCrystalToCounter(document.querySelector("#overlay-ad .modal"));
     checkAchievements();
   }
 
