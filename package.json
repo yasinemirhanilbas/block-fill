@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "sync": "node -e \"require('fs').copyFileSync('index.html','www/index.html')\"",
+    "sync": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});fs.copyFileSync('index.html','www/index.html')\"",
     "cap:sync": "npm run sync && npx cap sync"
   },
   "keywords": [],
