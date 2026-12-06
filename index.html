@@ -168,11 +168,6 @@
     -webkit-background-clip:text; background-clip:text; color:transparent;
     text-shadow:0 0 24px color-mix(in srgb, var(--crystal) 35%, transparent);
   }
-  .title-o{
-    display:inline-flex; align-items:center; justify-content:center;
-    width:.74em; height:.74em; vertical-align:-.06em; margin:0 .01em;
-  }
-  .title-o svg{ width:100%; height:100%; overflow:visible; }
   .home-tagline{
     text-align:center; margin:0 0 10px;
     font:700 11px/1 var(--font-display); letter-spacing:.16em; text-transform:uppercase;
@@ -432,6 +427,18 @@
     100%{ transform:translate(var(--fx1),var(--fy1)) translate(-50%,-50%) scale(.4); opacity:0; }
   }
   .crystal-bump{ animation:crystalBump .3s ease; }
+  /* sparkle on the counter crystal's corner when a flying crystal lands */
+  .crystal-glint{
+    position:fixed; z-index:60; width:16px; height:16px; margin:-8px 0 0 -8px; pointer-events:none;
+    animation:crystalGlint .55s ease-out forwards;
+  }
+  .crystal-glint svg{ width:100%; height:100%; display:block; overflow:visible; }
+  .crystal-glint.small{ width:9px; height:9px; margin:-4.5px 0 0 -4.5px; animation-delay:.12s; }
+  @keyframes crystalGlint{
+    0%{ opacity:0; transform:scale(0) rotate(0deg); }
+    35%{ opacity:1; transform:scale(1.25) rotate(45deg); }
+    100%{ opacity:0; transform:scale(.2) rotate(90deg); }
+  }
   @keyframes crystalBump{
     0%,100%{ transform:scale(1); } 50%{ transform:scale(1.35); }
   }
@@ -531,6 +538,7 @@
     .confetti-particle{ display:none; }
     .fly-crystal{ display:none; }
     .crystal-bump{ animation:none; }
+    .crystal-glint{ display:none; }
     .score-pop{ animation:none; }
     .cabinet{ animation:none; }
   }
@@ -548,6 +556,7 @@
   :root.reduced-motion .confetti-particle{ display:none; }
   :root.reduced-motion .fly-crystal{ display:none; }
   :root.reduced-motion .crystal-bump{ animation:none; }
+  :root.reduced-motion .crystal-glint{ display:none; }
   :root.reduced-motion .score-pop{ animation:none; }
   :root.reduced-motion .cabinet{ animation:none; }
   :root.reduced-motion body::before{ animation:none; }
@@ -900,8 +909,25 @@
     -webkit-text-stroke:1.5px var(--contour); paint-order:stroke fill;
     text-shadow:0 2px 0 var(--crystal-dim), 0 4px 0 color-mix(in srgb, var(--crystal-dim) 60%, black), 0 7px 8px rgba(0,0,0,.4);
   }
-  .title-o svg{ filter:drop-shadow(0 3px 0 color-mix(in srgb, var(--crystal-dim) 60%, black)); }
   :root.light-theme .home-title{ color:var(--bg-panel); text-shadow:0 2px 0 var(--crystal), 0 4px 0 var(--crystal-dim), 0 7px 8px rgba(0,0,0,.25); }
+  /* logo: every letter is a game block, the "O" is the crystal */
+  .home-title.lg-tiles, :root.light-theme .home-title.lg-tiles{
+    display:flex; flex-direction:column; align-items:center; gap:6px; margin:14px 0 6px;
+    -webkit-text-stroke:0; text-shadow:none;
+  }
+  .lg-tiles .row{ display:flex; gap:5px; }
+  .lt{
+    --tc:var(--gem-1);
+    display:grid; place-items:center; width:38px; height:42px; border-radius:10px;
+    border:2.5px solid var(--contour); box-shadow:0 4px 0 var(--contour);
+    background:linear-gradient(160deg, color-mix(in srgb, var(--tc) 68%, white 32%) 0%, var(--tc) 52%, color-mix(in srgb, var(--tc) 86%, black 14%) 100%);
+    font:800 26px/1 var(--font-display); color:white; text-shadow:none;
+    -webkit-text-stroke:2px var(--contour); paint-order:stroke fill;
+  }
+  .lt:nth-child(odd){ transform:rotate(-3deg); }
+  .lt:nth-child(even){ transform:rotate(2deg) translateY(-2px); }
+  .lt-gem{ background:var(--bg-well); color:var(--crystal); }
+  .lt-gem .ic{ width:26px; height:26px; }
 
   /* menu cards + badges (no gloss pill) */
   .menu-card{ border-radius:20px; padding:12px 14px; gap:14px; }
@@ -969,11 +995,11 @@
         </button>
       </div>
       <span class="home-crystal">
-        <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg>
+        <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>
         <span id="home-crystal-count">0</span>
       </span>
     </div>
-    <h1 class="home-title" aria-label="Block Fill">BL<span class="title-o" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--crystal)"/><path d="M7.6 4 8.8 4 7.2 8.2 4.6 8.2Z" fill="white" fill-opacity=".7"/><path d="M3 9 21 9M9 3 7 9 12 21M15 3 17 9 12 21" stroke="var(--bg-void)" stroke-width=".9" fill="none" opacity=".55"/></svg></span>CK FILL</h1>
+    <h1 class="home-title lg-tiles" aria-label="Block Fill"><span class="row" aria-hidden="true"><span class="lt" style="--tc:var(--gem-1)">B</span><span class="lt" style="--tc:var(--gem-2)">L</span><span class="lt lt-gem"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span><span class="lt" style="--tc:var(--gem-4)">C</span><span class="lt" style="--tc:var(--gem-5)">K</span></span><span class="row" aria-hidden="true"><span class="lt" style="--tc:var(--gem-6)">F</span><span class="lt" style="--tc:var(--gem-7)">I</span><span class="lt" style="--tc:var(--gem-1)">L</span><span class="lt" style="--tc:var(--gem-2)">L</span></span></h1>
     <p class="home-tagline">Stack. Clear. Shine.</p>
     <button class="menu-card" id="menu-endless">
       <span class="menu-icon">
@@ -1026,7 +1052,7 @@
       <span class="game-mode-label" id="game-mode-label">Endless Mode</span>
       <div class="topbar-actions">
         <button class="icon-btn ad-icon-btn" id="btn-ad-icon" aria-label="Watch ad, earn crystals">
-          <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg>
+          <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>
           <span class="ad-icon-plus">+</span>
         </button>
         <button class="icon-btn" id="btn-settings" aria-label="Settings">
@@ -1047,7 +1073,7 @@
       <div class="hud-stat end">
         <span class="hud-label">Crystals</span>
         <span class="hud-value crystal-value">
-          <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg>
+          <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>
           <span id="hud-crystal">0</span>
         </span>
       </div>
@@ -1077,15 +1103,15 @@
     <div class="shop-row" id="shop-row">
       <button class="shop-btn facet-sm" id="buy-bomb">
         <span class="shop-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><circle cx="12" cy="14" r="6.8" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 7.3c1-2.6 3-2.2 3-4.5" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14" r="6.8" fill="currentColor"/><path d="M12 7.3c1-2.6 3-2.2 3-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.3" cy="2.7" r="1.5" fill="var(--contour)"/><ellipse cx="9.6" cy="11.5" rx="1.9" ry="1.2" fill="white" opacity=".6"/></svg></span>
-        Bomb <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg></span>
+        Bomb <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span>
       </button>
       <button class="shop-btn facet-sm" id="buy-row">
         <span class="shop-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M4 12h15M15 7.5l4.5 4.5-4.5 4.5" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h15M15 7.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        Row <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg></span>
+        Row <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span>
       </button>
       <button class="shop-btn facet-sm" id="buy-col">
         <span class="shop-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12 4v15M7.5 15l4.5 4.5 4.5-4.5" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 4v15M7.5 15l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        Column <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg></span>
+        Column <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span>
       </button>
     </div>
 
@@ -1208,13 +1234,13 @@
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><circle cx="12" cy="14" r="6.8" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 7.3c1-2.6 3-2.2 3-4.5" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14" r="6.8" fill="currentColor"/><path d="M12 7.3c1-2.6 3-2.2 3-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.3" cy="2.7" r="1.5" fill="var(--contour)"/><ellipse cx="9.6" cy="11.5" rx="1.9" ry="1.2" fill="white" opacity=".6"/></svg></span><span><b>Bomb</b> — destroys a 3×3 area, even filled cells.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M4 12h15M15 7.5l4.5 4.5-4.5 4.5" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h15M15 7.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Row Breaker</b> — clears an entire row instantly.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12 4v15M7.5 15l4.5 4.5 4.5-4.5" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 4v15M7.5 15l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Column Breaker</b> — clears an entire column instantly.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg></span><span>Buy them with crystals in the shop, or find them as rare drops. Endless Mode only.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span><span>Buy them with crystals in the shop, or find them as rare drops. Endless Mode only.</span></div>
       </div>
     </div>
     <div class="tutorial-page" data-page="3" style="display:none">
       <h2>Crystals &amp; Achievements</h2>
       <div class="tutorial-steps">
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg></span><span>Earn crystals from ads, mode rewards, and achievements — spend them on power-ups or to keep an Endless run going.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span><span>Earn crystals from ads, mode rewards, and achievements — spend them on power-ups or to keep an Endless run going.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 4h10v4.6a5 5 0 0 1-10 0Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><rect x="10.6" y="12.8" width="2.8" height="4" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><rect x="7" y="16.4" width="10" height="3.2" rx="1.2" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 6H4.6v1.4a3 3 0 0 0 2.9 3.1" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h2.4v1.4a3 3 0 0 1-2.9 3.1" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 4h10v4.6a5 5 0 0 1-10 0Z" fill="currentColor"/><rect x="10.6" y="12.8" width="2.8" height="4" fill="currentColor"/><rect x="7" y="16.4" width="10" height="3.2" rx="1.2" fill="currentColor"/><path d="M7 6H4.6v1.4a3 3 0 0 0 2.9 3.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h2.4v1.4a3 3 0 0 1-2.9 3.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="9.7" cy="7" rx="1.1" ry="1.9" fill="white" opacity=".6"/></svg></span><span>7 achievements to complete — finishing all of them gives a bonus. Progress and rewards reset every day.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12 3 13.3 9.5 20 12 13.3 14.5 12 21 10.7 14.5 4 12 10.7 9.5Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 3 13.3 9.5 20 12 13.3 14.5 12 21 10.7 14.5 4 12 10.7 9.5Z" fill="currentColor"/><ellipse cx="11.3" cy="8.6" rx="0.6" ry="1.6" fill="white" opacity=".6"/></svg></span><span>Tap the ⚙ or trophy icons on the home screen anytime to check settings or track your progress.</span></div>
       </div>
@@ -1238,7 +1264,7 @@
       <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true" style="width:20px;height:20px;color:var(--crystal)"><path d="M7 4h10v4.6a5 5 0 0 1-10 0Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><rect x="10.6" y="12.8" width="2.8" height="4" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><rect x="7" y="16.4" width="10" height="3.2" rx="1.2" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 6H4.6v1.4a3 3 0 0 0 2.9 3.1" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h2.4v1.4a3 3 0 0 1-2.9 3.1" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 4h10v4.6a5 5 0 0 1-10 0Z" fill="currentColor"/><rect x="10.6" y="12.8" width="2.8" height="4" fill="currentColor"/><rect x="7" y="16.4" width="10" height="3.2" rx="1.2" fill="currentColor"/><path d="M7 6H4.6v1.4a3 3 0 0 0 2.9 3.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h2.4v1.4a3 3 0 0 1-2.9 3.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="9.7" cy="7" rx="1.1" ry="1.9" fill="white" opacity=".6"/></svg>
       Achievements <span class="achievements-count" id="achievements-count">0/0</span>
     </h2>
-    <p class="achievements-caption">Renews every day · earn <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true" style="width:10px;height:10px;vertical-align:-1px"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg> crystals for each</p>
+    <p class="achievements-caption">Renews every day · earn <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true" style="width:10px;height:10px;vertical-align:-1px"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg> crystals for each</p>
     <div class="achievements-list" id="achievements-list"></div>
     <div class="modal-actions">
       <button class="btn facet-sm primary" id="btn-achievements-close">Close</button>
@@ -1637,7 +1663,7 @@
     puzzle: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="19" cy="9" r="2.5" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="9" cy="19" r="2.5" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/><circle cx="19" cy="9" r="2.5" fill="currentColor"/><circle cx="9" cy="19" r="2.5" fill="currentColor"/><ellipse cx="8.6" cy="7.6" rx="2" ry="0.9" fill="white" opacity=".6"/></svg>',
     sparkle: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12 3 13.3 9.5 20 12 13.3 14.5 12 21 10.7 14.5 4 12 10.7 9.5Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 3 13.3 9.5 20 12 13.3 14.5 12 21 10.7 14.5 4 12 10.7 9.5Z" fill="currentColor"/><ellipse cx="11.3" cy="8.6" rx="0.6" ry="1.6" fill="white" opacity=".6"/></svg>',
     fire: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M12 2.5 C9 6 8 9 8.5 12 C8.8 14 10 15.3 11 16 C10.3 14.8 10.2 13.2 11 12 C11.3 14 12.5 15.5 13.5 16.2 C14.5 15.3 15.2 14 15 12.3 C15.8 13 16 14.3 15.5 15.5 C17 14 17.5 11.5 16.5 9 C15.5 6.5 13.5 4 12 2.5 Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 2.5 C9 6 8 9 8.5 12 C8.8 14 10 15.3 11 16 C10.3 14.8 10.2 13.2 11 12 C11.3 14 12.5 15.5 13.5 16.2 C14.5 15.3 15.2 14 15 12.3 C15.8 13 16 14.3 15.5 15.5 C17 14 17.5 11.5 16.5 9 C15.5 6.5 13.5 4 12 2.5 Z" fill="currentColor"/><ellipse cx="11.2" cy="8.6" rx="0.9" ry="1.8" fill="white" opacity=".6"/></svg>',
-    crystal: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 3 17 3 21 9 12 21 3 9Z" fill="currentColor"/><path d="M3 9h18M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="var(--contour)" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/><polygon points="7.7 4 9.3 4 7.6 8 5 8" fill="white" opacity=".6"/></svg>',
+    crystal: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>',
     trophy: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M7 4h10v4.6a5 5 0 0 1-10 0Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><rect x="10.6" y="12.8" width="2.8" height="4" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><rect x="7" y="16.4" width="10" height="3.2" rx="1.2" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 6H4.6v1.4a3 3 0 0 0 2.9 3.1" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h2.4v1.4a3 3 0 0 1-2.9 3.1" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 4h10v4.6a5 5 0 0 1-10 0Z" fill="currentColor"/><rect x="10.6" y="12.8" width="2.8" height="4" fill="currentColor"/><rect x="7" y="16.4" width="10" height="3.2" rx="1.2" fill="currentColor"/><path d="M7 6H4.6v1.4a3 3 0 0 0 2.9 3.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h2.4v1.4a3 3 0 0 1-2.9 3.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="9.7" cy="7" rx="1.1" ry="1.9" fill="white" opacity=".6"/></svg>',
     calendar: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.6" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M7.5 2.6v4M16.5 2.6v4" fill="none" stroke="var(--contour)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="5" width="18" height="15" rx="2.6" fill="currentColor"/><path d="M7.5 2.6v4M16.5 2.6v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 10h17.2" fill="none" stroke="var(--contour)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="10.4" y="13.4" width="3.2" height="3.2" rx=".8" fill="var(--contour)"/><ellipse cx="6.6" cy="7.4" rx="1.5" ry="0.8" fill="white" opacity=".6"/></svg>',
     target: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="8.6" fill="currentColor"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="var(--contour)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.6" fill="var(--contour)"/><ellipse cx="8.2" cy="7.8" rx="1.7" ry="1" fill="white" opacity=".6"/></svg>',
@@ -2526,6 +2552,23 @@
       setTimeout(function(){ well.classList.remove("combo-shake"); }, 450);
     }
   }
+  var GLINT_SVG = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11C1 -3 3-1 11 0 3 1 1 3 0 11-1 3-3 1-11 0-3-1-1-3 0-11Z" fill="white" stroke="var(--contour)" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  // a big + small four-point star on the counter crystal's top-right corner
+  function glintCrystal(iconEl){
+    if (!iconEl || settings.reduceMotion) return;
+    var r = iconEl.getBoundingClientRect();
+    if (r.width===0) return;
+    [["", 0.82, 0.12], ["small", 0.2, 0.9]].forEach(function(g){
+      var el = document.createElement("span");
+      el.className = "crystal-glint" + (g[0] ? " " + g[0] : "");
+      el.innerHTML = GLINT_SVG;
+      el.style.left = (r.left + r.width * g[1]) + "px";
+      el.style.top = (r.top + r.height * g[2]) + "px";
+      document.body.appendChild(el);
+      el.addEventListener("animationend", function(){ el.remove(); });
+      setTimeout(function(){ if (el.parentNode) el.remove(); }, 900);
+    });
+  }
   function flyCrystalToCounter(originEl){
     if (settings.reduceMotion || !originEl) return;
     var gameVisible = document.getElementById("screen-game").style.display !== "none";
@@ -2543,13 +2586,17 @@
     el.style.setProperty("--fx1", fx1+"px"); el.style.setProperty("--fy1", fy1+"px");
     document.body.appendChild(el);
     var bumpTarget = targetEl.parentElement;
+    var landed = false;   // animationend and the fallback timer both call done(); land once
     var done = function(){
+      if (landed) return;
+      landed = true;
       if (el.parentNode) el.remove();
       if (bumpTarget){
         bumpTarget.classList.remove("crystal-bump");
         void bumpTarget.offsetWidth;
         bumpTarget.classList.add("crystal-bump");
         setTimeout(function(){ bumpTarget.classList.remove("crystal-bump"); }, 320);
+        glintCrystal(bumpTarget.querySelector("svg"));
       }
     };
     el.addEventListener("animationend", done);
