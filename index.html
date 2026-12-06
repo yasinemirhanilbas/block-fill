@@ -740,18 +740,6 @@
     color:var(--on-crystal); border:none;
   }
 
-  .foot-row{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:0 2px;
-  }
-  .hint{
-    font-size:11px;
-    color:var(--ink-faint);
-    letter-spacing:.02em;
-  }
-
   .btn{
     font:700 13px/1 var(--font-display);
     letter-spacing:.04em;
@@ -970,7 +958,6 @@
     color:var(--ink-dim);
   }
   .shop-btn:disabled .shop-icon, :root.light-theme .shop-btn:disabled .shop-icon, .shop-btn:disabled .shop-cost{ color:var(--ink-dim); }
-  .hint.shop-closed{ color:var(--ink-dim); font-weight:700; }
 
   /* icon buttons + icon sizes for the outlined sticker icons */
   .icon-btn{ width:42px; height:42px; border-radius:14px; color:var(--ink); }
@@ -1069,8 +1056,8 @@
   /* short phones (iPhone SE class, ≤740px tall): tighten spacing so the whole
      home menu and the game down to the shop fit without scrolling */
   @media (max-height:740px){
-    body{ padding:10px 10px 14px; }
-    .cabinet{ padding:12px 14px 14px; gap:9px; }
+    body{ padding:8px 10px 10px; }
+    .cabinet{ padding:12px 14px 12px; gap:7px; }
     .home-title{ margin:2px 0 0; }
     .lt{ transform:scale(.9); }
     .home-tagline{ margin:0 0 4px; }
@@ -1078,9 +1065,8 @@
     .menu-card .menu-icon{ width:38px; height:38px; }
     .menu-earn{ gap:8px; }
     .well{ margin-bottom:0; }
-    .tray{ min-height:94px; padding:4px; }
+    .tray{ min-height:86px; padding:2px 4px; }
     .shop-btn{ padding:7px 4px; }
-    .foot-row{ display:none; }
   }
 </style>
 
@@ -1229,9 +1215,6 @@
       <button class="btn ds-replay-btn" id="btn-timeattack-replay" style="display:none">Play Again</button>
     </div>
 
-    <div class="foot-row">
-      <span class="hint" id="hint-text">Drag a piece onto the grid</span>
-    </div>
   </div>
 </div>
 
@@ -2164,11 +2147,6 @@
     document.getElementById("daily-target-val").textContent = fmtScore(DAILY_TARGET);
     document.getElementById("timeattack-timer").style.display = (currentMode==="timeattack" && !finished) ? "flex" : "none";
     if (currentMode==="timeattack" && !finished) updateTimeattackTimerDisplay();
-    document.getElementById("hint-text").textContent = currentMode==="daily"
-      ? "Everyone gets the same pieces in the same order"
-      : currentMode==="timeattack"
-      ? "Race the clock — clear as many lines as you can"
-      : "Drag a piece onto the grid";
     if (finished){
       if (currentMode==="timeattack"){
         document.getElementById("ds-label").textContent = "Time's Up!";
@@ -2277,14 +2255,6 @@
   function updateShopButtons(){
     var noSlot = shopSlot()===-1, poor = shared.crystals < SHOP_COST;
     var canBuy = !poor && !noSlot;
-    // in Endless the footer hint says why the shop is closed
-    if (currentMode==="endless" && phase!=="finished"){
-      var hint = document.getElementById("hint-text");
-      hint.textContent = poor ? ("Shop: need " + SHOP_COST + " crystals") : noSlot ? "Shop: place a piece to free a slot" : "Drag a piece onto the grid";
-      hint.classList.toggle("shop-closed", !canBuy);
-    } else {
-      document.getElementById("hint-text").classList.remove("shop-closed");
-    }
     document.getElementById("buy-bomb").disabled = !canBuy;
     document.getElementById("buy-row").disabled = !canBuy;
     document.getElementById("buy-col").disabled = !canBuy;
