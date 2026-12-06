@@ -1334,9 +1334,47 @@
     setTimeout(function(){ playTone(1100, 0.22, "triangle", 0.18); }, 180);
   }
   function sfxClick(){ playTone(440, 0.05, "square", 0.06); }
+  // navigator.vibrate does nothing in the iOS WebView, so native builds use
+  // @capacitor/haptics. Patterns keep the vibrate() shape: [buzz, pause, buzz, …].
+  var PERFECT_CLEAR_HAPTIC = [30,20,30,20,80];
+  function nativeHaptics(){
+    try{
+      var cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Haptics) return cap.Plugins.Haptics;
+    }catch(err){}
+    return null;
+  }
+  function hapticCall(fn){
+    // Haptics must never break the game: swallow sync throws and async rejections.
+    try{ var p = fn(); if (p && p.catch) p.catch(function(){}); }catch(err){}
+  }
+  function hapticImpact(H, ms){
+    var style = ms<=10 ? "LIGHT" : (ms<=25 ? "MEDIUM" : "HEAVY");
+    hapticCall(function(){ return H.impact({ style:style }); });
+  }
   function haptic(pattern){
     if (!settings.haptics) return;
-    if (navigator.vibrate) navigator.vibrate(pattern);
+    var H = nativeHaptics();
+    if (!H){
+      if (navigator.vibrate) navigator.vibrate(pattern);
+      return;
+    }
+    if (!Array.isArray(pattern)){ hapticImpact(H, pattern); return; }
+    var isPerfect = pattern.length===PERFECT_CLEAR_HAPTIC.length &&
+      pattern.every(function(v, i){ return v===PERFECT_CLEAR_HAPTIC[i]; });
+    // Haptics.vibrate() ignores durations on iOS, so replay the buzzes as timed impacts.
+    var t = 0;
+    for (var i=0; i<pattern.length; i+=2){
+      var ms = pattern[i], last = i+2>=pattern.length;
+      if (i===0) hapticImpact(H, ms);
+      else (function(ms, last){
+        setTimeout(function(){
+          if (last && isPerfect) hapticCall(function(){ return H.notification({ type:"SUCCESS" }); });
+          else hapticImpact(H, ms);
+        }, t);
+      })(ms, last);
+      t += ms + (pattern[i+1]||0);
+    }
   }
 
   // ---------- shapes ----------
