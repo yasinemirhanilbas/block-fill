@@ -584,6 +584,8 @@
   .combo-float.t2{ --tc:var(--gem-3); --ws:34px; }
   .combo-float.t3{ --tc:var(--gem-2); --ws:40px; }
   .combo-float.t4{ --tc:var(--gem-7); --ws:36px; }
+  .combo-float.power-bomb{ --tc:var(--danger); --ws:40px; }
+  .combo-float.power-line{ --tc:var(--crystal); --ws:26px; }
   .combo-word{ font:800 var(--ws)/1 var(--font-display); color:var(--tc); -webkit-text-stroke:2px var(--contour); paint-order:stroke fill; white-space:nowrap;
     text-shadow:0 3px 0 color-mix(in srgb, var(--tc) 50%, black), 0 6px 0 var(--contour); }
   .combo-pill{ font:800 15px/1.2 var(--font-display); color:white; padding:5px 11px; border-radius:999px; white-space:nowrap;
@@ -1068,6 +1070,38 @@
     .tray{ min-height:86px; padding:2px 4px; }
     .shop-btn{ padding:7px 4px; }
   }
+  /* first-game coach: a ghost piece and a hand show the drag, a pill says what to do.
+     z-index 4 keeps it under the modal overlays (5) and the dragged piece (50). */
+  .coach-ghost{ position:fixed; z-index:4; display:grid; pointer-events:none; opacity:0; transform-origin:0 0; }
+  .coach-hand{ position:fixed; z-index:4; width:46px; height:46px; margin:-6px 0 0 -20px; transform-origin:20px 6px;
+    pointer-events:none; opacity:0; filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+  .coach-hand svg{ width:100%; height:100%; display:block; }
+  /* practice replaces the score row with the step, the instruction and progress pips */
+  .practice-hud{ display:flex; flex-direction:column; align-items:center; gap:7px; padding:4px 4px 8px; text-align:center; }
+  .practice-hud .hud-label{ color:var(--crystal); }
+  .practice-text{ font:800 19px/1.2 var(--font-display); color:var(--ink); letter-spacing:.005em; }
+  .practice-text.pop{ animation:practiceTextPop .32s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes practiceTextPop{ 0%{ transform:translateY(4px); opacity:0; } 100%{ transform:none; opacity:1; } }
+  :root.reduced-motion .practice-text.pop{ animation:none; }
+  .practice-pips{ display:flex; gap:5px; }
+  .practice-pips i{ width:22px; height:5px; border-radius:3px; background:var(--bg-well); box-shadow:inset 0 0 0 1px var(--cell-rim); }
+  .practice-pips i.done{ background:var(--crystal); box-shadow:none; }
+  .practice-pips i.now{ background:color-mix(in srgb, var(--crystal) 45%, var(--bg-well)); box-shadow:none; }
+  /* pieces that are not part of the current step stay in the tray but can't be picked up */
+  .tray-slot.practice-locked{ opacity:.3; pointer-events:none; filter:saturate(.6); }
+  /* in a power-up step the matching shop button lights up to show where that piece comes from */
+  .shop-btn.practice-hint:disabled{ opacity:1; color:var(--ink);
+    border-color:color-mix(in srgb, var(--crystal) 70%, transparent);
+    box-shadow:0 0 0 2px color-mix(in srgb, var(--crystal) 45%, transparent), 0 0 18px color-mix(in srgb, var(--crystal) 35%, transparent); }
+  .shop-btn.practice-hint:disabled .shop-icon, .shop-btn.practice-hint:disabled .shop-cost{ color:var(--crystal); }
+  @media (max-height:740px){
+    .practice-hud{ gap:4px; padding:0 4px 2px; }
+    .practice-text{ font-size:16px; }
+  }
+  .cell.coach-target{ box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--crystal) 75%, transparent);
+    background:color-mix(in srgb, var(--crystal) 16%, var(--cell-empty)); animation:coachPulse 1.3s ease-in-out infinite; }
+  @keyframes coachPulse{ 50%{ background:color-mix(in srgb, var(--crystal) 30%, var(--cell-empty)); } }
+  :root.reduced-motion .cell.coach-target{ animation:none; }
 </style>
 
 <div class="stage">
@@ -1175,6 +1209,11 @@
     <div class="daily-target" id="daily-target" style="display:none">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/></svg>
       <span>Goal: <b id="daily-target-val"></b> pts</span>
+    </div>
+    <div class="practice-hud" id="practice-hud" style="display:none">
+      <span class="hud-label" id="practice-step">Step 1 of 6</span>
+      <span class="practice-text" id="practice-text"></span>
+      <span class="practice-pips" id="practice-pips"></span>
     </div>
 
     <div class="timeattack-timer" id="timeattack-timer" style="display:none">
@@ -1838,6 +1877,7 @@
   }
 
   function checkAchievements(){
+    if (currentMode==="practice") return;
     if (currentMode==="endless" && score>stats.bestScoreToday) stats.bestScoreToday = score;
     var unlockedAny = false;
     ACHIEVEMENTS.forEach(function(a){
@@ -2140,7 +2180,10 @@
 
     var finished = (currentMode==="daily" && dailyMeta.finished) || (currentMode==="timeattack" && phase==="finished");
     document.getElementById("tray").style.display = finished ? "none" : "flex";
-    document.getElementById("shop-row").style.display = currentMode==="endless" ? "flex" : "none";
+    var inPractice = currentMode==="practice";
+    document.querySelector("header.hud").style.display = inPractice ? "none" : "";
+    document.getElementById("practice-hud").style.display = inPractice ? "flex" : "none";
+    document.getElementById("shop-row").style.display = (currentMode==="endless" || inPractice) ? "flex" : "none";
     document.getElementById("daily-result").style.display = finished ? "flex" : "none";
     document.getElementById("btn-timeattack-replay").style.display = (currentMode==="timeattack" && finished) ? "block" : "none";
     document.getElementById("daily-target").style.display = (currentMode==="daily" && !finished) ? "block" : "none";
@@ -2254,7 +2297,7 @@
 
   function updateShopButtons(){
     var noSlot = shopSlot()===-1, poor = shared.crystals < SHOP_COST;
-    var canBuy = !poor && !noSlot;
+    var canBuy = !poor && !noSlot && currentMode!=="practice";
     document.getElementById("buy-bomb").disabled = !canBuy;
     document.getElementById("buy-row").disabled = !canBuy;
     document.getElementById("buy-col").disabled = !canBuy;
@@ -2740,6 +2783,16 @@
     span.addEventListener("animationend", function(){ span.remove(); });
     setTimeout(function(){ if (span.parentNode) span.remove(); }, 2100);
   }
+  // power-ups get the combo look: a word in the piece's colour over a points pill
+  function showPowerFloat(word, cls, text){
+    var layer = document.getElementById("float-layer");
+    layer.querySelectorAll(".combo-float").forEach(function(el){ el.remove(); });
+    var box = document.createElement("div"); box.className = "combo-float " + cls;
+    var w = document.createElement("span"); w.className = "combo-word"; w.textContent = word;
+    var pill = document.createElement("span"); pill.className = "combo-pill"; pill.textContent = text;
+    box.appendChild(w); box.appendChild(pill); layer.appendChild(box);
+    setTimeout(function(){ if (box.parentNode) box.remove(); }, 1700);
+  }
   // combo tiers: x2 NICE, x3-4 GREAT, x5-7 AMAZING, x8+ UNSTOPPABLE
   var COMBO_WORDS = ["NICE", "GREAT", "AMAZING", "UNSTOPPABLE"];
   function comboTier(n){ return n>=8 ? 4 : n>=5 ? 3 : n>=3 ? 2 : 1; }
@@ -2825,6 +2878,7 @@
   }
 
   async function commitPlacement(slotIndex, originRow, originCol){
+    if (currentMode==="practice") practiceClearMarks();
     var piece = tray[slotIndex];
     tray[slotIndex] = null;
     stats.piecesPlaced++;
@@ -2846,7 +2900,7 @@
       registerClearOutcome(1);
       var bombPoints = Math.round((10 + destroyed*5) * SCORE_SCALE * comboMultiplier());
       score += bombPoints;
-      showFloat("💥 +"+fmtScore(bombPoints)+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
+      showPowerFloat("BOOM", "power-bomb", "+"+fmtScore(bombPoints)+(combo>1 ? " ×"+combo+" COMBO" : ""));
       sfxBomb(); haptic([15,20,15,20,30]);
       renderTray(); updateHud(); saveCurrent();
       await clearCells(region);
@@ -2856,7 +2910,7 @@
       registerClearOutcome(1);
       var lbPoints = lineClearPoints(1);
       score += lbPoints;
-      showFloat("⚡ +"+fmtScore(lbPoints)+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
+      showPowerFloat(piece.kind==="linebreak-row" ? "ROW CLEAR" : "COLUMN CLEAR", "power-line", "+"+fmtScore(lbPoints)+(combo>1 ? " ×"+combo+" COMBO" : ""));
       if (combo>1){ sfxCombo(combo); haptic(comboHaptic(combo)); } else { sfxClear(); haptic(25); }
       renderTray(); updateHud(); saveCurrent();
       await clearLines(found0);
@@ -2891,6 +2945,7 @@
     }
     stats.pointsEarned += (score - scoreBeforePlacement);
     updateHud(); saveCurrent();
+    if (currentMode==="practice"){ practiceAfterPlacement(slotIndex); return; }
 
     if (currentMode==="daily" && !dailyMeta.finished && score>=DAILY_TARGET){
       dailyMeta.finished = true;
@@ -2941,6 +2996,7 @@
 
   function beginDrag(el, slotIndex, clientX, clientY){
     if (phase!=="idle" || !tray[slotIndex]) return false;
+    if (currentMode==="practice" && !practice.targets.some(function(t){ return t.slot===slotIndex; })) return false;
     var rect = el.getBoundingClientRect();
     dragState = {
       slotIndex:slotIndex, el:el,
@@ -2948,6 +3004,7 @@
       width:rect.width, height:rect.height,
       previewValid:false, previewOrigin:null
     };
+    if (coach.on) coachHide();
     el.classList.add("dragging");
     el.style.position = "fixed";
     el.style.left = rect.left+"px";
@@ -3034,6 +3091,7 @@
     originRow = Math.max(0, Math.min(ROWS-bbox.h, originRow));
 
     var ok = fits(piece, originRow, originCol);
+    if (ok && currentMode==="practice") ok = practiceAllows(dragState.slotIndex, originRow, originCol);
     dragState.previewValid = ok;
     dragState.previewOrigin = {r:originRow, c:originCol};
     piece.cells.forEach(function(rc){
@@ -3099,6 +3157,7 @@
       el.style.position=""; el.style.left=""; el.style.top=""; el.style.zIndex="";
       el.classList.remove("dragging");
       dragState = null;
+      if (coach.on) coachLoop();
     }
   }
 
@@ -3266,6 +3325,7 @@
     badge.textContent = done ? (done.won ? "✓ Done Today" : "Attempted Today") : "";
   }
   function showHome(){
+    if (practice && practice.on) practiceEnd(false);   // practice is still undefined during the first showHome at startup
     document.getElementById("screen-home").style.display = "flex";
     document.getElementById("screen-game").style.display = "none";
     document.getElementById("home-crystal-count").textContent = shared.crystals;
@@ -3273,6 +3333,7 @@
     updateStreakPips();
   }
   function enterMode(mode){
+    if (!practiceSeen()){ startPractice(mode); return; }
     stopTimeattackTimer();
     currentMode = mode;
     if (mode==="endless") loadEndless(); else if (mode==="daily"){ loadDaily(); run = freshRun(0); } else startTimeattack();
@@ -3288,13 +3349,228 @@
     updateHud();
     if (currentMode!=="timeattack") phase = (currentMode==="daily" && dailyMeta.finished) ? "finished" : "idle";
     if (phase==="idle" && !anyTrayFits()) handleStuck();
-    if (!localStorage.getItem(TUTORIAL_KEY)) openTutorial();
   }
   document.getElementById("menu-endless").addEventListener("click", function(){ enterMode("endless"); });
   document.getElementById("menu-daily").addEventListener("click", function(){ enterMode("daily"); });
   document.getElementById("menu-timeattack").addEventListener("click", function(){ enterMode("timeattack"); });
   document.getElementById("btn-timeattack-replay").addEventListener("click", restartTimeattack);
   document.getElementById("btn-back").addEventListener("click", function(){ stopTimeattackTimer(); saveCurrent(); showHome(); });
+
+  // ---------- first-game practice ----------
+  // The first time a player opens any mode they get a short guided practice game on
+  // ready-made boards: drag, clear a row, clear a column, a combo, an ALL CLEAR and a bomb.
+  // A ghost piece with a hand shows each move and drops only land on the shown spot.
+  // Nothing here touches saves, crystals, achievements or stats.
+  var PRACTICE_KEY = "rz_practice_v1";
+  var DOMINO=[[0,0],[0,1]], DOMINO_V=[[0,0],[1,0]], TRIO_H=[[0,0],[0,1],[0,2]], TRIO_V=[[0,0],[1,0],[2,0]],
+      SQUARE=[[0,0],[0,1],[1,0],[1,1]], ELL=[[0,0],[1,0],[1,1]], CORNER=[[0,1],[1,0],[1,1]];
+  var sq=function(cells,color){ return { kind:"square", cells:cells, color:color }; };
+  var PRACTICE_STEPS = [
+    { tip:"Drag the piece onto the grid",
+      board:["........","........","........","........","........","........","........","........"],
+      tray:[sq(ELL,5),sq(SQUARE,4),sq(TRIO_H,2)], targets:[{ slot:1, r:3, c:3 }] },
+    { tip:"Fill the row to clear it",
+      board:["........","........","........","........","........","........","2.....1.","01234..5"],
+      tray:[sq(DOMINO_V,2),sq(DOMINO,6),sq(CORNER,0)], targets:[{ slot:1, r:7, c:5 }] },
+    { tip:"Columns clear too",
+      board:["........","........","........","...2....","...5....","...0....","4..3....","1..6..4."],
+      tray:[sq(SQUARE,6),sq(TRIO_V,1),sq(ELL,4)], targets:[{ slot:1, r:0, c:3 }] },
+    { tip:"Clear lines back to back for a COMBO",
+      board:["........","........","........","........","........","4......1","053214..","...56012"],
+      tray:[sq(TRIO_H,4),sq(CORNER,5),sq(DOMINO,2)],
+      targets:[{ slot:0, r:7, c:0 },{ slot:2, r:6, c:6 }], next:"Again! Keep the streak going" },
+    { tip:"Empty the whole board for an ALL CLEAR bonus",
+      board:["........","........","........","........","........","........","........","514..230"],
+      tray:[sq(TRIO_V,0),sq(DOMINO,3),sq(SQUARE,2)], targets:[{ slot:1, r:7, c:3 }], wait:2900 },
+    { tip:"Stuck? A Bomb blasts a 3×3 area", shopHint:"buy-bomb",
+      board:["........","........","..014...","..2.5...","..361...","........","........","1.....4."],
+      tray:[sq(ELL,3),{ kind:"bomb", cells:[[0,0]], color:0 },sq(TRIO_H,6)], targets:[{ slot:1, r:3, c:3 }] },
+    { tip:"Row clears a whole row at once", shopHint:"buy-row",
+      board:["........","........","3.......","........","40.15.26","........","......1.","2......5"],
+      tray:[sq(DOMINO_V,1),{ kind:"linebreak-row", cells:[[0,0]], color:0 },sq(SQUARE,5)], targets:[{ slot:1, r:4, c:2 }] },
+    { tip:"Column clears a whole column", shopHint:"buy-col",
+      board:["....2...","........","....6...","1...0...","........","....3..4","....5...",".6......"],
+      tray:[sq(CORNER,2),{ kind:"linebreak-col", cells:[[0,0]], color:0 },sq(TRIO_V,4)], targets:[{ slot:1, r:4, c:4 }] }
+  ];
+  var practice = { on:false, step:0, next:null, stats:null, timer:null };
+  var coach = { on:false, timer:null, anims:[], els:null };
+  var COACH_HAND = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff" stroke="#050506" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9 11.5V4.8a1.6 1.6 0 0 1 3.2 0v5.4a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.2 0V16a6.5 6.5 0 0 1-6.5 6.5h-1.6a6 6 0 0 1-4.7-2.3l-3.3-4.2a1.7 1.7 0 0 1 2.6-2.2Z"/></svg>';
+
+  function practiceSeen(){
+    try{ return !!localStorage.getItem(PRACTICE_KEY); }catch(e){ return true; }
+  }
+  // players from before the practice existed already know how to play
+  try{ if (localStorage.getItem(TUTORIAL_KEY) && !localStorage.getItem(PRACTICE_KEY)) localStorage.setItem(PRACTICE_KEY, "1"); }catch(e){}
+  function startPractice(nextMode){
+    stopTimeattackTimer();
+    practice = { on:true, step:0, next:nextMode, stats:stats, timer:null };
+    stats = JSON.parse(JSON.stringify(stats));   // a scratch copy; the real one comes back at the end
+    currentMode = "practice";
+    run = freshRun(0);
+    score = 0; combo = 0; noClearStreak = 0;
+    document.getElementById("screen-home").style.display = "none";
+    document.getElementById("screen-game").style.display = "flex";
+    document.getElementById("game-mode-label").textContent = "Practice";
+    practiceShowStep();
+  }
+  function practiceShowStep(){
+    var st = PRACTICE_STEPS[practice.step];
+    grid = st.board.map(function(row){ return row.split("").map(function(ch){ return ch==="." ? null : +ch; }); });
+    tray = st.tray.map(function(p){ return p ? { kind:p.kind, cells:p.cells, color:p.color } : null; });
+    practice.targets = st.targets.slice();
+    combo = 0; noClearStreak = 0;
+    phase = "idle";
+    renderBoard(); renderTray(); updateHud();
+    practiceMarkTargets();
+    practiceLockSlots();
+    practiceShopHint(st.shopHint);
+    coachTip(st.tip);
+    coach.on = true; coachLoop();
+  }
+  function practiceClearMarks(){
+    document.querySelectorAll(".cell.coach-target").forEach(function(el){ el.classList.remove("coach-target"); });
+  }
+  function practiceMarkTargets(){
+    practiceClearMarks();
+    (practice.targets||[]).forEach(function(t){
+      var p = tray[t.slot]; if (!p) return;
+      p.cells.forEach(function(rc){ cellEls[t.r+rc[0]][t.c+rc[1]].classList.add("coach-target"); });
+    });
+  }
+  function practiceAllows(slot, r, c){
+    return (practice.targets||[]).some(function(t){ return t.slot===slot && t.r===r && t.c===c; });
+  }
+  function practiceAfterPlacement(slot){
+    practice.targets = practice.targets.filter(function(t){ return t.slot!==slot; });
+    practiceLockSlots();
+    var st = PRACTICE_STEPS[practice.step];
+    if (practice.targets.length){
+      practiceMarkTargets();
+      if (st.next) coachTip(st.next);
+      coachLoop();
+      return;
+    }
+    coachStop();
+    practiceMarkTargets();
+    phase = "practice";   // no dragging between steps
+    var last = practice.step===PRACTICE_STEPS.length-1;
+    coachTip(last ? "You're ready. Have fun!" : "Nice!");
+    clearTimeout(practice.timer);
+    practice.timer = setTimeout(function(){
+      if (!practice.on) return;
+      if (last) practiceEnd(true);
+      else { practice.step++; practiceShowStep(); }
+    }, st.wait || 1100);
+  }
+  // done: true when the player finished it, false when they left early. Either way it is not shown again.
+  function practiceEnd(done){
+    if (!practice.on) return;
+    practice.on = false;
+    clearTimeout(practice.timer);
+    coachStop();
+    practiceClearMarks();
+    practiceLockSlots();
+    practiceShopHint(null);
+    stats = practice.stats;
+    try{ localStorage.setItem(PRACTICE_KEY, "1"); localStorage.setItem(TUTORIAL_KEY, "1"); }catch(e){}
+    grid = makeEmptyGrid(); tray = [null,null,null]; score = 0; combo = 0; noClearStreak = 0;
+    if (done) enterMode(practice.next);
+  }
+
+  function coachEls(){
+    if (coach.els) return coach.els;
+    var ghost=document.createElement("div"); ghost.className="coach-ghost";
+    var hand=document.createElement("div"); hand.className="coach-hand"; hand.innerHTML=COACH_HAND;
+    document.body.appendChild(ghost); document.body.appendChild(hand);
+    coach.els={ ghost:ghost, hand:hand };
+    return coach.els;
+  }
+  function coachTip(text){
+    var el=document.getElementById("practice-text");
+    el.textContent=text;
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    var n=PRACTICE_STEPS.length, done=practice.step+(practice.targets && practice.targets.length ? 0 : 1);
+    document.getElementById("practice-step").textContent = done>=n ? "Practice complete" : ("Step "+(practice.step+1)+" of "+n);
+    var pips=document.getElementById("practice-pips"), html="";
+    for (var i=0;i<n;i++) html += '<i class="'+(i<done ? "done" : i===practice.step ? "now" : "")+'"></i>';
+    pips.innerHTML=html;
+  }
+  function practiceShopHint(id){
+    ["buy-bomb","buy-row","buy-col"].forEach(function(b){ document.getElementById(b).classList.toggle("practice-hint", b===id); });
+  }
+  function practiceLockSlots(){
+    document.querySelectorAll(".tray-slot").forEach(function(el, i){
+      var live = practice.on && (practice.targets||[]).some(function(t){ return t.slot===i; });
+      el.classList.toggle("practice-locked", practice.on && !live);
+    });
+  }
+  function coachHide(){
+    clearTimeout(coach.timer);
+    coach.anims.forEach(function(a){ a.cancel(); }); coach.anims=[];
+    if (!coach.els) return;
+    [coach.els.ghost, coach.els.hand].forEach(function(el){ el.style.opacity=""; el.style.transform=""; });
+  }
+  function coachStop(){
+    coachHide();
+    coach.on=false;
+  }
+  // loops a ghost of the next target's piece from its tray slot onto its spot, with a hand on it
+  function coachLoop(){
+    coachHide();
+    if (!coach.on) return;
+    var again=function(ms){ coach.timer=setTimeout(coachLoop, ms); };
+    if (dragState || phase!=="idle" || document.getElementById("screen-game").style.display==="none") return again(400);
+    var pick=(practice.targets||[]).filter(function(t){ return tray[t.slot]; })[0];
+    var slotEl=pick && document.querySelectorAll(".tray-slot")[pick.slot].querySelector(".tray-piece");
+    if (!slotEl) return again(600);
+    var els=coachEls(), piece=tray[pick.slot], bbox=shapeBBox(piece.cells);
+    var c0=cellEls[0][0].getBoundingClientRect(), c1=cellEls[0][1].getBoundingClientRect();
+    var size=c0.width, gap=c1.left-c0.right;
+    els.ghost.innerHTML="";
+    els.ghost.style.gridTemplateColumns="repeat("+bbox.w+","+size+"px)";
+    els.ghost.style.gridTemplateRows="repeat("+bbox.h+","+size+"px)";
+    els.ghost.style.gap=gap+"px";
+    var src=slotEl.querySelectorAll(".tray-block");
+    piece.cells.forEach(function(rc, i){
+      var b = src[i] ? src[i].cloneNode(true) : document.createElement("div");
+      b.style.gridRow=rc[0]+1; b.style.gridColumn=rc[1]+1;
+      els.ghost.appendChild(b);
+    });
+    var t=cellEls[pick.r][pick.c].getBoundingClientRect(), s=slotEl.getBoundingClientRect();
+    var gw=bbox.w*size+(bbox.w-1)*gap, gh=bbox.h*size+(bbox.h-1)*gap;
+    els.ghost.style.left=t.left+"px"; els.ghost.style.top=t.top+"px";
+    var hx=t.left+gw/2, hy=t.top+gh/2;
+    els.hand.style.left=hx+"px"; els.hand.style.top=hy+"px";
+    var gFrom="translate("+(s.left-t.left)+"px,"+(s.top-t.top)+"px) scale("+(s.width/gw)+")", gTo="translate(0px,0px) scale(1)";
+    var hFrom="translate("+(s.left+s.width/2-hx)+"px,"+(s.top+s.height/2-hy)+"px)", hTo="translate(0px,0px)";
+    if (motionReduced()){
+      els.ghost.style.transform=gTo; els.ghost.style.opacity=".6";
+      els.hand.style.transform=hTo; els.hand.style.opacity="1";
+      return again(1500);
+    }
+    var D=2600, ease="ease-in-out";
+    coach.anims=[
+      els.ghost.animate([
+        { transform:gFrom, opacity:0, offset:0 },
+        { transform:gFrom, opacity:.6, offset:.14, easing:ease },
+        { transform:gTo, opacity:.6, offset:.6 },
+        { transform:gTo, opacity:.6, offset:.78 },
+        { transform:gTo, opacity:0, offset:.94 },
+        { transform:gTo, opacity:0, offset:1 }
+      ], { duration:D }),
+      els.hand.animate([
+        { transform:hFrom+" scale(1)", opacity:0, offset:0 },
+        { transform:hFrom+" scale(.86)", opacity:1, offset:.14, easing:ease },
+        { transform:hTo+" scale(.86)", opacity:1, offset:.6 },
+        { transform:hTo+" scale(1)", opacity:1, offset:.7 },
+        { transform:hTo+" scale(1)", opacity:0, offset:.9 },
+        { transform:hTo+" scale(1)", opacity:0, offset:1 }
+      ], { duration:D })
+    ];
+    again(D+350);
+  }
+  window.addEventListener("resize", function(){ if (coach.on) coachLoop(); });
+
 
   // ---------- settings modal ----------
   var overlaySettings = document.getElementById("overlay-settings");
@@ -3314,6 +3590,7 @@
     localStorage.removeItem(SHARED_KEY);
     localStorage.removeItem(STATS_KEY);
     localStorage.removeItem(TUTORIAL_KEY);
+    localStorage.removeItem(PRACTICE_KEY);
     location.reload();
   });
 
