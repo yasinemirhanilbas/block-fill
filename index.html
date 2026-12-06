@@ -1899,11 +1899,14 @@
     if (currentMode==="endless") saveEndless(); else if (currentMode==="daily") saveDaily();
   }
 
+  // The rng each mode draws pieces with. Daily goes through its seeded stream and
+  // counts every draw (drawCount) so a reload replays exactly the same pieces.
+  function rngForCurrentMode(){
+    if (currentMode==="daily") return function(){ dailyMeta.drawCount++; return dailyRandom(); };
+    return Math.random;
+  }
   function drawPieceForCurrentMode(siblings){
-    if (currentMode==="daily"){
-      var wrapped = function(){ dailyMeta.drawCount++; return dailyRandom(); };
-      return pickFittingPiece(wrapped, false, siblings);
-    }
+    if (currentMode==="daily") return pickFittingPiece(rngForCurrentMode(), false, siblings);
     if (currentMode==="timeattack") return pickFittingPiece(Math.random, false, siblings);
     return pickFittingPiece(Math.random, true, siblings);
   }
@@ -2096,6 +2099,8 @@
     }
   }
   function refillTray(){
+    var assisted = perfectClearAssist(rngForCurrentMode());
+    if (assisted){ tray = assisted; renderTray(); return; }
     var p0 = drawPieceForCurrentMode([]);
     var p1 = drawPieceForCurrentMode([p0]);
     var p2 = drawPieceForCurrentMode([p0,p1]);
@@ -2203,6 +2208,104 @@
     }
     return p;
   }
+  // ---------- perfect clear assist ----------
+  // When only a few cells are filled, sometimes deal a tray whose three pieces can
+  // wipe the board completely (line clears included). Tune here:
+  var PC_ASSIST_MAX_FILLED = 16;  // assist only while the board has 1..this many filled cells
+  var PC_ASSIST_CHANCE = 0.6;     // chance to deal the found trio when one exists
+  var PC_ASSIST_MAX_TRIES = 200;  // search budget per refill (shape attempts), keeps mobile smooth
+  // Unique normal shapes (no bombs/breakers), each with its first cell in row-major order.
+  var PC_SHAPES = (function(){
+    var seen = {}, out = [];
+    SHAPE_POOL.forEach(function(e){
+      var cells = e.cells.slice().sort(function(a,b){ return a[0]-b[0] || a[1]-b[1]; });
+      var key = JSON.stringify(cells);
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push({ kind:e.kind, cells:e.cells, anchor:cells[0] });
+    });
+    return out;
+  })();
+  function boardEmptyOn(b){
+    for (var r=0;r<ROWS;r++) for (var c=0;c<COLS;c++) if (b[r][c]!==null) return false;
+    return true;
+  }
+  // Does placing these three [piece, r, c] moves in some order leave the board empty?
+  function clearsBoardInSomeOrder(moves){
+    var orders = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+    for (var o=0;o<orders.length;o++){
+      var b = grid, ok = true;
+      for (var k=0;k<3 && ok;k++){
+        var m = moves[orders[o][k]];
+        if (!fitsOn(b, m[0], m[1], m[2])) ok = false;
+        else b = simulateBoard(b, m[0], m[1], m[2]);
+      }
+      if (ok && boardEmptyOn(b)) return true;
+    }
+    return false;
+  }
+  function perfectClearAssist(rng){
+    var filled = 0, rowsHit = {}, colsHit = {};
+    for (var r=0;r<ROWS;r++) for (var c=0;c<COLS;c++){
+      if (grid[r][c]!==null){ filled++; rowsHit[r] = true; colsHit[c] = true; }
+    }
+    if (filled<1 || filled>PC_ASSIST_MAX_FILLED) return null;
+    if (rng() >= PC_ASSIST_CHANCE) return null;      // roll first: no search cost when the dice say no
+    var tries = PC_ASSIST_MAX_TRIES;
+    var start = Math.floor(rng()*PC_SHAPES.length);  // rotate the shape order for variety
+    // Candidate targets: clear every row that holds a block, or every column that does.
+    var targets = [
+      Object.keys(rowsHit).map(function(k){ return {row:+k}; }),
+      Object.keys(colsHit).map(function(k){ return {col:+k}; })
+    ];
+    for (var t=0;t<targets.length;t++){
+      var need = {}, needCount = 0;
+      targets[t].forEach(function(line){
+        for (var i=0;i<8;i++){
+          var rr = line.row!==undefined ? line.row : i, cc = line.col!==undefined ? line.col : i;
+          if (grid[rr][cc]===null && !need[rr*COLS+cc]){ need[rr*COLS+cc] = true; needCount++; }
+        }
+      });
+      if (needCount<3 || needCount>27) continue;     // three pieces cover 3..27 cells
+      var found = null;
+      var cover = function(depth, left, moves){
+        if (found || tries<=0) return;
+        if (depth===3){
+          if (left===0 && clearsBoardInSomeOrder(moves)) found = moves.slice();
+          return;
+        }
+        if (left===0) return;
+        var first = -1;
+        for (var idx=0; idx<ROWS*COLS; idx++) if (need[idx]){ first = idx; break; }
+        var fr = Math.floor(first/COLS), fc = first%COLS;
+        for (var k=0;k<PC_SHAPES.length && !found && tries>0;k++){
+          var sh = PC_SHAPES[(start+k)%PC_SHAPES.length];
+          if (sh.cells.length>left) continue;
+          tries--;
+          var r0 = fr-sh.anchor[0], c0 = fc-sh.anchor[1], ok = true;
+          for (var j=0;j<sh.cells.length;j++){
+            var cr = r0+sh.cells[j][0], cc2 = c0+sh.cells[j][1];
+            if (cr<0||cr>=ROWS||cc2<0||cc2>=COLS||!need[cr*COLS+cc2]){ ok = false; break; }
+          }
+          if (!ok) continue;
+          sh.cells.forEach(function(cl){ need[(r0+cl[0])*COLS+(c0+cl[1])] = false; });
+          moves.push([sh, r0, c0]);
+          cover(depth+1, left-sh.cells.length, moves);
+          moves.pop();
+          sh.cells.forEach(function(cl){ need[(r0+cl[0])*COLS+(c0+cl[1])] = true; });
+        }
+      };
+      cover(0, needCount, []);
+      if (found){
+        return found.map(function(m){
+          return { kind:m[0].kind, cells:m[0].cells, color:Math.floor(rng()*GEMS.length) };
+        });
+      }
+      if (tries<=0) break;
+    }
+    return null;
+  }
+
   function anyTrayFits(){
     for (var i=0;i<3;i++){
       if (tray[i] && canPlaceAnywhere(tray[i])) return true;
