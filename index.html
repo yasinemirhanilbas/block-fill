@@ -278,6 +278,16 @@
   .hud-value.crystal-value{ display:flex; align-items:center; gap:5px; color:var(--crystal); }
   .hud-value.crystal-value svg{ width:15px; height:15px; flex:none; }
   .hud-value.score-pop{ animation:scorePop .32s cubic-bezier(.3,1.6,.4,1); }
+  /* long scores shrink so 1,234,567 fits beside Best and Crystals at 390px */
+  .hud-value.num-long{ font-size:17px; }
+  .hud-value.num-xlong{ font-size:14px; }
+  .hud-stat.center .hud-value.num-long{ font-size:25px; }
+  .hud-stat.center .hud-value.num-xlong{ font-size:21px; }
+  .hud-value.num-long.score-pop, .hud-value.num-xlong.score-pop{ animation-name:scorePopSm; }
+  @keyframes scorePopSm{
+    0%{ transform:scale(1); } 45%{ transform:scale(1.12); } 100%{ transform:scale(1); }
+  }
+  .daily-result .ds-score.num-xlong{ font-size:28px; }
   @keyframes scorePop{
     0%{ transform:scale(1); } 45%{ transform:scale(1.3); } 100%{ transform:scale(1); }
   }
@@ -969,7 +979,7 @@
       </span>
       <span class="menu-card-body">
         <span class="menu-card-title">Time Attack</span>
-        <span class="menu-card-subtitle">90 seconds — 500+ pts earns 50 crystals</span>
+        <span class="menu-card-subtitle" id="timeattack-subtitle"></span>
       </span>
     </button>
     <button class="menu-card menu-earn" id="menu-earn">
@@ -1022,7 +1032,7 @@
 
     <div class="daily-target" id="daily-target" style="display:none">
       <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="8.6" fill="currentColor"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="var(--contour)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.6" fill="var(--contour)"/><ellipse cx="8.2" cy="7.8" rx="1.7" ry="1" fill="white" opacity=".6"/></svg>
-      <span>Goal: <b id="daily-target-val">300</b> pts</span>
+      <span>Goal: <b id="daily-target-val"></b> pts</span>
     </div>
 
     <div class="timeattack-timer" id="timeattack-timer" style="display:none">
@@ -1246,10 +1256,23 @@
   var TUTORIAL_KEY = "rz_tutorial_seen_v1";
   var TIMEATTACK_KEY = "rz_timeattack_v1";
 
-  var DAILY_TARGET = 1000;
+  // Every point source and every score threshold derives from SCORE_SCALE.
+  // Bumping it re-scales the whole game; old saves are converted once (see migrateScoreScale).
+  var SCORE_SCALE = 10;
+  var SCORE_SCALE_KEY = "rz_scorescale_v1";
+  function fmtScore(n){ return Math.round(n).toLocaleString("en-US"); }
+  // Score text that shrinks with its length so 7-digit values (1,234,567) still fit at 390px.
+  function setScoreText(el, n){
+    var t = fmtScore(n);
+    el.textContent = t;
+    el.classList.toggle("num-long", t.length>=7 && t.length<10);
+    el.classList.toggle("num-xlong", t.length>=10);
+  }
+
+  var DAILY_TARGET = 1000 * SCORE_SCALE;
   var DAILY_REWARD = 50;
   var TIMEATTACK_DURATION = 90;
-  var TIMEATTACK_SCORE_REWARD = 500;
+  var TIMEATTACK_SCORE_REWARD = 500 * SCORE_SCALE;
   var TIMEATTACK_REWARD = 50;
 
   var rootStyle = getComputedStyle(document.documentElement);
@@ -1433,13 +1456,13 @@
     return {w:maxC+1, h:maxR+1};
   }
   function pieceValue(piece){
-    return piece.cells.length;
+    return piece.cells.length * SCORE_SCALE;
   }
   function comboMultiplier(){
     return Math.min(1 + (combo-1)*0.25, 3);
   }
   function lineClearPoints(linesCleared){
-    return Math.round(10 * linesCleared * linesCleared * comboMultiplier());
+    return Math.round(10 * SCORE_SCALE * linesCleared * linesCleared * comboMultiplier());
   }
   var COMBO_GRACE = 3;
   function registerClearOutcome(linesCleared){
@@ -1546,6 +1569,8 @@
 
   // ---------- achievements ----------
   var ACHIEVEMENT_REWARD = 15;
+  var ACE_SCORE = 500 * SCORE_SCALE;        // Endless Ace
+  var ON_A_ROLL_POINTS = 300 * SCORE_SCALE; // On a Roll
   var stats = { dayKey:null, piecesPlaced:0, linesCleared:0, bestCombo:0, crystalsEarned:0, pointsEarned:0, bestScoreToday:0, unlocked:{} };
   function loadStats(){
     try{
@@ -1604,10 +1629,10 @@
       check:function(){ return stats.linesCleared>=8; } },
     { id:"combo_master", icon:ICONS.fire, title:"Combo Master", desc:"Reach a ×3 combo.",
       check:function(){ return stats.bestCombo>=3; } },
-    { id:"high_scorer", icon:ICONS.trophy, title:"Endless Ace", desc:"Reach 500 points in Endless Mode.",
-      check:function(){ return Math.max(stats.bestScoreToday, currentMode==="endless" ? score : 0) >= 500; } },
-    { id:"on_a_roll", icon:ICONS.target, title:"On a Roll", desc:"Earn 300 points today.",
-      check:function(){ return stats.pointsEarned>=300; } },
+    { id:"high_scorer", icon:ICONS.trophy, title:"Endless Ace", desc:"Reach "+fmtScore(ACE_SCORE)+" points in Endless Mode.",
+      check:function(){ return Math.max(stats.bestScoreToday, currentMode==="endless" ? score : 0) >= ACE_SCORE; } },
+    { id:"on_a_roll", icon:ICONS.target, title:"On a Roll", desc:"Earn "+fmtScore(ON_A_ROLL_POINTS)+" points today.",
+      check:function(){ return stats.pointsEarned>=ON_A_ROLL_POINTS; } },
     { id:"crystal_collector", icon:ICONS.crystal, title:"Crystal Collector", desc:"Earn 200 crystals today.",
       check:function(){ return stats.crystalsEarned>=200; } },
     { id:"daily_champion", icon:ICONS.badge, title:"Completionist", desc:"Finish every other achievement.", reward:30,
@@ -1781,6 +1806,33 @@
     }catch(e){ return null; }
   }
 
+  // One-time conversion of saves made before SCORE_SCALE existed. Guarded by its own
+  // flag key so it never runs twice; existing keys keep their names and shape.
+  function migrateScoreScale(){
+    try{
+      if (localStorage.getItem(SCORE_SCALE_KEY)) return;
+      var scaleFields = function(key, fields){
+        var raw = localStorage.getItem(key);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        if (!d || typeof d!=="object") return;
+        fields.forEach(function(f){ if (typeof d[f]==="number") d[f] = Math.round(d[f]*SCORE_SCALE); });
+        localStorage.setItem(key, JSON.stringify(d));
+      };
+      var run = function(key, fields){ try{ scaleFields(key, fields); }catch(e){} };
+      run(ENDLESS_KEY, ["score","record"]);
+      run(DAILY_KEY, ["score","dailyBestEver"]);
+      run(TIMEATTACK_KEY, ["best"]);
+      run(STATS_KEY, ["bestScoreToday","pointsEarned"]);
+      localStorage.setItem(SCORE_SCALE_KEY, String(SCORE_SCALE));
+    }catch(e){}
+  }
+  function applyScoreTexts(){
+    document.getElementById("timeattack-subtitle").textContent =
+      TIMEATTACK_DURATION+" seconds — "+fmtScore(TIMEATTACK_SCORE_REWARD)+"+ pts earns "+TIMEATTACK_REWARD+" crystals";
+    document.getElementById("daily-target-val").textContent = fmtScore(DAILY_TARGET);
+  }
+
   function loadTimeattackMeta(){
     try{
       var raw = localStorage.getItem(TIMEATTACK_KEY);
@@ -1871,16 +1923,16 @@
     var hudScoreEl = document.getElementById("hud-score");
     popScore(hudScoreEl, score, lastScoreShown);
     lastScoreShown = score;
-    hudScoreEl.textContent = score;
+    setScoreText(hudScoreEl, score);
 
     if (currentMode==="endless"){
       document.getElementById("hud-stat-left").style.display = "flex";
       document.getElementById("hud-label-left").textContent = "Best";
-      document.getElementById("hud-record").textContent = endlessMeta.record;
+      setScoreText(document.getElementById("hud-record"), endlessMeta.record);
     } else if (currentMode==="timeattack"){
       document.getElementById("hud-stat-left").style.display = "flex";
       document.getElementById("hud-label-left").textContent = "Best";
-      document.getElementById("hud-record").textContent = timeattackMeta.best;
+      setScoreText(document.getElementById("hud-record"), timeattackMeta.best);
     } else {
       // Daily always caps at DAILY_TARGET — a "best" stat doesn't add information, so skip it.
       document.getElementById("hud-stat-left").style.display = "none";
@@ -1894,7 +1946,7 @@
     document.getElementById("daily-result").style.display = finished ? "flex" : "none";
     document.getElementById("btn-timeattack-replay").style.display = (currentMode==="timeattack" && finished) ? "block" : "none";
     document.getElementById("daily-target").style.display = (currentMode==="daily" && !finished) ? "block" : "none";
-    document.getElementById("daily-target-val").textContent = DAILY_TARGET;
+    document.getElementById("daily-target-val").textContent = fmtScore(DAILY_TARGET);
     document.getElementById("timeattack-timer").style.display = (currentMode==="timeattack" && !finished) ? "flex" : "none";
     if (currentMode==="timeattack" && !finished) updateTimeattackTimerDisplay();
     document.getElementById("hint-text").textContent = currentMode==="daily"
@@ -1905,18 +1957,18 @@
     if (finished){
       if (currentMode==="timeattack"){
         document.getElementById("ds-label").textContent = "Time's Up!";
-        document.getElementById("ds-score").textContent = score;
+        setScoreText(document.getElementById("ds-score"), score);
         document.getElementById("ds-sub").textContent = timeattackMeta.rewardJustClaimed
           ? ("+"+TIMEATTACK_REWARD+" Crystals earned! · Play again anytime")
           : (score>0 && score>=timeattackMeta.best)
           ? "New Best! · Play again anytime"
-          : ("Best: "+timeattackMeta.best+" · Play again anytime");
+          : ("Best: "+fmtScore(timeattackMeta.best)+" · Play again anytime");
       } else {
         document.getElementById("ds-label").textContent = dailyMeta.won ? "Goal Reached!" : "Not This Time";
-        document.getElementById("ds-score").textContent = score;
+        setScoreText(document.getElementById("ds-score"), score);
         document.getElementById("ds-sub").textContent = dailyMeta.won
           ? ("+"+DAILY_REWARD+" Crystals earned! · New puzzle tomorrow")
-          : ("The goal was "+DAILY_TARGET+" pts · Try again tomorrow");
+          : ("The goal was "+fmtScore(DAILY_TARGET)+" pts · Try again tomorrow");
       }
     }
 
@@ -2226,12 +2278,12 @@
     for (var r=0;r<ROWS;r++) for (var c=0;c<COLS;c++) if (grid[r][c]!==null) return false;
     return true;
   }
-  var PERFECT_CLEAR_BONUS = 100;
+  var PERFECT_CLEAR_BONUS = 300 * SCORE_SCALE;
   function showPerfectClearBanner(){
     var layer = document.getElementById("float-layer");
     var span = document.createElement("span");
     span.className = "float-text float-text-perfect";
-    span.textContent = "✨ PERFECT CLEAR +"+PERFECT_CLEAR_BONUS;
+    span.textContent = "✨ PERFECT CLEAR +"+fmtScore(PERFECT_CLEAR_BONUS);
     layer.appendChild(span);
     span.addEventListener("animationend", function(){ span.remove(); });
     setTimeout(function(){ if (span.parentNode) span.remove(); }, 2700);
@@ -2333,9 +2385,9 @@
         if (grid[rc[0]][rc[1]]!==null) destroyed++;
       });
       registerClearOutcome(1);
-      var bombPoints = Math.round((10 + destroyed*5) * comboMultiplier());
+      var bombPoints = Math.round((10 + destroyed*5) * SCORE_SCALE * comboMultiplier());
       score += bombPoints;
-      showFloat("💥 +"+bombPoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
+      showFloat("💥 +"+fmtScore(bombPoints)+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
       sfxBomb(); haptic([15,20,15,20,30]);
       renderTray(); updateHud(); saveCurrent();
       await clearCells(region);
@@ -2345,8 +2397,8 @@
       registerClearOutcome(1);
       var lbPoints = lineClearPoints(1);
       score += lbPoints;
-      showFloat("⚡ +"+lbPoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
       if (combo>1){ sfxCombo(); haptic([20,30,20]); } else { sfxClear(); haptic(25); }
+      showFloat("⚡ +"+fmtScore(lbPoints)+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, true);
       renderTray(); updateHud(); saveCurrent();
       await clearLines(found0);
     } else {
@@ -2371,8 +2423,8 @@
         stats.linesCleared += linesCleared;
         var linePoints = lineClearPoints(linesCleared);
         score += linePoints;
-        showFloat("+"+linePoints+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, false);
         if (combo>1){ sfxCombo(); haptic([20,30,20]); } else { sfxClear(); haptic(20); }
+        showFloat("+"+fmtScore(linePoints)+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, false);
         await clearLines(found);
       } else {
         sfxPlace(); haptic(8);
@@ -2817,9 +2869,11 @@
   }
 
   // ---------- boot ----------
+  migrateScoreScale();
   loadSettings();
   loadShared();
   loadStats();
+  applyScoreTexts();
   loadTimeattackMeta();
   updateAchievementsBadge();
   buildBoard();
