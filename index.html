@@ -1354,6 +1354,18 @@
       </div>
       <div class="setting-row">
         <div class="setting-text">
+          <span class="setting-label">Music</span>
+          <span class="setting-desc">Background music volume</span>
+        </div>
+        <div class="vol-steps" id="music-level" role="radiogroup" aria-label="Music volume">
+          <button class="vol-step" data-level="0" role="radio" aria-label="Off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+          <button class="vol-step" data-level="1" role="radio" aria-label="Low"><span class="vol-bar"></span></button>
+          <button class="vol-step" data-level="2" role="radio" aria-label="Medium"><span class="vol-bar"></span></button>
+          <button class="vol-step" data-level="3" role="radio" aria-label="High"><span class="vol-bar"></span></button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
           <span class="setting-label">Haptic Feedback</span>
           <span class="setting-desc">Vibrate on clears and combos, where supported</span>
         </div>
@@ -1504,7 +1516,7 @@
   }
 
   // ---------- settings ----------
-  var settings = { soundLevel:3, haptics:true, reduceMotion:false, clearWarning:true, lightMode:false };
+  var settings = { soundLevel:3, musicLevel:2, haptics:true, reduceMotion:false, clearWarning:true, lightMode:false };
   function loadSettings(){
     try{
       var raw = localStorage.getItem(SETTINGS_KEY);
@@ -1512,6 +1524,7 @@
         var d = JSON.parse(raw);
         // soundLevel 0-3; older saves only had an on/off "sound" flag
         settings.soundLevel = typeof d.soundLevel==="number" ? Math.max(0, Math.min(3, Math.round(d.soundLevel))) : (d.sound===false ? 0 : 3);
+        if (typeof d.musicLevel==="number") settings.musicLevel = Math.max(0, Math.min(3, Math.round(d.musicLevel)));
         settings.haptics = d.haptics!==false;
         settings.reduceMotion = !!d.reduceMotion;
         settings.clearWarning = d.clearWarning!==false;
@@ -1538,12 +1551,17 @@
     setToggleUI("toggle-clear-warning", settings.clearWarning);
     setToggleUI("toggle-light-mode", settings.lightMode);
   }
+  // volume step groups: element id -> settings key
+  var LEVEL_CONTROLS = { "sound-level":"soundLevel", "music-level":"musicLevel" };
   function setSoundLevelUI(){
-    document.querySelectorAll("#sound-level .vol-step").forEach(function(b){
-      var lv = +b.getAttribute("data-level");
-      b.classList.toggle("active", lv===settings.soundLevel);
-      b.classList.toggle("filled", lv>0 && lv<=settings.soundLevel);
-      b.setAttribute("aria-checked", lv===settings.soundLevel ? "true" : "false");
+    Object.keys(LEVEL_CONTROLS).forEach(function(id){
+      var level = settings[LEVEL_CONTROLS[id]];
+      document.querySelectorAll("#"+id+" .vol-step").forEach(function(b){
+        var lv = +b.getAttribute("data-level");
+        b.classList.toggle("active", lv===level);
+        b.classList.toggle("filled", lv>0 && lv<=level);
+        b.setAttribute("aria-checked", lv===level ? "true" : "false");
+      });
     });
   }
   function bindToggle(id, key){
@@ -1555,70 +1573,74 @@
   }
 
   // ---------- sound & haptics ----------
-  // "Arcade Pop" sound set, synthesised in code (no audio files, works offline).
-  // Everything runs through one master gain and a compressor so stacked sounds
-  // (combo arpeggio + bomb) never clip.
-  var audioCtx = null, audioOut = null, noiseBuf = null;
+  // "Arcade Pop" sound set and "Power Up" music, synthesised in code (no audio
+  // files, works offline). Effects and music have their own volume buses; both
+  // meet in one master gain and a compressor so stacked sounds never clip.
+  var audioCtx = null, audioOut = null, musicOut = null, noiseBuf = null;
   function getAudioCtx(){
     if (!audioCtx){
       try{
         audioCtx = new (window.AudioContext||window.webkitAudioContext)();
         var comp = audioCtx.createDynamicsCompressor();
         comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
-        audioOut = audioCtx.createGain(); audioOut.gain.value = soundGain();
-        audioOut.connect(comp); comp.connect(audioCtx.destination);
+        var master = audioCtx.createGain(); master.gain.value = 0.9;
+        master.connect(comp); comp.connect(audioCtx.destination);
+        audioOut = audioCtx.createGain(); audioOut.gain.value = soundGain(); audioOut.connect(master);
+        musicOut = audioCtx.createGain(); musicOut.gain.value = musicGain(); musicOut.connect(master);
       }catch(e){ audioCtx = null; }
     }
-    if (audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+    if (audioCtx && audioCtx.state==="suspended" && !document.hidden) audioCtx.resume();
     return audioCtx;
   }
-  // master volume per settings level (0 = off); spaced for loudness, not linearly
+  // bus volume per settings level (0 = off); spaced for loudness, not linearly
   var SOUND_GAINS = [0, 0.2, 0.48, 0.9];
+  var MUSIC_GAINS = [0, 0.16, 0.32, 0.55];
   function soundGain(){ return SOUND_GAINS[settings.soundLevel] || 0; }
+  function musicGain(){ return MUSIC_GAINS[settings.musicLevel] || 0; }
   function hz(m){ return 440*Math.pow(2,(m-69)/12); }
-  // o: f (Hz), t (delay s), dur, vol, type, slide (end Hz), lp (lowpass Hz)
-  function voice(o){
-    if (!settings.soundLevel) return;
-    var ctx = getAudioCtx();
-    if (!ctx) return;
-    try{
-      var t0 = ctx.currentTime + (o.t||0) + 0.01, d = o.dur||0.12;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(o.vol||0.1, t0+0.003);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0+d);
-      if (o.lp){ var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.lp; g.connect(f); f.connect(audioOut); }
-      else g.connect(audioOut);
-      var osc = ctx.createOscillator();
-      osc.type = o.type||"square";
-      osc.frequency.setValueAtTime(o.f, t0);
-      if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t0+d);
-      osc.connect(g); osc.start(t0); osc.stop(t0+d+0.03);
-    }catch(e){}
+  // one oscillator note at audio time t0 into dest
+  // o: f (Hz), dur, vol, type, slide (end Hz), lp (lowpass Hz)
+  function synth(o, t0, dest){
+    var ctx = audioCtx, d = o.dur||0.12;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(o.vol||0.1, t0+0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+d);
+    if (o.lp){ var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.lp; g.connect(f); f.connect(dest); }
+    else g.connect(dest);
+    var osc = ctx.createOscillator();
+    osc.type = o.type||"square";
+    osc.frequency.setValueAtTime(o.f, t0);
+    if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t0+d);
+    osc.connect(g); osc.start(t0); osc.stop(t0+d+0.03);
   }
-  // filtered white-noise burst; o: t, dur, vol, from, to (filter Hz), kind, q
+  // filtered white-noise burst at t0; o: dur, vol, from, to (filter Hz), kind, q, a (attack)
+  function noiseAt(o, t0, dest){
+    var ctx = audioCtx;
+    if (!noiseBuf){
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      var ch = noiseBuf.getChannelData(0);
+      for (var i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
+    }
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    var f = ctx.createBiquadFilter(); f.type = o.kind||"lowpass"; f.Q.value = o.q||0.7;
+    f.frequency.setValueAtTime(o.from, t0);
+    if (o.to!==o.from) f.frequency.exponentialRampToValueAtTime(o.to, t0+o.dur);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(o.vol, t0+(o.a||0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+o.dur);
+    src.connect(f); f.connect(g); g.connect(dest);
+    src.start(t0, Math.random()*0.5); src.stop(t0+o.dur+0.03);
+  }
+  // sound effects: o.t is a delay in seconds from now
+  function voice(o){
+    if (!settings.soundLevel || !getAudioCtx()) return;
+    try{ synth(o, audioCtx.currentTime + (o.t||0) + 0.01, audioOut); }catch(e){}
+  }
   function noise(o){
-    if (!settings.soundLevel) return;
-    var ctx = getAudioCtx();
-    if (!ctx) return;
-    try{
-      var t0 = ctx.currentTime + (o.t||0) + 0.01;
-      if (!noiseBuf){
-        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-        var ch = noiseBuf.getChannelData(0);
-        for (var i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
-      }
-      var src = ctx.createBufferSource(); src.buffer = noiseBuf;
-      var f = ctx.createBiquadFilter(); f.type = o.kind||"lowpass"; f.Q.value = o.q||0.7;
-      f.frequency.setValueAtTime(o.from, t0);
-      f.frequency.exponentialRampToValueAtTime(o.to, t0+o.dur);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(o.vol, t0+0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0+o.dur);
-      src.connect(f); f.connect(g); g.connect(audioOut);
-      src.start(t0, Math.random()*0.5); src.stop(t0+o.dur+0.03);
-    }catch(e){}
+    if (!settings.soundLevel || !getAudioCtx()) return;
+    try{ noiseAt(o, audioCtx.currentTime + (o.t||0) + 0.01, audioOut); }catch(e){}
   }
   // single tone, kept for the all-clear count-up ticks
   function playTone(freq, duration, type, volume){ voice({f:freq, dur:duration, type:type, vol:volume}); }
@@ -1650,6 +1672,104 @@
   function sfxCrystal(){ note(SFX_ROOT+16, 0, 0.1, 0.055); note(SFX_ROOT+21, 0.07, 0.19, 0.065); }
   function sfxAchievement(){ [7,12,16,19].forEach(function(m,i){ note(SFX_ROOT+m, i*0.08, i===3 ? 0.36 : 0.12, 0.075); }); }
   function sfxGameOver(){ [12,7,4,0].forEach(function(m,i){ note(SFX_ROOT+m-5, i*0.16, i===3 ? 0.42 : 0.17, 0.07); }); }
+
+  // ---------- background music: "Power Up" ----------
+  // 128 BPM in E minor: galloping bass, a kick-ducked arpeggio, a lead whose
+  // 8-bar phrase is fixed by a seed so it comes round as the same tune, and a
+  // snare fill closing every 4 bars. 16 bars of 16ths, scheduled ~150ms ahead
+  // of the audio clock so timers jitter without the beat drifting.
+  var MUSIC_STEP = 60/128/4;
+  var MUSIC_CHORDS = [[52,55,59,64],[48,52,55,60],[55,59,62,67],[50,54,57,62]];  // Em C G D
+  var music = { timer:null, step:0, next:0, pump:null, mel:null, held:false };
+  function musicPhrase(seed, density, lo, hi){
+    var rnd = function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    var out = [], prev = lo + 7;
+    for (var b=0;b<8;b++){
+      var row = [], tones = MUSIC_CHORDS[b % 4];
+      for (var e=0;e<8;e++){
+        if (rnd() < ((e===0||e===4) ? density+0.25 : density)){
+          var pool = [];
+          tones.forEach(function(n){ for (var m=n; m<=hi; m+=12) if (m>=lo) pool.push(m); });
+          pool.sort(function(x,y){ return Math.abs(x-prev)-Math.abs(y-prev); });
+          prev = pool[Math.floor(rnd()*Math.min(3,pool.length))];
+          row.push(prev);
+        } else row.push(0);
+      }
+      out.push(row);
+    }
+    return out;
+  }
+  function musicStep(s, t){
+    var len = MUSIC_STEP, bar = Math.floor(s/16), i = s%16, ch = MUSIC_CHORDS[bar%4];
+    if (i%2===0 || i%4===3) synth({f:hz(ch[0]-12), dur:len*0.9, vol:0.09, lp:1000}, t, musicOut);
+    if (i%2===0) synth({f:hz(ch[(i/2)%3+1]+12), dur:len*0.7, vol:0.016, lp:2600}, t, music.pump);
+    if (i===0||i===6||i===8){
+      synth({f:150, slide:42, dur:0.22, vol:0.16, type:"sine"}, t, musicOut);
+      if (i!==6){ music.pump.gain.setValueAtTime(0.3, t); music.pump.gain.linearRampToValueAtTime(1, t+len*3); }
+    }
+    var fill = bar%4===3 && i>=12;
+    if (i===4||i===12||fill) noiseAt({dur:0.14, vol:fill ? 0.03+0.01*(i-12) : 0.065, from:1900, to:1900, kind:"bandpass", q:0.8, a:0.004}, t, musicOut);
+    if (i%2===0) noiseAt({dur:0.04, vol:i%4===2 ? 0.024 : 0.012, from:7000, to:7000, kind:"highpass", a:0.004}, t, musicOut);
+    // the lead answers itself: every odd bar repeats the bar before it
+    var m = i%2===0 ? music.mel[(bar - bar%2) % 8][i/2] : 0;
+    if (m) synth({f:hz(m), dur:len*1.5, vol:0.032, lp:3400}, t, musicOut);
+  }
+  function musicTick(){
+    var ctx = audioCtx;
+    if (!ctx || ctx.state!=="running") return;
+    if (music.next < ctx.currentTime) music.next = ctx.currentTime + 0.05;  // fell behind (tab throttled): skip, don't burst
+    try{
+      while (music.next < ctx.currentTime + 0.15){
+        musicStep(music.step, music.next);
+        music.next += MUSIC_STEP;
+        music.step = (music.step + 1) % 256;
+      }
+    }catch(e){}
+  }
+  function musicStart(){
+    if (music.timer || music.held || !settings.musicLevel || document.hidden) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try{
+      if (!music.mel) music.mel = musicPhrase(13, 0.6, 71, 83);
+      if (!music.pump){ music.pump = ctx.createGain(); music.pump.connect(musicOut); }
+      musicOut.gain.cancelScheduledValues(ctx.currentTime);
+      musicOut.gain.setValueAtTime(0.0001, ctx.currentTime);
+      musicOut.gain.linearRampToValueAtTime(musicGain(), ctx.currentTime + 1.2);
+      music.next = ctx.currentTime + 0.1;
+      music.timer = setInterval(musicTick, 25);
+      musicTick();
+    }catch(e){}
+  }
+  function musicStop(){
+    if (music.timer){ clearInterval(music.timer); music.timer = null; }
+  }
+  function applyAudioLevels(){
+    if (audioCtx){
+      audioOut.gain.setTargetAtTime(soundGain(), audioCtx.currentTime, 0.03);
+      musicOut.gain.cancelScheduledValues(audioCtx.currentTime);
+      musicOut.gain.setTargetAtTime(musicGain(), audioCtx.currentTime, 0.05);
+    }
+    if (settings.musicLevel) musicStart(); else musicStop();
+  }
+  // phones only allow audio after a tap, so the music starts on the first one
+  ["pointerdown","touchend","keydown"].forEach(function(ev){
+    document.addEventListener(ev, function(){ if (!music.timer) musicStart(); }, true);
+  });
+  // silence everything while the app is in the background or a native ad
+  // (which has its own audio) is on screen
+  function audioHold(){
+    musicStop();
+    if (audioCtx && audioCtx.state==="running") audioCtx.suspend();
+  }
+  function audioRelease(){
+    if (document.hidden || music.held) return;
+    if (audioCtx) audioCtx.resume();
+    musicStart();
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) audioHold(); else audioRelease();
+  });
   // navigator.vibrate does nothing in the iOS WebView, so native builds use
   // @capacitor/haptics. Patterns keep the vibrate() shape: [buzz, pause, buzz, …].
   var PERFECT_CLEAR_HAPTIC = [30,20,30,20,80];
@@ -3354,6 +3474,7 @@
     AdMobPlugin.addListener("onRewardedVideoAdFailedToLoad", function(){ rewardAdReady = false; });
     AdMobPlugin.addListener("onRewardedVideoAdReward", function(){ finishAd(); });
     AdMobPlugin.addListener("onRewardedVideoAdDismissed", function(){
+      music.held = false; audioRelease();
       overlayAd.classList.remove("show");
       prepareRewardAd();
     });
@@ -3370,7 +3491,9 @@
       }
       overlayAd.classList.add("show");
       document.getElementById("ad-countdown").textContent = "Loading ad…";
+      music.held = true; audioHold();
       AdMobPlugin.showRewardVideoAd().catch(function(){
+        music.held = false; audioRelease();
         overlayAd.classList.remove("show");
         prepareRewardAd();
       });
@@ -3674,13 +3797,17 @@
   document.getElementById("btn-settings").addEventListener("click", openSettings);
   document.getElementById("btn-settings-close").addEventListener("click", closeSettings);
   bindToggle("toggle-light-mode", "lightMode");
-  document.querySelectorAll("#sound-level .vol-step").forEach(function(b){
-    b.addEventListener("click", function(){
-      settings.soundLevel = +b.getAttribute("data-level");
-      setSoundLevelUI();
-      saveSettings();
-      if (getAudioCtx() && audioOut) audioOut.gain.value = soundGain();
-      sfxPlace();   // preview the new volume (silent at Off)
+  Object.keys(LEVEL_CONTROLS).forEach(function(id){
+    var key = LEVEL_CONTROLS[id];
+    document.querySelectorAll("#"+id+" .vol-step").forEach(function(b){
+      b.addEventListener("click", function(){
+        settings[key] = +b.getAttribute("data-level");
+        setSoundLevelUI();
+        saveSettings();
+        getAudioCtx();
+        applyAudioLevels();
+        if (key==="soundLevel") sfxPlace();   // preview the new volume (silent at Off)
+      });
     });
   });
   bindToggle("toggle-haptics", "haptics");
