@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block Fill — sound options</title>
+<style>
+  :root{ --bg:#17181c; --panel:#212226; --raised:#2b2c31; --ink:#f2f2f4; --dim:#9a9ba3; --accent:#7fd6ff; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:600 15px/1.45 "Nunito", system-ui, sans-serif; padding:28px 20px 60px; }
+  h1{ margin:0 0 4px; font-size:24px; font-weight:900; }
+  p.lead{ margin:0 0 22px; color:var(--dim); max-width:760px; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .pack{ background:var(--panel); border-radius:16px; padding:18px; border:2px solid transparent; }
+  .pack.current{ opacity:.8; border-style:dashed; border-color:#3a3b41; }
+  .pack h2{ margin:0; font-size:19px; font-weight:900; }
+  .pack .tag{ color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+  .pack .desc{ color:var(--dim); font-size:13px; margin:6px 0 14px; min-height:38px; }
+  .demo{ width:100%; padding:12px; border:0; border-radius:12px; background:var(--accent); color:#0e0f12; font:900 15px "Nunito",system-ui,sans-serif; cursor:pointer; margin-bottom:12px; }
+  .pack.current .demo{ background:#4a4b52; color:var(--ink); }
+  .btns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .btns button{ padding:8px 6px; border:0; border-radius:9px; background:var(--raised); color:var(--ink); font:700 13px "Nunito",system-ui,sans-serif; cursor:pointer; text-align:left; }
+  .btns button:hover{ background:#36373d; }
+  .btns button.new::after{ content:"new"; float:right; color:var(--accent); font-size:10px; font-weight:900; text-transform:uppercase; margin-top:2px; }
+  .note{ margin-top:26px; color:var(--dim); font-size:13px; max-width:760px; }
+</style>
+</head>
+<body>
+<h1>Sound options</h1>
+<p class="lead">Every sound is still made in code (no audio files, works offline). Press <b>Play a game moment</b> on each pack to hear a short sequence: pick up, place, place, line clear, combo ×2, combo ×3. Buttons marked <span style="color:var(--accent)">NEW</span> are events that have no sound today.</p>
+<div class="grid" id="grid"></div>
+<p class="note">Headphones or phone speaker both worth a try: the phone speaker cuts most bass, so the bomb and game-over sounds will be thinner there.</p>
+
+<script>
+(function(){
+  // ---------- engine ----------
+  var ctx = null, master = null;
+  function ac(){
+    if (!ctx){
+      ctx = new (window.AudioContext||window.webkitAudioContext)();
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
+      master = ctx.createGain(); master.gain.value = 0.9;
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if (ctx.state==="suspended") ctx.resume();
+    return ctx;
+  }
+  function hz(m){ return 440*Math.pow(2,(m-69)/12); }
+  // o: f, t, dur, vol, type, a, slide, lp, partials [[ratio, gain, decayFraction?]]
+  function voice(o){
+    var c = ac(), t0 = c.currentTime + (o.t||0) + 0.01;
+    var d = o.dur||0.15, v = o.vol||0.15, a = o.a||0.003;
+    var out = c.createGain();
+    out.gain.setValueAtTime(0.0001, t0);
+    out.gain.exponentialRampToValueAtTime(v, t0+a);
+    out.gain.exponentialRampToValueAtTime(0.0001, t0+d);
+    if (o.lp){ var f = c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.lp; out.connect(f); f.connect(master); }
+    else out.connect(master);
+    (o.partials||[[1,1]]).forEach(function(p){
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = o.type||"sine";
+      osc.frequency.setValueAtTime(o.f*p[0], t0);
+      if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide*p[0], t0+d);
+      g.gain.setValueAtTime(p[1], t0);
+      if (p[2]) g.gain.exponentialRampToValueAtTime(0.0001, t0+d*p[2]);
+      osc.connect(g); g.connect(out);
+      osc.start(t0); osc.stop(t0+d+0.03);
+    });
+  }
+  // o: t, dur, vol, from, to, kind ("lowpass"|"bandpass"), q
+  var noiseBuf = null;
+  function noise(o){
+    var c = ac(), t0 = c.currentTime + (o.t||0) + 0.01;
+    if (!noiseBuf){
+      noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      var ch = noiseBuf.getChannelData(0);
+      for (var i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
+    }
+    var src = c.createBufferSource(); src.buffer = noiseBuf;
+    var f = c.createBiquadFilter(); f.type = o.kind||"lowpass"; f.Q.value = o.q||0.7;
+    f.frequency.setValueAtTime(o.from, t0);
+    f.frequency.exponentialRampToValueAtTime(o.to, t0+o.dur);
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(o.vol, t0+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+o.dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t0, Math.random()*0.5); src.stop(t0+o.dur+0.03);
+  }
+  // C major pentatonic steps above a root
+  var PENTA = [0,2,4,7,9,12,14,16,19,21,24,26,28,31];
+  function arp(note, root, steps, gap, dur, vol){
+    steps.forEach(function(s, i){ note(root+PENTA[s], i*gap, dur, vol); });
+  }
+
+  // shared musical patterns, voiced by each pack's note()
+  function patterns(P){
+    var n = P.note, r = P.root;
+    return {
+      clear: function(lines){ lines = lines||1; var s=[]; for (var i=0;i<1+lines;i++) s.push(i*2); arp(n, r, s, 0.06, P.len, P.vol); },
+      combo: function(tier){ var s = tier>=4 ? [3,5,7,10] : [tier, tier+2, tier+4]; arp(n, r, s, 0.07, P.len, P.vol); },
+      perfect: function(){ arp(n, r, [0,1,2,3,4,5,6,7,8], 0.05, P.len, P.vol*0.9); [12,16,19].forEach(function(m){ n(r+m, 0.5, P.len*3, P.vol*0.7); }); },
+      newBest: function(){ [0,4,7].forEach(function(m,i){ n(r+m, i*0.09, P.len, P.vol); }); n(r+12, 0.27, P.len*3, P.vol*1.1); },
+      click: function(){ n(r+12, 0, 0.05, P.vol*0.35); },
+      crystal: function(){ n(r+16, 0, P.len*0.8, P.vol*0.6); n(r+21, 0.07, P.len*1.6, P.vol*0.7); },
+      achievement: function(){ [7,12,16,19].forEach(function(m,i){ n(r+m, i*0.08, P.len*(i===3?3:1), P.vol*0.85); }); },
+      gameOver: function(){ [12,7,4,0].forEach(function(m,i){ n(r+m-5, i*0.16, P.len*(i===3?3.5:1.4), P.vol*0.75); }); }
+    };
+  }
+
+  // ---------- packs ----------
+  var MARIMBA = [[1,1],[4,0.3,0.22],[9.9,0.07,0.08]];
+  var BELL = [[1,1],[2.76,0.38,0.45],[5.4,0.18,0.25],[8.93,0.08,0.12]];
+
+  var packs = [
+    {
+      id:"wood", name:"Soft Wood", tag:"Option A", desc:"Warm marimba taps, pentatonic so every combo sounds musical. Calm, cosy, never tiring over long sessions.",
+      root:72, len:0.32, vol:0.16,
+      note:function(m,t,d,v){ voice({f:hz(m), t:t, dur:d, vol:v, partials:MARIMBA, lp:3200}); },
+      pickup:function(){ voice({f:hz(91), dur:0.05, vol:0.05, partials:MARIMBA}); },
+      place:function(){ voice({f:hz(60), dur:0.12, vol:0.17, partials:MARIMBA, lp:1500}); noise({dur:0.03, vol:0.05, from:2500, to:800}); },
+      invalid:function(){ voice({f:hz(55), dur:0.12, vol:0.12, partials:MARIMBA, lp:900}); voice({f:hz(52), t:0.09, dur:0.16, vol:0.11, partials:MARIMBA, lp:900}); },
+      bomb:function(){ noise({dur:0.55, vol:0.35, from:1400, to:60}); voice({f:110, slide:38, dur:0.45, vol:0.32}); },
+      line:function(){ noise({dur:0.32, vol:0.14, from:500, to:5000, kind:"bandpass", q:2}); voice({f:hz(79), t:0.18, dur:0.3, vol:0.12, partials:MARIMBA}); }
+    },
+    {
+      id:"crystal", name:"Crystal Chime", tag:"Option B", desc:"Glassy bell tones with a long shimmer. Ties into the crystal brand; feels more magical and premium.",
+      root:79, len:0.55, vol:0.12,
+      note:function(m,t,d,v){ voice({f:hz(m), t:t, dur:d, vol:v, partials:BELL, a:0.002}); },
+      pickup:function(){ voice({f:hz(98), dur:0.08, vol:0.035, partials:BELL}); },
+      place:function(){ voice({f:hz(67), dur:0.16, vol:0.11, partials:BELL, lp:2600}); noise({dur:0.025, vol:0.04, from:6000, to:2000, kind:"bandpass", q:1.5}); },
+      invalid:function(){ voice({f:hz(58), dur:0.18, vol:0.09, partials:BELL, lp:1200}); voice({f:hz(57), t:0.1, dur:0.22, vol:0.08, partials:BELL, lp:1200}); },
+      bomb:function(){ noise({dur:0.6, vol:0.3, from:1800, to:70}); voice({f:98, slide:41, dur:0.5, vol:0.28}); [0,0.05,0.1].forEach(function(t,i){ voice({f:hz(96+i*3), t:0.08+t, dur:0.5, vol:0.04, partials:BELL}); }); },
+      line:function(){ noise({dur:0.35, vol:0.12, from:900, to:9000, kind:"bandpass", q:3}); voice({f:hz(86), t:0.2, dur:0.6, vol:0.1, partials:BELL}); }
+    },
+    {
+      id:"arcade", name:"Arcade Pop", tag:"Option C", desc:"Bright retro blips with pitch slides. Punchy and snappy; the most 'gamey' feel of the three.",
+      root:72, len:0.12, vol:0.09,
+      note:function(m,t,d,v){ voice({f:hz(m), t:t, dur:d, vol:v, type:"square", lp:3500}); },
+      pickup:function(){ voice({f:hz(79), slide:hz(86), dur:0.05, vol:0.04, type:"square", lp:3000}); },
+      place:function(){ voice({f:hz(55), slide:hz(62), dur:0.08, vol:0.14, type:"triangle"}); },
+      invalid:function(){ voice({f:hz(50), slide:hz(43), dur:0.18, vol:0.08, type:"square", lp:1400}); },
+      bomb:function(){ noise({dur:0.5, vol:0.32, from:3500, to:90}); voice({f:180, slide:40, dur:0.4, vol:0.18, type:"square", lp:1200}); },
+      line:function(){ voice({f:hz(60), slide:hz(96), dur:0.25, vol:0.1, type:"square", lp:4000}); noise({dur:0.25, vol:0.08, from:1000, to:7000, kind:"bandpass", q:2}); }
+    }
+  ];
+  packs.forEach(function(P){ var pt = patterns(P); for (var k in pt) P[k] = pt[k]; });
+
+  // the sounds in the game today, for comparison
+  function oldTone(freq, duration, type, volume, delayMs){
+    setTimeout(function(){
+      var c = ac(), osc = c.createOscillator(), g = c.createGain();
+      osc.type = type||"sine"; osc.frequency.value = freq;
+      g.gain.value = volume||0.15; g.gain.exponentialRampToValueAtTime(0.001, c.currentTime+duration);
+      osc.connect(g); g.connect(master); osc.start(); osc.stop(c.currentTime+duration);
+    }, delayMs||0);
+  }
+  var current = {
+    id:"current", name:"Current", tag:"In the game now", desc:"Single plain tones. Kept here so you can compare.", current:true,
+    pickup:null, invalid:null, crystal:null, achievement:null, gameOver:null, line:null,
+    place:function(){ oldTone(320,0.08,"sine",0.12); },
+    clear:function(){ oldTone(540,0.16,"triangle",0.16); },
+    combo:function(t){ [600+t*100, 800+t*100].forEach(function(f,i){ oldTone(f,0.12,"triangle",0.15,i*80); }); },
+    bomb:function(){ oldTone(140,0.28,"sawtooth",0.16); },
+    perfect:function(){ [330,440,550,660,880].forEach(function(f,i){ oldTone(f,0.1,"sine",0.14,i*60); }); },
+    newBest:function(){ [523,659,784].forEach(function(f,i){ oldTone(f,0.1,"triangle",0.14,i*90); }); oldTone(1047,0.35,"triangle",0.16,270); },
+    click:function(){ oldTone(440,0.05,"square",0.06); }
+  };
+  current.line = current.clear;
+  var all = packs.concat([current]);
+
+  var EVENTS = [
+    ["pickup","Pick up piece",true], ["place","Place piece"], ["invalid","Drop misses",true],
+    ["clear1","Line clear"], ["clear3","Triple clear",true], ["combo2","Combo ×2"], ["combo4","Combo ×8+"],
+    ["bomb","Bomb"], ["line","Row / Column"], ["perfect","All clear"], ["newBest","New best"],
+    ["crystal","Crystals earned",true], ["achievement","Achievement",true], ["gameOver","Game over",true], ["click","Button tap"]
+  ];
+  function fire(P, ev){
+    if (ev==="clear1") return P.clear(1);
+    if (ev==="clear3") return P.id==="current" ? P.clear() : P.clear(3);
+    if (ev==="combo2") return P.combo(1);
+    if (ev==="combo4") return P.combo(4);
+    if (P[ev]) P[ev]();
+  }
+  function demo(P){
+    var seq = [["pickup",0],["place",250],["pickup",700],["place",950],["clear1",1500],["combo2",2300],["combo4",3000]];
+    seq.forEach(function(s){ setTimeout(function(){ fire(P, s[0]); }, s[1]); });
+  }
+
+  var grid = document.getElementById("grid");
+  all.forEach(function(P){
+    var card = document.createElement("div");
+    card.className = "pack" + (P.current ? " current" : "");
+    card.innerHTML = '<div class="tag">'+P.tag+'</div><h2>'+P.name+'</h2><div class="desc">'+P.desc+'</div>';
+    var d = document.createElement("button"); d.className="demo"; d.textContent="▶ Play a game moment";
+    d.onclick = function(){ ac(); demo(P); }; card.appendChild(d);
+    var b = document.createElement("div"); b.className="btns";
+    EVENTS.forEach(function(e){
+      var has = (e[0]==="clear1"||e[0]==="clear3") ? P.clear : (e[0]==="combo2"||e[0]==="combo4") ? P.combo : P[e[0]];
+      var btn = document.createElement("button");
+      btn.textContent = e[1];
+      if (e[2] && !P.current) btn.className = "new";
+      if (!has){ btn.disabled = true; btn.style.opacity = .3; btn.textContent = e[1]+" (none)"; }
+      btn.onclick = function(){ ac(); fire(P, e[0]); };
+      b.appendChild(btn);
+    });
+    card.appendChild(b);
+    grid.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>

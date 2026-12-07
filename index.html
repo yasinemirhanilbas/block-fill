@@ -923,6 +923,24 @@
     box-shadow:0 2px 4px rgba(0,0,0,.3);
   }
   .toggle.on .toggle-knob{ transform:translateX(18px); background:var(--on-crystal); }
+  /* 4-step volume: off + three bars that grow and fill up to the chosen level */
+  .vol-steps{ flex:none; display:flex; align-items:flex-end; gap:1px; }
+  .vol-step{
+    width:27px; height:34px; padding:0 0 4px; border:0; background:none; cursor:pointer;
+    display:flex; align-items:flex-end; justify-content:center; color:var(--ink-faint);
+  }
+  .vol-step svg{ width:23px; height:23px; margin-bottom:0; }
+  .vol-step.active svg{ color:var(--ink); }
+  .vol-bar{
+    display:block; width:15px; border-radius:4px;
+    background:var(--bg-raised); border:2px solid var(--contour);
+    transition:background .15s ease;
+  }
+  .vol-step[data-level="1"] .vol-bar{ height:11px; }
+  .vol-step[data-level="2"] .vol-bar{ height:18px; }
+  .vol-step[data-level="3"] .vol-bar{ height:25px; }
+  .vol-step.filled .vol-bar{ background:var(--crystal); }
+  .vol-step:focus-visible{ outline:2px solid var(--crystal); outline-offset:2px; border-radius:8px; }
 
   @media (max-width:360px){
     .hud-value{ font-size:19px; }
@@ -1325,9 +1343,14 @@
       <div class="setting-row">
         <div class="setting-text">
           <span class="setting-label">Sound Effects</span>
-          <span class="setting-desc">Play tones when placing and clearing blocks</span>
+          <span class="setting-desc">Volume of all game sounds</span>
         </div>
-        <button class="toggle" id="toggle-sound" role="switch" aria-checked="true"><span class="toggle-knob"></span></button>
+        <div class="vol-steps" id="sound-level" role="radiogroup" aria-label="Sound effects volume">
+          <button class="vol-step" data-level="0" role="radio" aria-label="Off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+          <button class="vol-step" data-level="1" role="radio" aria-label="Low"><span class="vol-bar"></span></button>
+          <button class="vol-step" data-level="2" role="radio" aria-label="Medium"><span class="vol-bar"></span></button>
+          <button class="vol-step" data-level="3" role="radio" aria-label="High"><span class="vol-bar"></span></button>
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-text">
@@ -1481,13 +1504,14 @@
   }
 
   // ---------- settings ----------
-  var settings = { sound:true, haptics:true, reduceMotion:false, clearWarning:true, lightMode:false };
+  var settings = { soundLevel:3, haptics:true, reduceMotion:false, clearWarning:true, lightMode:false };
   function loadSettings(){
     try{
       var raw = localStorage.getItem(SETTINGS_KEY);
       if (raw){
         var d = JSON.parse(raw);
-        settings.sound = d.sound!==false;
+        // soundLevel 0-3; older saves only had an on/off "sound" flag
+        settings.soundLevel = typeof d.soundLevel==="number" ? Math.max(0, Math.min(3, Math.round(d.soundLevel))) : (d.sound===false ? 0 : 3);
         settings.haptics = d.haptics!==false;
         settings.reduceMotion = !!d.reduceMotion;
         settings.clearWarning = d.clearWarning!==false;
@@ -1508,11 +1532,19 @@
     document.documentElement.classList.toggle("reduced-motion", settings.reduceMotion);
     document.documentElement.classList.toggle("no-clear-warning", !settings.clearWarning);
     document.documentElement.classList.toggle("light-theme", settings.lightMode);
-    setToggleUI("toggle-sound", settings.sound);
+    setSoundLevelUI();
     setToggleUI("toggle-haptics", settings.haptics);
     setToggleUI("toggle-reduce-motion", settings.reduceMotion);
     setToggleUI("toggle-clear-warning", settings.clearWarning);
     setToggleUI("toggle-light-mode", settings.lightMode);
+  }
+  function setSoundLevelUI(){
+    document.querySelectorAll("#sound-level .vol-step").forEach(function(b){
+      var lv = +b.getAttribute("data-level");
+      b.classList.toggle("active", lv===settings.soundLevel);
+      b.classList.toggle("filled", lv>0 && lv<=settings.soundLevel);
+      b.setAttribute("aria-checked", lv===settings.soundLevel ? "true" : "false");
+    });
   }
   function bindToggle(id, key){
     document.getElementById(id).addEventListener("click", function(){
@@ -1523,47 +1555,101 @@
   }
 
   // ---------- sound & haptics ----------
-  var audioCtx = null;
+  // "Arcade Pop" sound set, synthesised in code (no audio files, works offline).
+  // Everything runs through one master gain and a compressor so stacked sounds
+  // (combo arpeggio + bomb) never clip.
+  var audioCtx = null, audioOut = null, noiseBuf = null;
   function getAudioCtx(){
     if (!audioCtx){
-      try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+      try{
+        audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+        var comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
+        audioOut = audioCtx.createGain(); audioOut.gain.value = soundGain();
+        audioOut.connect(comp); comp.connect(audioCtx.destination);
+      }catch(e){ audioCtx = null; }
     }
+    if (audioCtx && audioCtx.state==="suspended") audioCtx.resume();
     return audioCtx;
   }
-  function playTone(freq, duration, type, volume){
-    if (!settings.sound) return;
+  // master volume per settings level (0 = off); spaced for loudness, not linearly
+  var SOUND_GAINS = [0, 0.2, 0.48, 0.9];
+  function soundGain(){ return SOUND_GAINS[settings.soundLevel] || 0; }
+  function hz(m){ return 440*Math.pow(2,(m-69)/12); }
+  // o: f (Hz), t (delay s), dur, vol, type, slide (end Hz), lp (lowpass Hz)
+  function voice(o){
+    if (!settings.soundLevel) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
-    if (ctx.state==="suspended") ctx.resume();
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.value = freq;
-    gain.gain.value = volume || 0.15;
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
+    try{
+      var t0 = ctx.currentTime + (o.t||0) + 0.01, d = o.dur||0.12;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(o.vol||0.1, t0+0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+d);
+      if (o.lp){ var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.lp; g.connect(f); f.connect(audioOut); }
+      else g.connect(audioOut);
+      var osc = ctx.createOscillator();
+      osc.type = o.type||"square";
+      osc.frequency.setValueAtTime(o.f, t0);
+      if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t0+d);
+      osc.connect(g); osc.start(t0); osc.stop(t0+d+0.03);
+    }catch(e){}
   }
-  function sfxPlace(){ playTone(320, 0.08, "sine", 0.12); }
-  function sfxClear(){ playTone(540, 0.16, "triangle", 0.16); }
-  // two-note arpeggio that climbs with the combo tier; three notes at x8+
-  function sfxCombo(n){
-    var t = comboTier(n);
-    var notes = t===4 ? [660, 880, 1100] : [600 + t*100, 800 + t*100];
-    notes.forEach(function(f, i){ setTimeout(function(){ playTone(f, 0.12, "triangle", 0.15); }, i*80); });
+  // filtered white-noise burst; o: t, dur, vol, from, to (filter Hz), kind, q
+  function noise(o){
+    if (!settings.soundLevel) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try{
+      var t0 = ctx.currentTime + (o.t||0) + 0.01;
+      if (!noiseBuf){
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var ch = noiseBuf.getChannelData(0);
+        for (var i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
+      }
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      var f = ctx.createBiquadFilter(); f.type = o.kind||"lowpass"; f.Q.value = o.q||0.7;
+      f.frequency.setValueAtTime(o.from, t0);
+      f.frequency.exponentialRampToValueAtTime(o.to, t0+o.dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(o.vol, t0+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+o.dur);
+      src.connect(f); f.connect(g); g.connect(audioOut);
+      src.start(t0, Math.random()*0.5); src.stop(t0+o.dur+0.03);
+    }catch(e){}
   }
-  function sfxBomb(){ playTone(140, 0.28, "sawtooth", 0.16); }
-  // rising sweep that rides the centre-out cell wave
+  // single tone, kept for the all-clear count-up ticks
+  function playTone(freq, duration, type, volume){ voice({f:freq, dur:duration, type:type, vol:volume}); }
+  // square-wave note on the C major pentatonic, so every arpeggio sounds musical
+  var SFX_ROOT = 72, PENTA = [0,2,4,7,9,12,14,16,19,21,24,26,28,31];
+  function note(m, t, d, v){ voice({f:hz(m), t:t, dur:d||0.12, vol:v||0.09, lp:3500}); }
+  function arp(steps, gap){ steps.forEach(function(s, i){ note(SFX_ROOT+PENTA[s], i*gap); }); }
+
+  function sfxPickup(){ voice({f:hz(79), slide:hz(86), dur:0.05, vol:0.04, lp:3000}); }
+  function sfxPlace(){ voice({f:hz(55), slide:hz(62), dur:0.08, vol:0.14, type:"triangle"}); }
+  function sfxInvalid(){ voice({f:hz(50), slide:hz(43), dur:0.18, vol:0.08, lp:1400}); }
+  // one note more for every extra line cleared at once
+  function sfxClear(lines){ var s=[]; for (var i=0;i<=(lines||1);i++) s.push(i*2); arp(s, 0.06); }
+  // three-note run that climbs with the combo tier; four notes at x8+
+  function sfxCombo(n){ var t = comboTier(n); arp(t>=4 ? [3,5,7,10] : [t, t+2, t+4], 0.07); }
+  function sfxBomb(){ noise({dur:0.5, vol:0.32, from:3500, to:90}); voice({f:180, slide:40, dur:0.4, vol:0.18, lp:1200}); }
+  function sfxLineBreak(){ voice({f:hz(60), slide:hz(96), dur:0.25, vol:0.1, lp:4000}); noise({dur:0.25, vol:0.08, from:1000, to:7000, kind:"bandpass", q:2}); }
+  // rising sweep that rides the centre-out cell wave, landing on a chord
   function sfxPerfectClear(){
-    [330, 440, 550, 660, 880].forEach(function(f, i){ setTimeout(function(){ playTone(f, 0.1, "sine", 0.14); }, i*60); });
+    arp([0,1,2,3,4,5,6,7,8], 0.05);
+    [12,16,19].forEach(function(m){ note(SFX_ROOT+m, 0.5, 0.36, 0.06); });
   }
-  function sfxClick(){ playTone(440, 0.05, "square", 0.06); }
+  function sfxClick(){ note(SFX_ROOT+12, 0, 0.05, 0.03); }
   // fanfare: a rising major arpeggio that lands on a held high note
   function sfxNewBest(){
-    [523, 659, 784].forEach(function(f, i){ setTimeout(function(){ playTone(f, 0.1, "triangle", 0.14); }, i*90); });
-    setTimeout(function(){ playTone(1047, 0.35, "triangle", 0.16); }, 270);
+    [0,4,7].forEach(function(m,i){ note(SFX_ROOT+m, i*0.09); });
+    note(SFX_ROOT+12, 0.27, 0.36, 0.1);
   }
+  function sfxCrystal(){ note(SFX_ROOT+16, 0, 0.1, 0.055); note(SFX_ROOT+21, 0.07, 0.19, 0.065); }
+  function sfxAchievement(){ [7,12,16,19].forEach(function(m,i){ note(SFX_ROOT+m, i*0.08, i===3 ? 0.36 : 0.12, 0.075); }); }
+  function sfxGameOver(){ [12,7,4,0].forEach(function(m,i){ note(SFX_ROOT+m-5, i*0.16, i===3 ? 0.42 : 0.17, 0.07); }); }
   // navigator.vibrate does nothing in the iOS WebView, so native builds use
   // @capacitor/haptics. Patterns keep the vibrate() shape: [buzz, pause, buzz, …].
   var PERFECT_CLEAR_HAPTIC = [30,20,30,20,80];
@@ -1865,6 +1951,7 @@
         '<span class="achv-toast-title">'+a.title+'</span>'+
       '</span>';
     layer.appendChild(el);
+    sfxAchievement();
     setTimeout(function(){ if (el.parentNode) el.remove(); }, 3000);
     return el.querySelector(".achv-toast-icon");
   }
@@ -2844,7 +2931,7 @@
     });
   }
   function flyCrystalToCounter(originEl){
-    if (settings.reduceMotion || !originEl) return;
+    if (settings.reduceMotion || !originEl){ sfxCrystal(); return; }
     var gameVisible = document.getElementById("screen-game").style.display !== "none";
     var targetEl = gameVisible ? document.getElementById("hud-crystal") : document.getElementById("home-crystal-count");
     if (!targetEl) return;
@@ -2864,6 +2951,7 @@
     var done = function(){
       if (landed) return;
       landed = true;
+      sfxCrystal();
       if (el.parentNode) el.remove();
       if (bumpTarget){
         bumpTarget.classList.remove("crystal-bump");
@@ -2911,7 +2999,8 @@
       var lbPoints = lineClearPoints(1);
       score += lbPoints;
       showPowerFloat(piece.kind==="linebreak-row" ? "ROW CLEAR" : "COLUMN CLEAR", "power-line", "+"+fmtScore(lbPoints)+(combo>1 ? " ×"+combo+" COMBO" : ""));
-      if (combo>1){ sfxCombo(combo); haptic(comboHaptic(combo)); } else { sfxClear(); haptic(25); }
+      sfxLineBreak();
+      if (combo>1){ sfxCombo(combo); haptic(comboHaptic(combo)); } else { haptic(25); }
       renderTray(); updateHud(); saveCurrent();
       await clearLines(found0);
     } else {
@@ -2937,7 +3026,7 @@
         var linePoints = lineClearPoints(linesCleared);
         score += linePoints;
         showFloat("+"+fmtScore(linePoints)+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, false);
-        if (combo>1){ sfxCombo(combo); haptic(comboHaptic(combo)); } else { sfxClear(); haptic(20); }
+        if (combo>1){ sfxCombo(combo); haptic(comboHaptic(combo)); } else { sfxClear(linesCleared); haptic(20); }
         await clearLines(found);
       } else {
         sfxPlace(); haptic(8);
@@ -2971,6 +3060,7 @@
   }
 
   function handleStuck(){
+    sfxGameOver();
     if (currentMode==="endless"){
       phase = "stuck";
       openStuckModal();
@@ -3005,6 +3095,7 @@
       previewValid:false, previewOrigin:null
     };
     if (coach.on) coachHide();
+    sfxPickup();
     el.classList.add("dragging");
     el.style.position = "fixed";
     el.style.left = rect.left+"px";
@@ -3084,6 +3175,7 @@
 
     clearAllPreview();
     if (!within){ dragState.previewValid=false; dragState.previewOrigin=null; return; }
+    dragState.overBoard = true;
 
     var originCol = Math.round((centerX-boardRect.left)/cellPx - bbox.w/2);
     var originRow = Math.round((centerY-boardRect.top)/cellPx - bbox.h/2);
@@ -3156,6 +3248,8 @@
     } else {
       el.style.position=""; el.style.left=""; el.style.top=""; el.style.zIndex="";
       el.classList.remove("dragging");
+      // a miss over the board buzzes; a plain tap or a drop back on the tray stays quiet
+      if (dragState.overBoard) sfxInvalid();
       dragState = null;
       if (coach.on) coachLoop();
     }
@@ -3580,7 +3674,15 @@
   document.getElementById("btn-settings").addEventListener("click", openSettings);
   document.getElementById("btn-settings-close").addEventListener("click", closeSettings);
   bindToggle("toggle-light-mode", "lightMode");
-  bindToggle("toggle-sound", "sound");
+  document.querySelectorAll("#sound-level .vol-step").forEach(function(b){
+    b.addEventListener("click", function(){
+      settings.soundLevel = +b.getAttribute("data-level");
+      setSoundLevelUI();
+      saveSettings();
+      if (getAudioCtx() && audioOut) audioOut.gain.value = soundGain();
+      sfxPlace();   // preview the new volume (silent at Off)
+    });
+  });
   bindToggle("toggle-haptics", "haptics");
   bindToggle("toggle-reduce-motion", "reduceMotion");
   bindToggle("toggle-clear-warning", "clearWarning");
