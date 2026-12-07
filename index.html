@@ -377,8 +377,21 @@
     60%{ transform:scale(1.1); }
     100%{ transform:scale(1); }
   }
-  .cell.preview-ok{ background:color-mix(in srgb, var(--crystal) 55%, var(--bg-well)); }
-  .cell.preview-bad{ background:color-mix(in srgb, var(--danger) 45%, var(--bg-well)); }
+  /* Fits / doesn't fit must not rely on green vs red alone (the pair colour-blind
+     players confuse most): "fits" is a solid tile with a bright rim, "doesn't fit"
+     is a dim hatched cell. The hatch is an overlay so it also shows over blocks. */
+  .cell.preview-ok{
+    background:color-mix(in srgb, var(--crystal) 55%, var(--bg-well));
+    box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--crystal) 85%, white);
+  }
+  .cell.preview-bad{ background:color-mix(in srgb, var(--danger) 30%, var(--bg-well)); }
+  .cell.preview-bad::after{
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:repeating-linear-gradient(135deg,
+      color-mix(in srgb, var(--danger) 80%, white) 0 2.5px, transparent 2.5px 7px);
+    box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--danger) 70%, transparent);
+    opacity:.85;
+  }
   .cell.preview-zone{
     background:color-mix(in srgb, var(--danger) 30%, var(--bg-well));
     box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--danger) 55%, transparent);
