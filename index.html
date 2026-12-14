@@ -239,9 +239,12 @@
   .streak-status.claimed{ color:var(--ink-faint); }
 
   /* ---------- in-game top bar ---------- */
-  .game-topbar{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .game-topbar{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; }
+  .game-topbar > .topbar-actions:last-child{ justify-self:end; }
   .game-mode-label{ font:700 12.5px/1 var(--font-display); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim); }
   .topbar-actions{ display:flex; gap:8px; }
+  .pause-actions .btn{ display:flex; align-items:center; justify-content:center; gap:8px; }
+  .pause-actions .btn svg{ width:18px; height:18px; flex:none; }
   .ad-icon-btn{ position:relative; color:var(--crystal); background:color-mix(in srgb, var(--crystal) 14%, var(--bg-raised)); }
   .ad-icon-plus{
     position:absolute; top:-4px; right:-4px;
@@ -1204,9 +1207,11 @@
 
   <div class="cabinet facet" id="screen-game" style="display:none">
     <div class="game-topbar">
-      <button class="icon-btn" id="btn-back" aria-label="Back">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      <div class="topbar-actions">
+      <button class="icon-btn" id="btn-pause" aria-label="Pause">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5v13M15 5.5v13"/></svg>
       </button>
+      </div>
       <span class="game-mode-label" id="game-mode-label">Endless Mode</span>
       <div class="topbar-actions">
         <button class="icon-btn ad-icon-btn" id="btn-ad-icon" aria-label="Watch ad, earn crystals">
@@ -1295,6 +1300,18 @@
     <div class="modal-actions">
       <button class="btn facet-sm primary" id="btn-continue">Continue</button>
       <button class="btn facet-sm ghost" id="btn-giveup">Give Up</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-pause">
+  <div class="modal facet-sm" role="dialog" aria-labelledby="pause-title">
+    <h2 id="pause-title">Paused</h2>
+    <p id="pause-note" style="display:none"></p>
+    <div class="modal-actions pause-actions">
+      <button class="btn facet-sm primary" id="btn-pause-resume"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Continue</button>
+      <button class="btn facet-sm" id="btn-pause-restart"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.5 3v4.5H14"/></svg>Restart</button>
+      <button class="btn facet-sm" id="btn-pause-home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Main Menu</button>
     </div>
   </div>
 </div>
@@ -3579,12 +3596,64 @@
     updateHud();
     if (currentMode!=="timeattack") phase = (currentMode==="daily" && dailyMeta.finished) ? "finished" : "idle";
     if (phase==="idle" && !anyTrayFits()) handleStuck();
+    else if (currentMode==="endless" && phase==="idle" && endlessInProgress()) openPause(true);
   }
   document.getElementById("menu-endless").addEventListener("click", function(){ enterMode("endless"); });
   document.getElementById("menu-daily").addEventListener("click", function(){ enterMode("daily"); });
   document.getElementById("menu-timeattack").addEventListener("click", function(){ enterMode("timeattack"); });
   document.getElementById("btn-timeattack-replay").addEventListener("click", restartTimeattack);
-  document.getElementById("btn-back").addEventListener("click", function(){ stopTimeattackTimer(); saveCurrent(); showHome(); });
+
+  // ---------- pause ----------
+  // Time Attack's clock stops while paused. Restart is left out of the Daily Puzzle
+  // (one seeded attempt a day) and the guided practice.
+  var overlayPause = document.getElementById("overlay-pause");
+  function gameVisible(){ return document.getElementById("screen-game").style.display!=="none"; }
+  // resume=true is the prompt shown when coming back to an unfinished Endless game:
+  // same window, but only Continue / Restart.
+  function openPause(resume){
+    if (!gameVisible() || overlayPause.classList.contains("show")) return;
+    stopTimeattackTimer();
+    document.getElementById("pause-title").textContent = resume ? "Welcome Back" : "Paused";
+    var note = document.getElementById("pause-note");
+    note.style.display = resume ? "" : "none";
+    note.textContent = resume ? ("Your last game is waiting at " + fmtScore(score) + " points.") : "";
+    document.getElementById("btn-pause-restart").style.display =
+      (currentMode==="endless" || currentMode==="timeattack") ? "" : "none";
+    document.getElementById("btn-pause-home").style.display = resume ? "none" : "";
+    overlayPause.classList.add("show");
+  }
+  function endlessInProgress(){
+    return score>0 || grid.some(function(row){ return row.some(function(c){ return c!==null; }); });
+  }
+  function closePause(){ overlayPause.classList.remove("show"); }
+  function restartEndless(){
+    if (score > endlessMeta.record) endlessMeta.record = score;
+    run = freshRun(endlessMeta.record);
+    score = 0; combo = 0; noClearStreak = 0;
+    endlessMeta.continueCount = 0;
+    grid = makeEmptyGrid();
+    tray = [null,null,null];
+    refillTray();
+    phase = "idle";
+    renderBoard(); updateHud(); saveEndless();
+  }
+  document.getElementById("btn-pause").addEventListener("click", function(){ sfxClick(); openPause(false); });
+  document.getElementById("btn-pause-resume").addEventListener("click", function(){
+    closePause();
+    if (currentMode==="timeattack" && phase==="idle") startTimeattackTimer();
+  });
+  document.getElementById("btn-pause-restart").addEventListener("click", function(){
+    closePause();
+    if (currentMode==="timeattack") restartTimeattack();
+    else if (currentMode==="endless") restartEndless();
+  });
+  document.getElementById("btn-pause-home").addEventListener("click", function(){
+    closePause(); stopTimeattackTimer(); saveCurrent(); showHome();
+  });
+  // leaving the app mid Time Attack shouldn't burn the clock
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && currentMode==="timeattack" && phase==="idle") openPause();
+  });
 
   // ---------- first-game practice ----------
   // The first time a player opens any mode they get a short guided practice game on
