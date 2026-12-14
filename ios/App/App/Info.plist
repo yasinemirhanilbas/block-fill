@@ -55,6 +55,6 @@
 		</dict>
 	</array>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>This identifier will be used to deliver personalized ads and rewards to you.</string>
+	<string>Block Fill only shows ads when you choose to watch one for crystals. Allowing tracking makes those ads more relevant to you. Every mode stays fully playable if you say no.</string>
 </dict>
 </plist>

@@ -14,7 +14,8 @@ Drop blocks on an 8×8 board, complete rows and columns, and watch them clear. S
 - **Combos & ALL CLEAR:** keep clearing to multiply your points, then wipe the whole board for a giant bonus
 - **Power-ups:** spend crystals on a Bomb, Row or Column clear when you're stuck
 - **Achievements:** unlock rewards as you improve
-- Light and dark themes, haptics, and no timer pressure in Endless
+- **Arcade soundtrack:** upbeat music and punchy sound effects, each with its own volume setting
+- Light and dark themes, haptics, reduced motion, color-blind-friendly placement hints, and no timer pressure in Endless
 
 No sign-up needed. The whole game plays offline, and no ads interrupt your game. Ads are optional: watch one only if you want extra crystals.
 

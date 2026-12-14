@@ -35,5 +35,30 @@ Hazır, `resources/store-screenshots/` altında:
 
 Oyunda görünür bir değişiklik olursa görseller yeniden çekilmeli.
 
+## 3. Geliştirici hesapları ve gizlilik politikası
+
+- **Apple Developer:** yıllık 99 $. App Store'a yükleme ve TestFlight için gerekli.
+- **Google Play Console:** bir kerelik 25 $.
+- **Gizlilik politikası adresi:** `privacy-policy.html` hazır ama mağazalar herkese açık bir link istiyor (AdMob kullanıldığı için zorunlu). GitHub Pages ile ücretsiz yayınlanabilir.
+- Mağaza formları: Apple "App Privacy" ve Google "Data safety" bölümlerinde AdMob'un topladığı veriler (reklam kimliği, kaba konum, kullanım verisi) belirtilmeli.
+
+## 4. Android derlemesi
+
+- Android sürümü **hiç derlenmedi**: bu Mac'te Java yok. Android Studio kurulunca (içinde Java geliyor) derlenip emülatörde denenecek:
+  `brew install --cask android-studio`
+- Google Play için bir **imza anahtarı (upload keystore)** oluşturulmalı. Dosya ve şifresi güvenli bir yerde saklanmalı, repoya **eklenmemeli**. Kaybolursa güncelleme çıkılamaz.
+- Sürüm numaraları: `android/app/build.gradle` içinde `versionCode 1`, `versionName "1.0"`; her yüklemede `versionCode` artmalı.
+
+## 5. Gerçek telefonda test (iOS ve Android)
+
+Şimdiye kadar testler bilgisayarda, fareyle ve otomatik yapıldı. Telefonda bakılacaklar:
+- [ ] Pratik modu ve sürükle-bırak parmakla düzgün çalışıyor
+- [ ] Sığar / sığmaz önizlemesi parmağın altında görünüyor
+- [ ] Ses efektleri ve müzik hoparlörde dengeli; Off / Low / Medium / High kademeleri fark ediliyor
+- [ ] iPhone sessiz düğmesi açıkken ne olduğu (Web Audio sessize alınır, bu beklenen davranış)
+- [ ] Uygulama arka plana gidip gelince müzik durup yeniden başlıyor
+- [ ] Ödüllü reklam açılınca müzik susuyor, kapanınca geri geliyor
+- [ ] Küçük ekranda (iPhone SE boyu) ayarlar penceresi ve pratik ekranı sığıyor
+
 ## Kural
 Oyun tamamen offline oynanır. Reklamlar yalnız kristal isteyen oyuncuya isteğe bağlı ödüllü videodur; zorunlu reklam yoktur.
