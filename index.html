@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <title>Block Fill</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <style>
   /* Nunito (latin, 600-900), embedded so every device renders the same letters.
@@ -68,7 +68,17 @@
     background:var(--bg-void);
     color:var(--ink);
     font-family:var(--font-body);
+    /* a game, not a document: a long press shouldn't select text or open the iOS callout */
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+    /* no double-tap zoom, no rubber-band scroll of the whole page; the board, tray and
+       pieces keep their own touch-action:none for dragging */
+    touch-action:manipulation;
+    overscroll-behavior:none;
   }
+  /* the grey iOS tap flash is redundant: buttons and links show their own :active state */
+  button, a{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 
   body{
     position:relative;
@@ -2475,8 +2485,19 @@
     if (phase==="idle" && !anyTrayFits()) handleStuck();
   }
 
-  function saveCurrent(){
+  // A move asks for a save several times in one go; those requests merge into one write at
+  // the end of the current task (a microtask, so nothing is lost if the page goes away next).
+  // saveCurrentNow() writes at once: leaving for home, going to the background.
+  var savePending = false;
+  function saveCurrentNow(){
+    savePending = false;
     if (currentMode==="endless") saveEndless(); else if (currentMode==="daily") saveDaily();
+  }
+  function flushSave(){ if (savePending) saveCurrentNow(); }
+  function saveCurrent(){
+    if (savePending) return;
+    savePending = true;
+    queueMicrotask(flushSave);
   }
 
   // The rng each mode draws pieces with. Daily goes through its seeded stream and
@@ -2664,7 +2685,7 @@
     if (summaryMode==="timeattack" && currentMode==="timeattack") restartTimeattack();
   });
   document.getElementById("btn-summary-home").addEventListener("click", function(){
-    closeSummary(); stopTimeattackTimer(); saveCurrent(); showHome();
+    closeSummary(); stopTimeattackTimer(); saveCurrentNow(); showHome();
   });
 
   function updateShopButtons(){
@@ -3024,15 +3045,23 @@
   function spawnParticles(cells){
     if (settings.reduceMotion) return;
     var layer = document.getElementById("float-layer");
+    // Read every position first, then write: interleaving reads with appends forces a
+    // layout per cell. About 40 particles in all: up to 5 a cell, 1 a cell past 40 cells.
     var layerRect = layer.getBoundingClientRect();
+    var spots = [];
     cells.forEach(function(rc){
       var color = grid[rc[0]][rc[1]];
       if (color===null || color===undefined) return;
-      var cellRect = cellEls[rc[0]][rc[1]].getBoundingClientRect();
+      spots.push({ rect:cellEls[rc[0]][rc[1]].getBoundingClientRect(), color:color });
+    });
+    if (!spots.length) return;
+    var n = spots.length>40 ? 1 : Math.max(1, Math.min(5, Math.floor(40/spots.length)));
+    var frag = document.createDocumentFragment(), made = [];
+    spots.forEach(function(spot){
+      var cellRect = spot.rect;
       var cx = cellRect.left + cellRect.width/2 - layerRect.left;
       var cy = cellRect.top + cellRect.height/2 - layerRect.top;
-      var col = gemColor(color);
-      var n = 5;
+      var col = gemColor(spot.color);
       for (var i=0;i<n;i++){
         var angle = (Math.PI*2*i/n) + (Math.random()*0.6-0.3);
         var dist = 18 + Math.random()*14;
@@ -3042,11 +3071,12 @@
         p.style.background = col;
         p.style.setProperty("--px", (Math.cos(angle)*dist)+"px");
         p.style.setProperty("--py", (Math.sin(angle)*dist)+"px");
-        layer.appendChild(p);
         p.addEventListener("animationend", function(){ this.remove(); });
-        setTimeout(function(el){ if (el.parentNode) el.remove(); }, 700, p);
+        frag.appendChild(p); made.push(p);
       }
     });
+    layer.appendChild(frag);
+    setTimeout(function(){ made.forEach(function(el){ if (el.parentNode) el.remove(); }); }, 700);
   }
   function spawnConfetti(){
     if (settings.reduceMotion) return;
@@ -3300,16 +3330,16 @@
       });
       score += pieceValue(piece);
       renderBoard(); renderTray(); updateHud(); saveCurrent();
-      piece.cells.forEach(function(rc){
-        var r=originRow+rc[0], c=originCol+rc[1];
-        var el = cellEls[r][c];
-        el.classList.remove("placed-bounce");
-        void el.offsetWidth;
-        el.classList.add("placed-bounce");
-      });
+      // one forced reflow restarts the bounce on every placed cell
+      var placedEls = piece.cells.map(function(rc){ return cellEls[originRow+rc[0]][originCol+rc[1]]; });
+      placedEls.forEach(function(el){ el.classList.remove("placed-bounce"); });
+      void boardEl.offsetWidth;
+      placedEls.forEach(function(el){ el.classList.add("placed-bounce"); });
 
       var found = findFullLines();
       var linesCleared = found.rows.length + found.cols.length;
+      // a clear follows: write the board as placed, before the clear's combo and points
+      if (linesCleared>0) flushSave();
       registerClearOutcome(linesCleared);
       if (linesCleared>0){
         stats.linesCleared += linesCleared;
@@ -3392,11 +3422,16 @@
     if (phase!=="idle" || timeUpPending || !tray[slotIndex]) return false;
     if (currentMode==="practice" && !practice.targets.some(function(t){ return t.slot===slotIndex; })) return false;
     var rect = el.getBoundingClientRect();
+    // The piece is pinned where it was picked up and moved with a transform from there,
+    // so a move costs no layout. The board's rect is read once per drag (dragBoardRect)
+    // and the preview is redrawn only when its target or validity changes (previewKey).
     dragState = {
       slotIndex:slotIndex, el:el,
       grabX:clientX-rect.left, grabY:clientY-rect.top,
+      startX:rect.left, startY:rect.top,
       width:rect.width, height:rect.height,
-      previewValid:false, previewOrigin:null
+      previewValid:false, previewOrigin:null,
+      boardRect:null, previewKey:""
     };
     if (coach.on) coachHide();
     sfxPickup();
@@ -3405,7 +3440,20 @@
     el.style.left = rect.left+"px";
     el.style.top = rect.top+"px";
     el.style.zIndex = 50;
+    el.style.willChange = "transform";
     return true;
+  }
+  function dragBoardRect(){
+    if (!dragState.boardRect) dragState.boardRect = boardEl.getBoundingClientRect();
+    return dragState.boardRect;
+  }
+  function forgetDragBoardRect(){ if (dragState) dragState.boardRect = null; }
+  window.addEventListener("resize", forgetDragBoardRect);
+  window.addEventListener("scroll", forgetDragBoardRect, true);
+  function releaseDragEl(el){
+    el.style.position=""; el.style.left=""; el.style.top=""; el.style.zIndex="";
+    el.style.transform=""; el.style.willChange="";
+    el.classList.remove("dragging");
   }
 
   function startDrag(e, slotIndex){
@@ -3464,12 +3512,11 @@
     var lift = 46;
     var x = clientX - dragState.grabX;
     var y = clientY - dragState.grabY - lift;
-    dragState.el.style.left = x+"px";
-    dragState.el.style.top = y+"px";
+    dragState.el.style.transform = "translate3d("+(x-dragState.startX)+"px,"+(y-dragState.startY)+"px,0)";
 
     var centerX = x + dragState.width/2;
     var centerY = y + dragState.height/2;
-    var boardRect = boardEl.getBoundingClientRect();
+    var boardRect = dragBoardRect();
     var cellPx = boardRect.width/COLS;
     var piece = tray[dragState.slotIndex];
     var bbox = shapeBBox(piece.cells);
@@ -3477,8 +3524,10 @@
     var within = centerX>boardRect.left-cellPx && centerX<boardRect.right+cellPx &&
                  centerY>boardRect.top-cellPx && centerY<boardRect.bottom+cellPx;
 
-    clearAllPreview();
-    if (!within){ dragState.previewValid=false; dragState.previewOrigin=null; return; }
+    if (!within){
+      if (dragState.previewKey!=="off"){ clearAllPreview(); dragState.previewKey = "off"; }
+      dragState.previewValid=false; dragState.previewOrigin=null; return;
+    }
     dragState.overBoard = true;
 
     var originCol = Math.round((centerX-boardRect.left)/cellPx - bbox.w/2);
@@ -3490,6 +3539,13 @@
     if (ok && currentMode==="practice") ok = practiceAllows(dragState.slotIndex, originRow, originCol);
     dragState.previewValid = ok;
     dragState.previewOrigin = {r:originRow, c:originCol};
+    // A clear finishing under the drag changes the board, so the filled count is part of the key.
+    var filled = 0;
+    for (var fr=0; fr<ROWS; fr++) for (var fc=0; fc<COLS; fc++) if (grid[fr][fc]!==null) filled++;
+    var key = originRow+"_"+originCol+"_"+(ok?1:0)+"_"+filled;
+    if (key===dragState.previewKey) return;
+    dragState.previewKey = key;
+    clearAllPreview();
     piece.cells.forEach(function(rc){
       var r=originRow+rc[0], c=originCol+rc[1];
       if (r<0||r>=ROWS||c<0||c>=COLS) return;
@@ -3541,8 +3597,7 @@
     window.removeEventListener("touchcancel", onTouchEnd);
     if (dragState.pointerId!==undefined){ try{ el.releasePointerCapture(dragState.pointerId); }catch(err){} }
     clearAllPreview();
-    el.style.position=""; el.style.left=""; el.style.top=""; el.style.zIndex="";
-    el.classList.remove("dragging");
+    releaseDragEl(el);
     dragState = null;
   }
   function onDragEnd(e){
@@ -3566,10 +3621,10 @@
     if (dragState.previewValid && dragState.previewOrigin && phase==="idle" && !timeUpPending){
       var origin = dragState.previewOrigin;
       dragState = null;
+      el.style.transform=""; el.style.willChange="";   // the tray is redrawn by the placement
       commitPlacement(slotIndex, origin.r, origin.c);
     } else {
-      el.style.position=""; el.style.left=""; el.style.top=""; el.style.zIndex="";
-      el.classList.remove("dragging");
+      releaseDragEl(el);
       // a miss over the board buzzes; a plain tap or a drop back on the tray stays quiet
       if (dragState.overBoard) sfxInvalid();
       dragState = null;
@@ -3900,6 +3955,7 @@
     badge.textContent = done ? (done.won ? "✓ Done Today" : "Attempted Today") : "";
   }
   function showHome(){
+    flushSave();   // a save still queued belongs to the game being left
     if (practice && practice.on) practiceEnd(false);   // practice is still undefined during the first showHome at startup
     ensureToday();
     document.getElementById("screen-home").style.display = "flex";
@@ -3909,6 +3965,7 @@
     updateStreakPips();
   }
   function enterMode(mode){
+    flushSave();
     ensureToday();
     if (!practiceSeen()){ startPractice(mode); return; }
     stopTimeattackTimer();
@@ -3932,7 +3989,7 @@
   document.getElementById("menu-daily").addEventListener("click", function(){ enterMode("daily"); });
   document.getElementById("menu-timeattack").addEventListener("click", function(){ enterMode("timeattack"); });
   document.getElementById("btn-timeattack-replay").addEventListener("click", restartTimeattack);
-  document.getElementById("btn-daily-home").addEventListener("click", function(){ sfxClick(); saveCurrent(); showHome(); });
+  document.getElementById("btn-daily-home").addEventListener("click", function(){ sfxClick(); saveCurrentNow(); showHome(); });
 
   // ---------- pause ----------
   // Time Attack's clock stops while paused. Restart is left out of the Daily Puzzle
@@ -3976,12 +4033,20 @@
     else if (currentMode==="endless") restartEndless();
   });
   document.getElementById("btn-pause-home").addEventListener("click", function(){
-    closePause(); stopTimeattackTimer(); saveCurrent(); showHome();
+    closePause(); stopTimeattackTimer(); saveCurrentNow(); showHome();
   });
   // leaving the app mid Time Attack shouldn't burn the clock
   document.addEventListener("visibilitychange", function(){
     if (document.hidden && currentMode==="timeattack" && phase==="idle") openPause();
+    // going to the background: write the running game now, unless a move is still resolving
+    // (mid-clear its points are counted but the line is not gone yet; the move saves when it ends)
+    if (document.hidden && gameVisible() && phase==="idle" && placingCount===0) saveCurrentNow(); else flushSave();
   });
+  window.addEventListener("pagehide", flushSave);
+  // A game, not a web page: no pinch zoom (Safari's gesture events) and no long-press menu.
+  // Touch events get no blanket preventDefault: dragging and list scrolling rely on them.
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+  document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 
   // ---------- first-game practice ----------
   // The first time a player opens any mode they get a short guided practice game on
@@ -4230,6 +4295,7 @@
   document.getElementById("btn-reset").addEventListener("click", openResetConfirm);
   document.getElementById("btn-reset-cancel").addEventListener("click", closeResetConfirm);
   document.getElementById("btn-reset-confirm").addEventListener("click", function(){
+    savePending = false;   // a queued save must not bring the erased game back
     localStorage.removeItem(ENDLESS_KEY);
     localStorage.removeItem(DAILY_KEY);
     localStorage.removeItem(SHARED_KEY);
@@ -4258,7 +4324,7 @@
       if (gameVisible()){
         // a running Endless or Time Attack game pauses instead of being left
         if ((currentMode==="endless" || currentMode==="timeattack") && phase==="idle"){ openPause(false); return; }
-        stopTimeattackTimer(); saveCurrent(); showHome(); return;
+        stopTimeattackTimer(); saveCurrentNow(); showHome(); return;
       }
       window.Capacitor.Plugins.App.exitApp();
     });
