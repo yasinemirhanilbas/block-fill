@@ -583,6 +583,8 @@
   .summary-gap{ margin-top:8px; font:700 12.5px/1.3 var(--font-display); color:var(--ink-dim); }
   .summary-modal.is-new .summary-gap{ color:var(--record-ink); }
   .summary-modal .summary-note{ font-weight:800; color:var(--crystal); }
+  .summary-modal .summary-note.is-muted{ font-weight:600; font-size:12.5px; color:var(--ink-faint); }
+  .summary-modal.is-daily .summary-actions{ grid-template-columns:1fr; }
   .summary-actions{ display:grid; grid-template-columns:1fr 1.55fr; gap:10px; margin-top:4px; }
   .summary-actions .btn{ display:flex; align-items:center; justify-content:center; gap:8px; height:52px; padding:0 12px; font-size:14px; letter-spacing:.06em; }
   .summary-actions .btn svg{ width:18px; height:18px; flex:none; }
@@ -1288,6 +1290,7 @@
       <span class="ds-score" id="ds-score">0</span>
       <span class="ds-sub" id="ds-sub">A new puzzle arrives tomorrow</span>
       <button class="btn ds-replay-btn" id="btn-timeattack-replay" style="display:none">Play Again</button>
+      <button class="btn ds-replay-btn" id="btn-daily-home" style="display:none">Back to Menu</button>
     </div>
 
   </div>
@@ -1330,7 +1333,7 @@
     </div>
     <p class="summary-note" id="summary-note" style="display:none"></p>
     <div class="summary-actions">
-      <button class="btn facet-sm summary-home" id="btn-summary-home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Home</button>
+      <button class="btn facet-sm summary-home" id="btn-summary-home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span id="btn-summary-home-label">Home</span></button>
       <button class="btn facet-sm primary" id="btn-summary-again"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.5 3v4.5H14"/></svg>Play Again</button>
     </div>
   </div>
@@ -1455,7 +1458,7 @@
       <h2>Crystals &amp; Achievements</h2>
       <div class="tutorial-steps">
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span><span>Earn crystals from ads, mode rewards, and achievements — spend them on power-ups or to keep an Endless run going.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.2A3.3 3.3 0 0 0 7.6 10.5"/><path d="M17 6h2.5v1.2a3.3 3.3 0 0 1-3.1 3.3"/><path d="M12 14v3.5"/><path d="M8 20.5h8"/></svg></span><span>7 achievements to complete — finishing all of them gives a bonus. Progress and rewards reset every day.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.2A3.3 3.3 0 0 0 7.6 10.5"/><path d="M17 6h2.5v1.2a3.3 3.3 0 0 1-3.1 3.3"/><path d="M12 14v3.5"/><path d="M8 20.5h8"/></svg></span><span>9 achievements to complete — finishing all of them gives a bonus. Progress and rewards reset every day.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 5c.3.9 1 1.6 1.9 1.9l5 1.6-5 1.6c-.9.3-1.6 1-1.9 1.9l-1.6 5-1.6-5a3 3 0 0 0-1.9-1.9l-5-1.6 5-1.6c.9-.3 1.6-1 1.9-1.9Z"/></svg></span><span>Tap the ⚙ or trophy icons on the home screen anytime to check settings or track your progress.</span></div>
       </div>
     </div>
@@ -1509,7 +1512,8 @@
 
   var COLS = 8, ROWS = 8;
   var GEMS = ["--gem-1","--gem-2","--gem-3","--gem-4","--gem-5","--gem-6","--gem-7"];
-  var STREAK_SEQ = [20,20,20,20,20,20,20];
+  var STREAK_SEQ = [20,25,30,35,40,50,60];   // first ad of the day, by streak day 1-7
+  var AD_EXTRA_REWARD = 20;                     // every further ad that day (no limit)
 
   var ENDLESS_KEY = "rz_state_v3";
   var DAILY_KEY = "rz_daily_v2";
@@ -1871,7 +1875,12 @@
     [[0,0],[1,1]],
     [[0,1],[1,0]],
     [[0,0],[1,1],[2,2]],
-    [[0,2],[1,1],[2,0]]
+    [[0,2],[1,1],[2,0]],
+    // Horizontal L/J (3 wide, 2 tall)
+    [[0,2],[1,0],[1,1],[1,2]],
+    [[0,0],[1,0],[1,1],[1,2]],
+    [[0,0],[0,1],[0,2],[1,0]],
+    [[0,0],[0,1],[0,2],[1,2]]
   ];
   var TIER3 = [
     [[0,1],[0,2],[1,0],[1,1]],
@@ -2019,7 +2028,9 @@
   var ACHIEVEMENT_REWARD = 15;
   var ACE_SCORE = 500 * SCORE_SCALE;        // Endless Ace
   var ON_A_ROLL_POINTS = 300 * SCORE_SCALE; // On a Roll
-  var stats = { dayKey:null, piecesPlaced:0, linesCleared:0, bestCombo:0, crystalsEarned:0, pointsEarned:0, bestScoreToday:0, unlocked:{} };
+  var CRYSTAL_COLLECTOR_TARGET = 250;       // Crystal Collector
+  var HOPPER_MODES = ["endless","daily","timeattack"];  // Mode Hopper: a piece placed in each today
+  var stats = { dayKey:null, piecesPlaced:0, linesCleared:0, bestCombo:0, crystalsEarned:0, pointsEarned:0, bestScoreToday:0, modesPlayed:{}, perfectClears:0, unlocked:{} };
   function loadStats(){
     try{
       var raw = localStorage.getItem(STATS_KEY);
@@ -2032,6 +2043,8 @@
         stats.crystalsEarned = d.crystalsEarned||0;
         stats.pointsEarned = d.pointsEarned||0;
         stats.bestScoreToday = d.bestScoreToday||0;
+        stats.modesPlayed = d.modesPlayed||{};     // saves from before Mode Hopper / Clean Slate lack these
+        stats.perfectClears = d.perfectClears||0;
         stats.unlocked = d.unlocked||{};
       }
     }catch(e){}
@@ -2045,6 +2058,8 @@
       stats.crystalsEarned = 0;
       stats.pointsEarned = 0;
       stats.bestScoreToday = 0;
+      stats.modesPlayed = {};
+      stats.perfectClears = 0;
       stats.unlocked = {};
       saveStats();
     }
@@ -2081,8 +2096,12 @@
       check:function(){ return Math.max(stats.bestScoreToday, currentMode==="endless" ? score : 0) >= ACE_SCORE; } },
     { id:"on_a_roll", icon:ICONS.target, title:"On a Roll", desc:"Earn "+fmtScore(ON_A_ROLL_POINTS)+" points today.",
       check:function(){ return stats.pointsEarned>=ON_A_ROLL_POINTS; } },
-    { id:"crystal_collector", icon:ICONS.crystal, title:"Crystal Collector", desc:"Earn 200 crystals today.",
-      check:function(){ return stats.crystalsEarned>=200; } },
+    { id:"crystal_collector", icon:ICONS.crystal, title:"Crystal Collector", desc:"Earn "+CRYSTAL_COLLECTOR_TARGET+" crystals today.",
+      check:function(){ return stats.crystalsEarned>=CRYSTAL_COLLECTOR_TARGET; } },
+    { id:"mode_hopper", icon:ICONS.infinity, title:"Mode Hopper", desc:"Play all three modes today.",
+      check:function(){ return HOPPER_MODES.every(function(m){ return !!stats.modesPlayed[m]; }); } },
+    { id:"clean_slate", icon:ICONS.sparkle, title:"Clean Slate", desc:"Clear the whole board today.",
+      check:function(){ return stats.perfectClears>=1; } },
     { id:"daily_champion", icon:ICONS.badge, title:"Completionist", desc:"Finish every other achievement.", reward:30,
       check:function(){
         return ACHIEVEMENTS.filter(function(a){ return a.id!=="daily_champion"; })
@@ -2423,6 +2442,7 @@
     document.getElementById("shop-row").style.display = (currentMode==="endless" || inPractice) ? "flex" : "none";
     document.getElementById("daily-result").style.display = finished ? "flex" : "none";
     document.getElementById("btn-timeattack-replay").style.display = (currentMode==="timeattack" && finished) ? "block" : "none";
+    document.getElementById("btn-daily-home").style.display = (currentMode==="daily" && finished) ? "block" : "none";
     document.getElementById("daily-target").style.display = (currentMode==="daily" && !finished) ? "block" : "none";
     document.getElementById("daily-target-val").textContent = fmtScore(DAILY_TARGET);
     document.getElementById("timeattack-timer").style.display = (currentMode==="timeattack" && !finished) ? "flex" : "none";
@@ -2437,7 +2457,7 @@
           ? "New Best! · Play again anytime"
           : ("Best: "+fmtScore(timeattackMeta.best)+" · Play again anytime");
       } else {
-        document.getElementById("ds-label").textContent = dailyMeta.won ? "Goal Reached!" : "Not This Time";
+        document.getElementById("ds-label").textContent = dailyMeta.won ? "Goal Reached!" : "Not Today";
         setScoreText(document.getElementById("ds-score"), score);
         document.getElementById("ds-sub").textContent = dailyMeta.won
           ? ("+"+DAILY_REWARD+" Crystals earned! · New puzzle tomorrow")
@@ -2488,22 +2508,29 @@
   var overlaySummary = document.getElementById("overlay-summary");
   var summaryMode = null;
   // prevBest: the record before this game; the game is a new best if it beat it.
+  // opts.goal (Daily): the card measures the score against the goal instead of the
+  // best; prevBest is still the best before this game, for the NEW BEST ribbon.
   function openSummary(opts){
     summaryMode = currentMode;
-    var prev = opts.prevBest, sc = opts.score;
+    var prev = opts.prevBest, sc = opts.score, goal = opts.goal || 0;
     var isNew = sc>0 && sc>prev, first = isNew && prev<=0;
-    overlaySummary.querySelector(".summary-modal").classList.toggle("is-new", isNew);
+    var modal = overlaySummary.querySelector(".summary-modal");
+    modal.classList.toggle("is-new", isNew);
+    modal.classList.toggle("is-daily", goal>0);
     document.getElementById("summary-title").textContent = opts.title;
-    document.getElementById("summary-best-row").style.display = first ? "none" : "flex";
-    document.getElementById("summary-bar").style.display = first ? "none" : "block";
+    document.getElementById("summary-best-row").style.display = (goal>0 ? prev<=0 : first) ? "none" : "flex";
+    document.getElementById("summary-bar").style.display = (first && !goal) ? "none" : "block";
     document.getElementById("summary-best-label").textContent = isNew ? "Previous best" : "Best";
     document.getElementById("summary-best-val").textContent = fmtScore(prev);
-    document.getElementById("summary-gap").textContent = first ? "Your first record!"
+    document.getElementById("summary-gap").textContent = goal>0
+      ? (sc>=goal ? ("Goal: " + fmtScore(goal)) : (fmtScore(goal - sc) + " more to reach the goal"))
+      : first ? "Your first record!"
       : isNew ? ("+" + fmtScore(sc - prev) + " over your old best")
       : sc===prev ? "You tied your best!"
       : (fmtScore(prev - sc) + " more to beat your best");
     var fill = document.getElementById("summary-bar-fill");
-    var pct = (isNew || prev<=0) ? 100 : Math.max(2, Math.min(100, sc / prev * 100));
+    var pct = goal>0 ? Math.max(2, Math.min(100, sc / goal * 100))
+      : (isNew || prev<=0) ? 100 : Math.max(2, Math.min(100, sc / prev * 100));
     var still = motionReduced();
     fill.style.transition = "none"; fill.style.setProperty("--fill", still ? pct + "%" : "0%");
     void fill.offsetWidth; fill.style.transition = "";
@@ -2521,7 +2548,23 @@
     var note = document.getElementById("summary-note");
     note.style.display = opts.note ? "block" : "none";
     note.textContent = opts.note || "";
+    note.classList.toggle("is-muted", !!opts.noteMuted);
+    // Daily is one attempt a day: no Play Again, the way out is Back to Menu
+    document.getElementById("btn-summary-again").style.display = goal>0 ? "none" : "";
+    document.getElementById("btn-summary-home-label").textContent = goal>0 ? "Back to Menu" : "Home";
     overlaySummary.classList.add("show");
+  }
+  // Daily ends (goal reached or out of moves): open the summary once the last clear
+  // and the crystal flight have played, unless the player left in the meantime.
+  function openDailySummaryLater(won, prevBestEver){
+    var finalScore = score, finalRun = run;
+    setTimeout(function(){
+      if (currentMode!=="daily" || phase!=="finished" || run!==finalRun) return;
+      if (document.getElementById("screen-game").style.display==="none") return;
+      openSummary(won
+        ? { title:"Goal Reached!", score:finalScore, prevBest:prevBestEver, goal:DAILY_TARGET, note:"+" + DAILY_REWARD + " Crystals earned!" }
+        : { title:"Not Today", score:finalScore, prevBest:prevBestEver, goal:DAILY_TARGET, note:"Try again tomorrow", noteMuted:true });
+    }, 700);
   }
   function closeSummary(){ overlaySummary.classList.remove("show"); }
   document.getElementById("btn-summary-again").addEventListener("click", function(){
@@ -2961,6 +3004,7 @@
   }
   function celebratePerfectClear(){
     score += PERFECT_CLEAR_BONUS;
+    stats.perfectClears++;   // Clean Slate (practice plays on a scratch copy of stats)
     pcTimers.forEach(clearTimeout); pcTimers = [];
     var still = motionReduced();
     var well = document.querySelector(".well");
@@ -3120,6 +3164,7 @@
     var piece = tray[slotIndex];
     tray[slotIndex] = null;
     stats.piecesPlaced++;
+    if (HOPPER_MODES.indexOf(currentMode)>=0) stats.modesPlayed[currentMode] = true;
     var scoreBeforePlacement = score;
 
     if (piece.kind==="bomb"){
@@ -3191,11 +3236,13 @@
       dailyMeta.won = true;
       shared.crystals += DAILY_REWARD;
       stats.crystalsEarned += DAILY_REWARD;
+      var dailyPrevBest = dailyMeta.dailyBestEver;
       if (score>dailyMeta.dailyBestEver) dailyMeta.dailyBestEver = score;
       phase = "finished";
       saveDaily(); saveShared(); updateHud();
       flyCrystalToCounter(document.getElementById("ds-score"));
       checkAchievements();
+      openDailySummaryLater(true, dailyPrevBest);
       return;
     }
 
@@ -3220,9 +3267,11 @@
       phase = "finished";
       dailyMeta.finished = true;
       dailyMeta.won = false;
+      var dailyPrevBest = dailyMeta.dailyBestEver;
       if (score>dailyMeta.dailyBestEver) dailyMeta.dailyBestEver = score;
       saveDaily();
       updateHud();
+      openDailySummaryLater(false, dailyPrevBest);
     }
   }
 
@@ -3556,7 +3605,7 @@
       shared.lastAdDate = today;
       shared.adsToday = today;
     } else {
-      reward = 20;
+      reward = AD_EXTRA_REWARD;
     }
     shared.crystals += reward;
     stats.crystalsEarned += reward;
@@ -3602,6 +3651,7 @@
   document.getElementById("menu-daily").addEventListener("click", function(){ enterMode("daily"); });
   document.getElementById("menu-timeattack").addEventListener("click", function(){ enterMode("timeattack"); });
   document.getElementById("btn-timeattack-replay").addEventListener("click", restartTimeattack);
+  document.getElementById("btn-daily-home").addEventListener("click", function(){ sfxClick(); saveCurrent(); showHome(); });
 
   // ---------- pause ----------
   // Time Attack's clock stops while paused. Restart is left out of the Daily Puzzle
