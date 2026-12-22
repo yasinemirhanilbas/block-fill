@@ -797,6 +797,19 @@
     transition:transform .18s ease;
   }
   .overlay.show .modal{ transform:translateY(0) scale(1); }
+  /* a window never grows past the screen: it scrolls inside itself instead. Settings
+     scrolls only its list, so the title and the buttons always stay in view. The summary
+     is left out: its medal hangs over the top edge and would be clipped. */
+  .modal{ max-height:100%; }
+  .modal:not(.summary-modal){ overflow-y:auto; overscroll-behavior:contain; }
+  .modal.settings-modal{ overflow:hidden; }
+  .settings-modal > h2, .settings-modal > .modal-actions{ flex:none; }
+  .settings-modal .settings-list{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:0 -4px; padding:0 4px; }
+  @media (max-height:600px){
+    .overlay{ padding:12px; }
+    .modal{ padding:20px 18px 18px; gap:12px; }
+    .modal.summary-modal{ padding-top:46px; }
+  }
   .modal h2{
     margin:0; font:800 19px/1.25 var(--font-display); letter-spacing:.01em;
   }
@@ -919,6 +932,16 @@
     text-align:left;
   }
   .setting-row:last-child{ border-bottom:none; }
+  /* link rows (Privacy Policy, Ad Privacy Choices) come after the toggles and may be hidden,
+     so they carry the divider on top and the last toggle row drops its own */
+  .settings-list > div.setting-row:last-of-type{ border-bottom:none; }
+  .setting-link{
+    width:100%; margin:0; background:none; border:0; border-top:1px solid color-mix(in srgb, var(--crystal) 12%, transparent);
+    font:inherit; color:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .setting-link:active .setting-label{ color:var(--crystal); }
+  .setting-link:focus-visible{ outline:2px solid var(--crystal); outline-offset:-2px; }
+  .setting-go{ width:18px; height:18px; flex:none; color:var(--ink-faint); }
   .setting-text{ display:flex; flex-direction:column; gap:2px; min-width:0; }
   .setting-label{ font:700 13.5px/1.2 var(--font-display); color:var(--ink); }
   .setting-desc{ font-size:11px; color:var(--ink-faint); line-height:1.35; }
@@ -1363,7 +1386,7 @@
 </div>
 
 <div class="overlay" id="overlay-settings">
-  <div class="modal facet-sm">
+  <div class="modal facet-sm settings-modal">
     <h2>Settings</h2>
     <div class="settings-list">
       <div class="setting-row">
@@ -1418,10 +1441,35 @@
         </div>
         <button class="toggle" id="toggle-clear-warning" role="switch" aria-checked="true"><span class="toggle-knob"></span></button>
       </div>
+      <a class="setting-row setting-link" id="row-privacy-policy" href="#" target="_blank" rel="noopener" style="display:none">
+        <span class="setting-text">
+          <span class="setting-label">Privacy Policy</span>
+          <span class="setting-desc">How the game handles your data</span>
+        </span>
+        <svg class="setting-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+      <button class="setting-row setting-link" id="row-ad-privacy" type="button" style="display:none">
+        <span class="setting-text">
+          <span class="setting-label">Ad Privacy Choices</span>
+          <span class="setting-desc">Review or change your ad consent</span>
+        </span>
+        <svg class="setting-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
     </div>
     <div class="modal-actions">
       <button class="btn facet-sm ghost" id="btn-reset">Reset All Data</button>
       <button class="btn facet-sm primary" id="btn-settings-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-reset">
+  <div class="modal facet-sm" role="alertdialog" aria-labelledby="reset-title" aria-describedby="reset-text">
+    <h2 id="reset-title">Reset all data?</h2>
+    <p id="reset-text">This erases your scores, crystals and achievements. It can't be undone.</p>
+    <div class="modal-actions">
+      <button class="btn facet-sm primary" id="btn-reset-cancel">Cancel</button>
+      <button class="btn facet-sm ghost" id="btn-reset-confirm">Reset</button>
     </div>
   </div>
 </div>
@@ -1432,7 +1480,7 @@
       <h2>Choose Your Mode</h2>
       <div class="tutorial-steps">
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.6-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.4 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.4-5.6-4Z"/></svg></span><span><b>Endless Mode</b> — play at your own pace and chase your best score. Spend crystals to keep going if you get stuck.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span><b>Daily Puzzle</b> — one puzzle a day, same for everyone. Reach the goal to win crystals.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span><b>Daily Puzzle</b> — one new puzzle every day. Reach the goal to win crystals.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 2.8h4"/><path d="M12 2.8V6"/><path d="M18.3 6.8 19.8 5.3"/></svg></span><span><b>Time Attack</b> — race the clock. Score high enough for a crystal bonus, once per day.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4Z"/></svg></span><span><b>Earn Crystals</b> — watch ads for crystals. The reward grows the more days in a row you watch.</span></div>
       </div>
@@ -1522,6 +1570,9 @@
   var STATS_KEY = "rz_stats_v1";
   var TUTORIAL_KEY = "rz_tutorial_seen_v1";
   var TIMEATTACK_KEY = "rz_timeattack_v1";
+
+  // Hosted privacy policy. The Settings row stays hidden while this is empty.
+  var PRIVACY_POLICY_URL = "";
 
   // Every point source and every score threshold derives from SCORE_SCALE.
   // Bumping it re-scales the whole game; old saves are converted once (see migrateScoreScale).
@@ -1802,7 +1853,7 @@
     musicStart();
   }
   document.addEventListener("visibilitychange", function(){
-    if (document.hidden) audioHold(); else audioRelease();
+    if (document.hidden) audioHold(); else { audioRelease(); ensureToday(); }
   });
   // navigator.vibrate does nothing in the iOS WebView, so native builds use
   // @capacitor/haptics. Patterns keep the vibrate() shape: [buzz, pause, buzz, …].
@@ -1967,14 +2018,16 @@
     var d = new Date();
     return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
   }
-  function dailySeedNum(){
-    var d = new Date();
-    return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+  // The seed comes from the puzzle's own date (todayKey() form), so a game that is
+  // still open after midnight keeps drawing yesterday's pieces.
+  function dailySeedNum(dateKey){
+    var p = String(dateKey).split("-");
+    return (+p[0])*10000 + (+p[1])*100 + (+p[2]);
   }
-  function dailyRandomFactory(){
+  function dailyRandomFactory(dateKey){
     var drawCount = 0;
     return function(){
-      var rng = mulberry32(dailySeedNum());
+      var rng = mulberry32(dailySeedNum(dateKey));
       for (var i=0;i<drawCount;i++) rng();
       drawCount++;
       return rng();
@@ -1997,6 +2050,9 @@
   var timeattackMeta = { best:0, rewardDay:null, rewardJustClaimed:false };
   var timeattackRemaining = 0;
   var timeattackTimer = null;
+  // Moves still resolving (a line clear takes 220 ms). If Time Attack runs out during
+  // one, timeUpPending holds the finish until the move has scored, so it ends once.
+  var placingCount = 0, timeUpPending = false;
   var shared = { crystals:0, lastAdDate:null, streakDay:0, adsToday:null };
 
   function makeEmptyGrid(){
@@ -2048,24 +2104,36 @@
         stats.unlocked = d.unlocked||{};
       }
     }catch(e){}
-    // Achievements (and their progress) renew every day — a new day means a clean slate.
-    var dk = todayKey();
-    if (stats.dayKey !== dk){
-      stats.dayKey = dk;
-      stats.piecesPlaced = 0;
-      stats.linesCleared = 0;
-      stats.bestCombo = 0;
-      stats.crystalsEarned = 0;
-      stats.pointsEarned = 0;
-      stats.bestScoreToday = 0;
-      stats.modesPlayed = {};
-      stats.perfectClears = 0;
-      stats.unlocked = {};
-      saveStats();
-    }
+    ensureToday();
   }
   function saveStats(){
-    try{ localStorage.setItem(STATS_KEY, JSON.stringify(stats)); }catch(e){}
+    try{ localStorage.setItem(STATS_KEY, JSON.stringify(realStats())); }catch(e){}
+  }
+  // The practice game plays on a scratch copy of stats; the saved one waits in practice.stats.
+  function realStats(){ return (practice && practice.on) ? practice.stats : stats; }
+  // Achievements (and their progress) renew every day — a new day means a clean slate.
+  // Called on start-up and again whenever the day could have changed with the app open
+  // (back from the background, screen changes, each placement, each crystal reward).
+  // Returns true when it renewed. A half-played Daily is left alone: it keeps its own date.
+  function ensureToday(){
+    var dk = todayKey(), st = realStats();
+    if (st.dayKey === dk) return false;
+    st.dayKey = dk;
+    st.piecesPlaced = 0;
+    st.linesCleared = 0;
+    st.bestCombo = 0;
+    st.crystalsEarned = 0;
+    st.pointsEarned = 0;
+    st.bestScoreToday = 0;
+    st.modesPlayed = {};
+    st.perfectClears = 0;
+    st.unlocked = {};
+    saveStats();
+    updateAchievementsBadge();
+    updateHomeDailyBadge();
+    updateStreakPips();
+    if (overlayAchievements && overlayAchievements.classList.contains("show")) renderAchievements();
+    return true;
   }
 
   // Thin-line SVG icon set (Style C) shared by achievements, toasts, tray pieces, and status text.
@@ -2126,7 +2194,8 @@
   }
 
   function updateAchievementsBadge(){
-    var count = ACHIEVEMENTS.filter(function(a){ return !!stats.unlocked[a.id]; }).length;
+    var st = realStats();
+    var count = ACHIEVEMENTS.filter(function(a){ return !!st.unlocked[a.id]; }).length;
     var badge = document.getElementById("achv-badge");
     if (count>0){ badge.style.display=""; badge.textContent=count; }
     else { badge.style.display="none"; }
@@ -2134,6 +2203,7 @@
 
   function checkAchievements(){
     if (currentMode==="practice") return;
+    ensureToday();
     if (currentMode==="endless" && score>stats.bestScoreToday) stats.bestScoreToday = score;
     var unlockedAny = false;
     ACHIEVEMENTS.forEach(function(a){
@@ -2183,7 +2253,7 @@
   }
   document.getElementById("achievements-list").addEventListener("scroll", updateAchievementsFade, { passive:true });
   var overlayAchievements = document.getElementById("overlay-achievements");
-  function openAchievements(){ overlayAchievements.classList.add("show"); renderAchievements(); }
+  function openAchievements(){ ensureToday(); overlayAchievements.classList.add("show"); renderAchievements(); }
   function closeAchievements(){ overlayAchievements.classList.remove("show"); }
   document.getElementById("home-achievements").addEventListener("click", openAchievements);
   document.getElementById("btn-achievements-close").addEventListener("click", closeAchievements);
@@ -2241,7 +2311,7 @@
     }catch(e){}
   }
 
-  var dailyRandom = dailyRandomFactory();
+  var dailyRandom = dailyRandomFactory(todayKey());
   function loadDaily(){
     var today = todayKey();
     try{
@@ -2250,7 +2320,7 @@
       if (d && d.dateKey===today){
         grid = d.grid; tray = d.tray; score = d.score||0; combo = d.combo||0; noClearStreak = d.noClearStreak||0;
         dailyMeta = { dateKey:d.dateKey, finished:!!d.finished, won:!!d.won, drawCount:d.drawCount||0, dailyBestEver:d.dailyBestEver||0 };
-        dailyRandom = dailyRandomFactory();
+        dailyRandom = dailyRandomFactory(dailyMeta.dateKey);
         for (var i=0;i<dailyMeta.drawCount;i++) dailyRandom();
         return;
       }
@@ -2258,7 +2328,7 @@
       if (d && d.finished && d.score>prevBest) prevBest = d.score;
       grid = makeEmptyGrid(); score=0; combo=0; noClearStreak=0;
       dailyMeta = { dateKey:today, finished:false, won:false, drawCount:0, dailyBestEver:prevBest };
-      dailyRandom = dailyRandomFactory();
+      dailyRandom = dailyRandomFactory(today);
       var wrapped0 = function(){ dailyMeta.drawCount++; return dailyRandom(); };
       var d0 = pickFittingPiece(wrapped0, false, []);
       var d1 = pickFittingPiece(wrapped0, false, [d0]);
@@ -2339,19 +2409,37 @@
       if (currentMode!=="timeattack" || phase!=="idle") return;
       timeattackRemaining--;
       updateTimeattackTimerDisplay();
-      if (timeattackRemaining<=0) finishTimeattack();
+      if (timeattackRemaining>0) return;
+      if (placingCount>0){ timeUpPending = true; stopTimeattackTimer(); cancelDrag(); }
+      else finishTimeattack();
     }, 1000);
+  }
+  // The clock runs only while the Time Attack board is in play: not while paused, in the
+  // background, or under Settings, an ad or the reset prompt. Every window that can cover
+  // the game calls this when it opens or closes, so stacked windows all have to be closed.
+  var CLOCK_BLOCKERS = ["overlay-pause","overlay-settings","overlay-ad","overlay-reset"];
+  function syncTimeattackClock(){
+    var covered = CLOCK_BLOCKERS.some(function(id){ return document.getElementById(id).classList.contains("show"); });
+    var live = currentMode==="timeattack" && phase==="idle" && !timeUpPending && timeattackRemaining>0 &&
+               !document.hidden && gameVisible() && !covered;
+    if (!live) stopTimeattackTimer();
+    else if (!timeattackTimer) startTimeattackTimer();
   }
   function startTimeattack(){
     grid = makeEmptyGrid(); score=0; combo=0; noClearStreak=0;
     run = freshRun(timeattackMeta.best);
     timeattackRemaining = TIMEATTACK_DURATION;
+    timeUpPending = false;
     phase = "idle";
     refillTray();
     startTimeattackTimer();
   }
   function finishTimeattack(){
+    if (phase==="finished") return;
     stopTimeattackTimer();
+    timeUpPending = false;
+    cancelDrag();
+    ensureToday();
     phase = "finished";
     if (score>timeattackMeta.best) timeattackMeta.best = score;
     timeattackMeta.rewardJustClaimed = false;
@@ -3160,6 +3248,9 @@
   }
 
   async function commitPlacement(slotIndex, originRow, originCol){
+    if (phase!=="idle" || timeUpPending || !tray[slotIndex]) return;   // the game ended under the drop
+    ensureToday();
+    placingCount++;
     if (currentMode==="practice") practiceClearMarks();
     var piece = tray[slotIndex];
     tray[slotIndex] = null;
@@ -3228,8 +3319,15 @@
       }
     }
     stats.pointsEarned += (score - scoreBeforePlacement);
+    placingCount--;
     updateHud(); saveCurrent();
     if (currentMode==="practice"){ practiceAfterPlacement(slotIndex); return; }
+    // Another move finished the game while this one was clearing: its points are in, nothing more.
+    if (phase!=="idle") return;
+    // A move made during this one's clear is still resolving: it runs the checks below.
+    if (placingCount>0) return;
+    // Time ran out during the clear: this move has scored, now the game ends (once).
+    if (timeUpPending){ finishTimeattack(); return; }
 
     if (currentMode==="daily" && !dailyMeta.finished && score>=DAILY_TARGET){
       dailyMeta.finished = true;
@@ -3239,6 +3337,7 @@
       var dailyPrevBest = dailyMeta.dailyBestEver;
       if (score>dailyMeta.dailyBestEver) dailyMeta.dailyBestEver = score;
       phase = "finished";
+      cancelDrag();
       saveDaily(); saveShared(); updateHud();
       flyCrystalToCounter(document.getElementById("ds-score"));
       checkAchievements();
@@ -3257,6 +3356,7 @@
   }
 
   function handleStuck(){
+    cancelDrag();
     sfxGameOver();
     if (currentMode==="endless"){
       phase = "stuck";
@@ -3284,7 +3384,8 @@
   var dragState = null;
 
   function beginDrag(el, slotIndex, clientX, clientY){
-    if (phase!=="idle" || !tray[slotIndex]) return false;
+    if (dragState) return false;   // one piece at a time: a second finger can't start another drag
+    if (phase!=="idle" || timeUpPending || !tray[slotIndex]) return false;
     if (currentMode==="practice" && !practice.targets.some(function(t){ return t.slot===slotIndex; })) return false;
     var rect = el.getBoundingClientRect();
     dragState = {
@@ -3423,6 +3524,23 @@
       Object.keys(zoneSeen).forEach(function(k){ var rc=zoneSeen[k]; cellEls[rc[0]][rc[1]].classList.add("preview-zone"); });
     }
   }
+  // The game ended with a piece in hand: put it back in the tray without placing it,
+  // drop the preview and the listeners. finishDrag() never runs for this drag.
+  function cancelDrag(){
+    if (!dragState) return;
+    var el = dragState.el;
+    window.removeEventListener("pointermove", onDragMove);
+    window.removeEventListener("pointerup", onDragEnd);
+    window.removeEventListener("pointercancel", onDragEnd);
+    window.removeEventListener("touchmove", onTouchMove);
+    window.removeEventListener("touchend", onTouchEnd);
+    window.removeEventListener("touchcancel", onTouchEnd);
+    if (dragState.pointerId!==undefined){ try{ el.releasePointerCapture(dragState.pointerId); }catch(err){} }
+    clearAllPreview();
+    el.style.position=""; el.style.left=""; el.style.top=""; el.style.zIndex="";
+    el.classList.remove("dragging");
+    dragState = null;
+  }
   function onDragEnd(e){
     if (!dragState || dragState.touchId!==undefined || (e && e.pointerId!==dragState.pointerId)) return;
     window.removeEventListener("pointermove", onDragMove);
@@ -3440,7 +3558,8 @@
     clearAllPreview();
     var el = dragState.el, slotIndex = dragState.slotIndex;
 
-    if (dragState.previewValid && dragState.previewOrigin){
+    // phase/timeUpPending: the game ended while the piece was in hand, so it goes back
+    if (dragState.previewValid && dragState.previewOrigin && phase==="idle" && !timeUpPending){
       var origin = dragState.previewOrigin;
       dragState = null;
       commitPlacement(slotIndex, origin.r, origin.c);
@@ -3533,13 +3652,35 @@
     rewardAdReady = false;
     AdMobPlugin.prepareRewardVideoAd({ adId: rewardAdUnitId() }).catch(function(){});
   }
+  // Last UMP answer. Its privacyOptionsRequirementStatus says whether the player must be
+  // able to reopen the consent form (EEA/UK); only then does Settings show the row.
+  var adConsent = null;
+  function updateAdPrivacyRow(){
+    var need = !!(AdMobPlugin && adConsent && adConsent.privacyOptionsRequirementStatus==="REQUIRED");
+    document.getElementById("row-ad-privacy").style.display = need ? "" : "none";
+  }
+  document.getElementById("row-ad-privacy").addEventListener("click", function(){
+    if (!AdMobPlugin) return;
+    sfxClick();
+    AdMobPlugin.showPrivacyOptionsForm()
+      .then(function(){ return AdMobPlugin.requestConsentInfo(); })
+      .then(function(info){ adConsent = info; updateAdPrivacyRow(); })
+      .catch(function(){});
+  });
+  (function(){
+    var row = document.getElementById("row-privacy-policy");
+    if (!PRIVACY_POLICY_URL) return;
+    row.href = PRIVACY_POLICY_URL;
+    row.style.display = "";
+  })();
   async function initAds(){
     if (!AdMobPlugin) return;
     try {
       await AdMobPlugin.initialize();
       // GDPR/UMP consent must be resolved before the first ad request.
       var consentInfo = await AdMobPlugin.requestConsentInfo();
-      if (!consentInfo.canRequestAds) await AdMobPlugin.showConsentForm();
+      adConsent = consentInfo; updateAdPrivacyRow();
+      if (!consentInfo.canRequestAds){ adConsent = await AdMobPlugin.showConsentForm(); updateAdPrivacyRow(); }
       // iOS 14+ App Tracking Transparency prompt (no-op on Android).
       if (window.Capacitor.getPlatform() === "ios"){
         var tracking = await AdMobPlugin.trackingAuthorizationStatus();
@@ -3554,41 +3695,45 @@
     AdMobPlugin.addListener("onRewardedVideoAdReward", function(){ finishAd(); });
     AdMobPlugin.addListener("onRewardedVideoAdDismissed", function(){
       music.held = false; audioRelease();
-      overlayAd.classList.remove("show");
+      hideAdOverlay();
       prepareRewardAd();
     });
   }
+  // The ad window covers Time Attack too, so its clock follows it (see syncTimeattackClock).
+  function showAdOverlay(text){
+    document.getElementById("ad-countdown").textContent = text;
+    overlayAd.classList.add("show");
+    syncTimeattackClock();
+  }
+  function hideAdOverlay(){ overlayAd.classList.remove("show"); syncTimeattackClock(); }
 
   function openAdModal(){
     if (AdMobPlugin){
       if (!rewardAdReady){
-        overlayAd.classList.add("show");
-        document.getElementById("ad-countdown").textContent = "Ad not ready yet — try again shortly";
-        setTimeout(function(){ overlayAd.classList.remove("show"); }, 1500);
+        showAdOverlay("Ad not ready yet — try again shortly");
+        setTimeout(hideAdOverlay, 1500);
         prepareRewardAd();
         return;
       }
-      overlayAd.classList.add("show");
-      document.getElementById("ad-countdown").textContent = "Loading ad…";
+      showAdOverlay("Loading ad…");
       music.held = true; audioHold();
       AdMobPlugin.showRewardVideoAd().catch(function(){
         music.held = false; audioRelease();
-        overlayAd.classList.remove("show");
+        hideAdOverlay();
         prepareRewardAd();
       });
       return;
     }
     // Plain-browser fallback (no native AdMob available) so the reward flow stays testable here.
-    overlayAd.classList.add("show");
     var n = 5;
     var el = document.getElementById("ad-countdown");
-    el.textContent = "Simulation · " + n;
+    showAdOverlay("Simulation · " + n);
     var iv = setInterval(function(){
       n--;
       if (n<=0){
         clearInterval(iv);
         finishAd();
-        overlayAd.classList.remove("show");
+        hideAdOverlay();
       } else {
         el.textContent = "Simulation · " + n;
       }
@@ -3597,6 +3742,7 @@
   document.getElementById("btn-ad-icon").addEventListener("click", openAdModal);
   document.getElementById("menu-earn").addEventListener("click", openAdModal);
   function finishAd(){
+    ensureToday();
     var today = new Date().toDateString();
     var reward;
     if (shared.adsToday !== today){
@@ -3622,6 +3768,7 @@
   }
   function showHome(){
     if (practice && practice.on) practiceEnd(false);   // practice is still undefined during the first showHome at startup
+    ensureToday();
     document.getElementById("screen-home").style.display = "flex";
     document.getElementById("screen-game").style.display = "none";
     document.getElementById("home-crystal-count").textContent = shared.crystals;
@@ -3629,6 +3776,7 @@
     updateStreakPips();
   }
   function enterMode(mode){
+    ensureToday();
     if (!practiceSeen()){ startPractice(mode); return; }
     stopTimeattackTimer();
     currentMode = mode;
@@ -3662,7 +3810,6 @@
   // same window, but only Continue / Restart.
   function openPause(resume){
     if (!gameVisible() || overlayPause.classList.contains("show")) return;
-    stopTimeattackTimer();
     document.getElementById("pause-title").textContent = resume ? "Welcome Back" : "Paused";
     var note = document.getElementById("pause-note");
     note.style.display = resume ? "" : "none";
@@ -3671,11 +3818,12 @@
       (currentMode==="endless" || currentMode==="timeattack") ? "" : "none";
     document.getElementById("btn-pause-home").style.display = resume ? "none" : "";
     overlayPause.classList.add("show");
+    syncTimeattackClock();
   }
   function endlessInProgress(){
     return score>0 || grid.some(function(row){ return row.some(function(c){ return c!==null; }); });
   }
-  function closePause(){ overlayPause.classList.remove("show"); }
+  function closePause(){ overlayPause.classList.remove("show"); syncTimeattackClock(); }
   function restartEndless(){
     if (score > endlessMeta.record) endlessMeta.record = score;
     run = freshRun(endlessMeta.record);
@@ -3688,10 +3836,7 @@
     renderBoard(); updateHud(); saveEndless();
   }
   document.getElementById("btn-pause").addEventListener("click", function(){ sfxClick(); openPause(false); });
-  document.getElementById("btn-pause-resume").addEventListener("click", function(){
-    closePause();
-    if (currentMode==="timeattack" && phase==="idle") startTimeattackTimer();
-  });
+  document.getElementById("btn-pause-resume").addEventListener("click", closePause);
   document.getElementById("btn-pause-restart").addEventListener("click", function(){
     closePause();
     if (currentMode==="timeattack") restartTimeattack();
@@ -3923,8 +4068,8 @@
 
   // ---------- settings modal ----------
   var overlaySettings = document.getElementById("overlay-settings");
-  function openSettings(){ overlaySettings.classList.add("show"); }
-  function closeSettings(){ overlaySettings.classList.remove("show"); }
+  function openSettings(){ overlaySettings.classList.add("show"); syncTimeattackClock(); }
+  function closeSettings(){ overlaySettings.classList.remove("show"); syncTimeattackClock(); }
   document.getElementById("home-settings").addEventListener("click", openSettings);
   document.getElementById("btn-settings").addEventListener("click", openSettings);
   document.getElementById("btn-settings-close").addEventListener("click", closeSettings);
@@ -3945,13 +4090,20 @@
   bindToggle("toggle-haptics", "haptics");
   bindToggle("toggle-reduce-motion", "reduceMotion");
   bindToggle("toggle-clear-warning", "clearWarning");
-  document.getElementById("btn-reset").addEventListener("click", function(){
+  // Reset asks first. Settings and the score-scale flag survive it.
+  var overlayReset = document.getElementById("overlay-reset");
+  function openResetConfirm(){ overlayReset.classList.add("show"); syncTimeattackClock(); }
+  function closeResetConfirm(){ overlayReset.classList.remove("show"); syncTimeattackClock(); }
+  document.getElementById("btn-reset").addEventListener("click", openResetConfirm);
+  document.getElementById("btn-reset-cancel").addEventListener("click", closeResetConfirm);
+  document.getElementById("btn-reset-confirm").addEventListener("click", function(){
     localStorage.removeItem(ENDLESS_KEY);
     localStorage.removeItem(DAILY_KEY);
     localStorage.removeItem(SHARED_KEY);
     localStorage.removeItem(STATS_KEY);
     localStorage.removeItem(TUTORIAL_KEY);
     localStorage.removeItem(PRACTICE_KEY);
+    localStorage.removeItem(TIMEATTACK_KEY);
     location.reload();
   });
 
@@ -3961,13 +4113,18 @@
   // registered native plugin. No-op on web where window.Capacitor is absent.
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
     window.Capacitor.Plugins.App.addListener("backButton", function(){
-      var openOverlay = document.querySelector(".overlay.show");
-      if (openOverlay === overlaySettings){ closeSettings(); return; }
-      if (openOverlay === overlayAchievements){ closeAchievements(); return; }
-      if (openOverlay === overlayTutorial){ closeTutorial(); return; }
-      if (openOverlay === overlaySummary){ closeSummary(); return; }
-      if (openOverlay) return; // stuck / ad modal: force an explicit choice, don't let back bypass it
-      if (document.getElementById("screen-game").style.display !== "none"){
+      var shown = function(o){ return o.classList.contains("show"); };
+      // topmost window first: the reset prompt sits over Settings, Settings can sit over Pause
+      if (shown(overlayReset)){ closeResetConfirm(); return; }          // = Cancel
+      if (shown(overlaySettings)){ closeSettings(); return; }
+      if (shown(overlayAchievements)){ closeAchievements(); return; }
+      if (shown(overlayTutorial)){ closeTutorial(); return; }
+      if (shown(overlaySummary)){ closeSummary(); return; }
+      if (shown(overlayPause)){ closePause(); return; }                  // = Resume
+      if (document.querySelector(".overlay.show")) return; // stuck / ad modal: force an explicit choice, don't let back bypass it
+      if (gameVisible()){
+        // a running Endless or Time Attack game pauses instead of being left
+        if ((currentMode==="endless" || currentMode==="timeattack") && phase==="idle"){ openPause(false); return; }
         stopTimeattackTimer(); saveCurrent(); showHome(); return;
       }
       window.Capacitor.Plugins.App.exitApp();
