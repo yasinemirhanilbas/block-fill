@@ -1582,6 +1582,7 @@
   var STATS_KEY = "rz_stats_v1";
   var TUTORIAL_KEY = "rz_tutorial_seen_v1";
   var TIMEATTACK_KEY = "rz_timeattack_v1";
+  var PRACTICE_KEY = "rz_practice_v1";
 
   // Hosted privacy policy. The Settings row stays hidden while this is empty.
   var PRIVACY_POLICY_URL = "https://yasinemirhanilbas.github.io/block-fill/privacy-policy.html";
@@ -1590,6 +1591,105 @@
   // Bumping it re-scales the whole game; old saves are converted once (see migrateScoreScale).
   var SCORE_SCALE = 10;
   var SCORE_SCALE_KEY = "rz_scorescale_v1";
+
+  // ---------- saves and their backup ----------
+  // localStorage is the real save. iOS may clear it to free space, so native builds keep a
+  // copy of every save key in the phone's own app storage (@capacitor/preferences) and put it
+  // back at startup if localStorage was cleared. In a browser there is no backup.
+  // SCORE_SCALE_KEY must travel with the saves: without it migrateScoreScale would multiply
+  // the restored scores again.
+  var SAVE_KEYS = [ENDLESS_KEY, DAILY_KEY, SHARED_KEY, SETTINGS_KEY, STATS_KEY, TUTORIAL_KEY, PRACTICE_KEY, TIMEATTACK_KEY, SCORE_SCALE_KEY];
+  var BACKUP_KEY = "rz_backup_v1";
+  // Set while the phone may hold a good backup that hasn't been put back (it couldn't be read,
+  // or the restore was cut short). Until it is gone no backup is written, and every start tries again.
+  var BACKUP_HOLD_KEY = "rz_backup_hold_v1";
+  var BACKUP_DELAY_MS = 500, BACKUP_READ_MS = 3000, BACKUP_RESET_MS = 2000;
+  var backup = { store:null, held:false, timer:null, writing:null, again:false };
+  try{
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins)
+      backup.store = window.Capacitor.Plugins.Preferences || null;
+  }catch(e){}
+  var storeLocked = false;   // no saving while a restore is pending or after a reset
+
+  // Every save goes through these two. Like localStorage they may throw; callers catch.
+  function storeSet(key, val){
+    if (storeLocked) return;
+    localStorage.setItem(key, val);
+    backupSoon();
+  }
+  function storeRemove(key){
+    localStorage.removeItem(key);
+    backupSoon();
+  }
+  function backupSoon(){
+    if (!backup.store || backup.held || backup.timer) return;
+    backup.timer = setTimeout(backupNow, BACKUP_DELAY_MS);
+  }
+  // One write at a time, each reading the saves as it starts, so an old write can't land on a
+  // newer one. Resolves once the backup has caught up; a failed write never reaches the game.
+  function backupNow(){
+    clearTimeout(backup.timer); backup.timer = null;
+    if (!backup.store || backup.held) return Promise.resolve();
+    if (backup.writing){ backup.again = true; return backup.writing; }
+    var data = {};
+    try{
+      SAVE_KEYS.forEach(function(k){ var raw = localStorage.getItem(k); if (raw!==null) data[k] = raw; });
+    }catch(e){ return Promise.resolve(); }
+    // always there once the game has started; if it is missing, localStorage was cleared under us
+    if (!data[SCORE_SCALE_KEY]) return Promise.resolve();
+    var write;
+    try{ write = Promise.resolve(backup.store.set({ key:BACKUP_KEY, value:JSON.stringify({ v:1, savedAt:Date.now(), data:data }) })); }
+    catch(e){ write = Promise.resolve(); }
+    backup.writing = write.catch(function(){}).then(function(){
+      backup.writing = null;
+      if (backup.again){ backup.again = false; return backupNow(); }
+    });
+    return backup.writing;
+  }
+  // The backup's data, or null if there is none or it is damaged. Rejects if the phone's
+  // storage fails or doesn't answer in time: then a good backup may still be there.
+  function readBackup(){
+    return new Promise(function(res, rej){
+      setTimeout(function(){ rej(new Error("backup read timed out")); }, BACKUP_READ_MS);
+      Promise.resolve(backup.store.get({ key:BACKUP_KEY })).then(function(r){
+        if (!r) throw new Error("backup read failed");
+        var d = null;
+        try{ d = JSON.parse(r.value); }catch(e){}
+        var ok = d && d.v===1 && d.data && typeof d.data==="object" &&
+          SAVE_KEYS.some(function(k){ return typeof d.data[k]==="string"; });
+        res(ok ? d.data : null);
+      }).catch(rej);
+    });
+  }
+  // Runs start() with the saves in place. SCORE_SCALE_KEY is written on every first start, so
+  // if it is missing localStorage was cleared, wholly or in part (or predates the key): only
+  // then, or after an unfinished restore, does the start wait for the phone's storage, behind
+  // the boot loader. Every other start stays synchronous.
+  function startWithSaves(start){
+    var hasSaves = false;
+    try{
+      backup.held = !!backup.store && !!localStorage.getItem(BACKUP_HOLD_KEY);
+      hasSaves = localStorage.getItem(SCORE_SCALE_KEY)!==null;
+    }catch(e){}
+    if (!backup.store || (hasSaves && !backup.held)){ start(); backupSoon(); return; }
+    backup.held = storeLocked = true;
+    var hold = function(){ localStorage.setItem(BACKUP_HOLD_KEY, "1"); };
+    readBackup().then(function(data){
+      if (data){
+        hold();   // if the app is closed halfway, the next start restores again
+        SAVE_KEYS.forEach(function(k){
+          if (typeof data[k]==="string") localStorage.setItem(k, data[k]); else localStorage.removeItem(k);
+        });
+      }
+      localStorage.removeItem(BACKUP_HOLD_KEY);
+      backup.held = false;
+    }).catch(function(){ try{ hold(); }catch(e){} }).then(function(){
+      storeLocked = false;
+      start();
+      backupSoon();
+    });
+  }
+
   function fmtScore(n){ return Math.round(n).toLocaleString("en-US"); }
   // Score text that shrinks with its length so 7-digit values (1,234,567) still fit at 390px.
   function setScoreText(el, n){
@@ -1631,7 +1731,7 @@
     applySettingsToDom();
   }
   function saveSettings(){
-    try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
+    try{ storeSet(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
   }
   function setToggleUI(id, on){
     var el = document.getElementById(id);
@@ -2116,7 +2216,7 @@
     }catch(e){}
   }
   function saveShared(){
-    try{ localStorage.setItem(SHARED_KEY, JSON.stringify(shared)); }catch(e){}
+    try{ storeSet(SHARED_KEY, JSON.stringify(shared)); }catch(e){}
   }
 
   // ---------- achievements ----------
@@ -2146,7 +2246,7 @@
     ensureToday();
   }
   function saveStats(){
-    try{ localStorage.setItem(STATS_KEY, JSON.stringify(realStats())); }catch(e){}
+    try{ storeSet(STATS_KEY, JSON.stringify(realStats())); }catch(e){}
   }
   // The practice game plays on a scratch copy of stats; the saved one waits in practice.stats.
   function realStats(){ return (practice && practice.on) ? practice.stats : stats; }
@@ -2315,7 +2415,7 @@
   }
   function closeTutorial(){
     overlayTutorial.classList.remove("show");
-    try{ localStorage.setItem(TUTORIAL_KEY, "1"); }catch(e){}
+    try{ storeSet(TUTORIAL_KEY, "1"); }catch(e){}
   }
   document.getElementById("btn-tutorial-back").addEventListener("click", function(){ showTutorialPage(tutorialPageIndex-1); });
   document.getElementById("btn-tutorial-next").addEventListener("click", function(){
@@ -2343,7 +2443,7 @@
   }
   function saveEndless(){
     try{
-      localStorage.setItem(ENDLESS_KEY, JSON.stringify({
+      storeSet(ENDLESS_KEY, JSON.stringify({
         grid:grid, tray:tray, score:score, combo:combo, noClearStreak:noClearStreak,
         record:endlessMeta.record, continueCount:endlessMeta.continueCount, run:run
       }));
@@ -2378,7 +2478,7 @@
   }
   function saveDaily(){
     try{
-      localStorage.setItem(DAILY_KEY, JSON.stringify({
+      storeSet(DAILY_KEY, JSON.stringify({
         dateKey:dailyMeta.dateKey, grid:grid, tray:tray, score:score, combo:combo, noClearStreak:noClearStreak,
         finished:dailyMeta.finished, won:dailyMeta.won, drawCount:dailyMeta.drawCount, dailyBestEver:dailyMeta.dailyBestEver
       }));
@@ -2405,14 +2505,14 @@
         var d = JSON.parse(raw);
         if (!d || typeof d!=="object") return;
         fields.forEach(function(f){ if (typeof d[f]==="number") d[f] = Math.round(d[f]*SCORE_SCALE); });
-        localStorage.setItem(key, JSON.stringify(d));
+        storeSet(key, JSON.stringify(d));
       };
       var run = function(key, fields){ try{ scaleFields(key, fields); }catch(e){} };
       run(ENDLESS_KEY, ["score","record"]);
       run(DAILY_KEY, ["score","dailyBestEver"]);
       run(TIMEATTACK_KEY, ["best"]);
       run(STATS_KEY, ["bestScoreToday","pointsEarned"]);
-      localStorage.setItem(SCORE_SCALE_KEY, String(SCORE_SCALE));
+      storeSet(SCORE_SCALE_KEY, String(SCORE_SCALE));
     }catch(e){}
   }
   function applyScoreTexts(){
@@ -2428,7 +2528,7 @@
     }catch(e){}
   }
   function saveTimeattackMeta(){
-    try{ localStorage.setItem(TIMEATTACK_KEY, JSON.stringify({best:timeattackMeta.best, rewardDay:timeattackMeta.rewardDay})); }catch(e){}
+    try{ storeSet(TIMEATTACK_KEY, JSON.stringify({best:timeattackMeta.best, rewardDay:timeattackMeta.rewardDay})); }catch(e){}
   }
   function formatTime(s){
     var m = Math.floor(s/60), sec = s%60;
@@ -4066,8 +4166,9 @@
     // going to the background: write the running game now, unless a move is still resolving
     // (mid-clear its points are counted but the line is not gone yet; the move saves when it ends)
     if (document.hidden && gameVisible() && phase==="idle" && placingCount===0) saveCurrentNow(); else flushSave();
+    if (document.hidden) backupNow();   // the app may not come back: don't wait for the timer
   });
-  window.addEventListener("pagehide", flushSave);
+  window.addEventListener("pagehide", function(){ flushSave(); backupNow(); });
   // A game, not a web page: no pinch zoom (Safari's gesture events) and no long-press menu.
   // Touch events get no blanket preventDefault: dragging and list scrolling rely on them.
   document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
@@ -4078,7 +4179,6 @@
   // ready-made boards: drag, clear a row, clear a column, a combo, an ALL CLEAR and a bomb.
   // A ghost piece with a hand shows each move and drops only land on the shown spot.
   // Nothing here touches saves, crystals, achievements or stats.
-  var PRACTICE_KEY = "rz_practice_v1";
   var DOMINO=[[0,0],[0,1]], DOMINO_V=[[0,0],[1,0]], TRIO_H=[[0,0],[0,1],[0,2]], TRIO_V=[[0,0],[1,0],[2,0]],
       SQUARE=[[0,0],[0,1],[1,0],[1,1]], ELL=[[0,0],[1,0],[1,1]], CORNER=[[0,1],[1,0],[1,1]];
   var sq=function(cells,color){ return { kind:"square", cells:cells, color:color }; };
@@ -4116,8 +4216,6 @@
   function practiceSeen(){
     try{ return !!localStorage.getItem(PRACTICE_KEY); }catch(e){ return true; }
   }
-  // players from before the practice existed already know how to play
-  try{ if (localStorage.getItem(TUTORIAL_KEY) && !localStorage.getItem(PRACTICE_KEY)) localStorage.setItem(PRACTICE_KEY, "1"); }catch(e){}
   function startPractice(nextMode){
     stopTimeattackTimer();
     practice = { on:true, step:0, next:nextMode, stats:stats, timer:null };
@@ -4189,7 +4287,7 @@
     practiceLockSlots();
     practiceShopHint(null);
     stats = practice.stats;
-    try{ localStorage.setItem(PRACTICE_KEY, "1"); localStorage.setItem(TUTORIAL_KEY, "1"); }catch(e){}
+    try{ storeSet(PRACTICE_KEY, "1"); storeSet(TUTORIAL_KEY, "1"); }catch(e){}
     grid = makeEmptyGrid(); tray = [null,null,null]; score = 0; combo = 0; noClearStreak = 0;
     if (done) enterMode(practice.next);
   }
@@ -4321,14 +4419,21 @@
   document.getElementById("btn-reset-cancel").addEventListener("click", closeResetConfirm);
   document.getElementById("btn-reset-confirm").addEventListener("click", function(){
     savePending = false;   // a queued save must not bring the erased game back
-    localStorage.removeItem(ENDLESS_KEY);
-    localStorage.removeItem(DAILY_KEY);
-    localStorage.removeItem(SHARED_KEY);
-    localStorage.removeItem(STATS_KEY);
-    localStorage.removeItem(TUTORIAL_KEY);
-    localStorage.removeItem(PRACTICE_KEY);
-    localStorage.removeItem(TIMEATTACK_KEY);
-    location.reload();
+    storeRemove(ENDLESS_KEY);
+    storeRemove(DAILY_KEY);
+    storeRemove(SHARED_KEY);
+    storeRemove(STATS_KEY);
+    storeRemove(TUTORIAL_KEY);
+    storeRemove(PRACTICE_KEY);
+    storeRemove(TIMEATTACK_KEY);
+    storeLocked = true;   // nothing may save the erased game again before the reload
+    if (!backup.store){ location.reload(); return; }
+    // the backup must forget it too, even one that was waiting to be put back
+    try{ localStorage.removeItem(BACKUP_HOLD_KEY); }catch(e){}
+    backup.held = false;
+    var reload = function(){ location.reload(); };
+    setTimeout(reload, BACKUP_RESET_MS);
+    backupNow().then(reload);
   });
 
   // ---------- native back button (Android) ----------
@@ -4356,21 +4461,25 @@
   }
 
   // ---------- boot ----------
-  migrateScoreScale();
-  loadSettings();
-  loadShared();
-  loadStats();
-  applyScoreTexts();
-  loadTimeattackMeta();
-  updateAchievementsBadge();
-  buildBoard();
-  showHome();
-  initAds();
+  startWithSaves(function(){
+    // players from before the practice existed already know how to play
+    try{ if (localStorage.getItem(TUTORIAL_KEY) && !localStorage.getItem(PRACTICE_KEY)) storeSet(PRACTICE_KEY, "1"); }catch(e){}
+    migrateScoreScale();
+    loadSettings();
+    loadShared();
+    loadStats();
+    applyScoreTexts();
+    loadTimeattackMeta();
+    updateAchievementsBadge();
+    buildBoard();
+    showHome();
+    initAds();
 
-  var bootLoader = document.getElementById("boot-loader");
-  if (bootLoader){
-    bootLoader.classList.add("hide");
-    setTimeout(function(){ if (bootLoader.parentNode) bootLoader.remove(); }, 300);
-  }
+    var bootLoader = document.getElementById("boot-loader");
+    if (bootLoader){
+      bootLoader.classList.add("hide");
+      setTimeout(function(){ if (bootLoader.parentNode) bootLoader.remove(); }, 300);
+    }
+  });
 })();
 </script>
