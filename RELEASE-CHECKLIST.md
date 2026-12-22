@@ -9,7 +9,7 @@ Kodda şu an Google'ın **test** numaraları var. Bunlarla reklamlar "Test Ad" y
 2. **Apps → Add app → Android**
    - "Is the app listed on a supported app store?" sorusuna şimdilik **No** de.
    - Uygulama adı: **Block Fill**
-3. Bu uygulamada **Ad units → Add ad unit → Rewarded** seç. Adı "Earn Crystals" olabilir, ödül ayarları varsayılan kalabilir.
+3. Bu uygulamada **Ad units → Add ad unit → Rewarded** seç. Adı "Rewarded" olabilir, ödül ayarları varsayılan kalabilir. Aynı birim hem "Earn Crystals" hem Endless'taki "Watch Ad to Continue" için kullanılır.
 4. 2. ve 3. adımları **iOS** için tekrarla.
 
 ### Alınacak dört numara
@@ -39,7 +39,7 @@ Oyunda görünür bir değişiklik olursa görseller yeniden çekilmeli.
 
 - **Apple Developer:** yıllık 99 $. App Store'a yükleme ve TestFlight için gerekli.
 - **Google Play Console:** bir kerelik 25 $.
-- **Gizlilik politikası adresi:** `privacy-policy.html` hazır ama mağazalar herkese açık bir link istiyor (AdMob kullanıldığı için zorunlu). GitHub Pages ile ücretsiz yayınlanabilir.
+- **Gizlilik politikası adresi:** `privacy-policy.html` hazır ama mağazalar herkese açık bir link istiyor (AdMob kullanıldığı için zorunlu). GitHub Pages ile ücretsiz yayınlanabilir. Adres belli olunca `index.html` içindeki `PRIVACY_POLICY_URL` sabitine yazılmalı; boşken Ayarlar'daki "Privacy Policy" satırı gizli kalır.
 - Mağaza formları: Apple "App Privacy" ve Google "Data safety" bölümlerinde AdMob'un topladığı veriler (reklam kimliği, kaba konum, kullanım verisi) belirtilmeli.
 
 ## 4. Android derlemesi
@@ -58,7 +58,8 @@ Oyunda görünür bir değişiklik olursa görseller yeniden çekilmeli.
 - [ ] iPhone sessiz düğmesi açıkken ne olduğu (Web Audio sessize alınır, bu beklenen davranış)
 - [ ] Uygulama arka plana gidip gelince müzik durup yeniden başlıyor
 - [ ] Ödüllü reklam açılınca müzik susuyor, kapanınca geri geliyor
+- [ ] Endless'ta sıkışınca "Watch Ad to Continue" gerçek reklamla çalışıyor; reklam yarıda kapatılınca hak geri geliyor
 - [ ] Küçük ekranda (iPhone SE boyu) ayarlar penceresi ve pratik ekranı sığıyor
 
 ## Kural
-Oyun tamamen offline oynanır. Reklamlar yalnız kristal isteyen oyuncuya isteğe bağlı ödüllü videodur; zorunlu reklam yoktur.
+Oyun tamamen offline oynanır. Reklamlar isteğe bağlı ödüllü videodur: oyuncu isterse kristal kazanmak ya da Endless'ta sıkışınca oyuna devam etmek (oyun başına bir kez) için izler. Zorunlu reklam yoktur.

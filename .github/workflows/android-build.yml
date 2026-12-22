@@ -1,0 +1,39 @@
+name: Android build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Gradle 8.14 / AGP 8.13 need JDK 21 (not newer)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: npm ci
+
+      # www/ and the native public/ copies are gitignored; regenerate them from index.html
+      - run: npm run cap:sync
+
+      # Unsigned debug build: verifies the Android project compiles. No Play account needed.
+      # gradlew is not marked executable in git, so run it through bash.
+      - name: Build debug APK
+        working-directory: android
+        run: bash gradlew assembleDebug --no-daemon
