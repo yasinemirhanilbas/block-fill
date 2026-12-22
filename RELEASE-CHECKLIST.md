@@ -39,13 +39,13 @@ Oyunda görünür bir değişiklik olursa görseller yeniden çekilmeli.
 
 - **Apple Developer:** yıllık 99 $. App Store'a yükleme ve TestFlight için gerekli.
 - **Google Play Console:** bir kerelik 25 $.
-- **Gizlilik politikası adresi:** `privacy-policy.html` hazır ama mağazalar herkese açık bir link istiyor (AdMob kullanıldığı için zorunlu). GitHub Pages ile ücretsiz yayınlanabilir. Adres belli olunca `index.html` içindeki `PRIVACY_POLICY_URL` sabitine yazılmalı; boşken Ayarlar'daki "Privacy Policy" satırı gizli kalır.
+- **Gizlilik politikası adresi:** `docs/privacy-policy.html` hazır; mağazalar herkese açık bir link istiyor (AdMob kullanıldığı için zorunlu). Adres `https://yasinemirhanilbas.github.io/block-fill/privacy-policy.html` olarak `index.html` içindeki `PRIVACY_POLICY_URL` sabitine yazıldı. Linkin çalışması için depoda GitHub Pages açılmalı: **Settings → Pages → Deploy from a branch → `master` / `/docs`**. Açılmadan Ayarlar'daki "Privacy Policy" satırı boş bir sayfaya gider.
 - Mağaza formları: Apple "App Privacy" ve Google "Data safety" bölümlerinde AdMob'un topladığı veriler (reklam kimliği, kaba konum, kullanım verisi) belirtilmeli.
 
 ## 4. Android derlemesi
 
-- Android sürümü **hiç derlenmedi**: bu Mac'te Java yok. Android Studio kurulunca (içinde Java geliyor) derlenip emülatörde denenecek:
-  `brew install --cask android-studio`
+- **Debug derlemesi** artık her PR'da ve master'a her push'ta GitHub Actions'ta geçiyor (`.github/workflows/android-build.yml`). Bu Mac'te de derleniyor (JDK 21, `cd android && bash gradlew assembleDebug`).
+- Henüz yapılmayanlar: **imzalı sürüm (release) derlemesi** ve **gerçek Android cihazda test**.
 - Google Play için bir **imza anahtarı (upload keystore)** oluşturulmalı. Dosya ve şifresi güvenli bir yerde saklanmalı, repoya **eklenmemeli**. Kaybolursa güncelleme çıkılamaz.
 - Sürüm numaraları: `android/app/build.gradle` içinde `versionCode 1`, `versionName "1.0"`; her yüklemede `versionCode` artmalı.
 
