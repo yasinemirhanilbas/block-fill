@@ -74,6 +74,6 @@
 		</dict>
 	</array>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Block Fill only shows ads when you choose to watch one for crystals. Allowing tracking makes those ads more relevant to you. Every mode stays fully playable if you say no.</string>
+	<string>Block Fill only shows ads when you choose to watch one, to earn crystals or to keep a game going. Allowing tracking makes those ads more relevant to you. Every mode stays fully playable if you say no.</string>
 </dict>
 </plist>

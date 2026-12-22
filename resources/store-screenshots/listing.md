@@ -17,6 +17,6 @@ Drop blocks on an 8×8 board, complete rows and columns, and watch them clear. S
 - **Arcade soundtrack:** upbeat music and punchy sound effects, each with its own volume setting
 - Light and dark themes, haptics, reduced motion, color-blind-friendly placement hints, and no timer pressure in Endless
 
-No sign-up needed. The whole game plays offline, and no ads interrupt your game. Ads are optional: watch one only if you want extra crystals.
+No sign-up needed. The whole game plays offline, and no ads interrupt your game. Ads are optional: watch one only if you want extra crystals or another go at a stuck Endless game.
 
 **Keywords (iOS, 100 chars):** block,puzzle,blocks,grid,brain,logic,combo,daily,relax,offline,casual,fill,clear,lines

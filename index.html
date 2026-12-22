@@ -243,8 +243,8 @@
   .game-topbar > .topbar-actions:last-child{ justify-self:end; }
   .game-mode-label{ font:700 12.5px/1 var(--font-display); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim); }
   .topbar-actions{ display:flex; gap:8px; }
-  .pause-actions .btn{ display:flex; align-items:center; justify-content:center; gap:8px; }
-  .pause-actions .btn svg{ width:18px; height:18px; flex:none; }
+  .pause-actions .btn, .stuck-actions .btn{ display:flex; align-items:center; justify-content:center; gap:8px; }
+  .pause-actions .btn svg, .stuck-actions .btn svg{ width:18px; height:18px; flex:none; }
   .ad-icon-btn{ position:relative; color:var(--crystal); background:color-mix(in srgb, var(--crystal) 14%, var(--bg-raised)); }
   .ad-icon-plus{
     position:absolute; top:-4px; right:-4px;
@@ -1320,11 +1320,13 @@
 </div>
 
 <div class="overlay" id="overlay-stuck">
-  <div class="modal facet-sm">
-    <h2>No Room Left</h2>
-    <p>None of your pieces fit on the grid. Spend <span class="cost"><span id="stuck-cost">100</span> Crystals</span> to keep going, or your score will reset and your best will update.</p>
-    <div class="modal-actions">
-      <button class="btn facet-sm primary" id="btn-continue">Continue</button>
+  <div class="modal facet-sm" role="dialog" aria-labelledby="stuck-title">
+    <h2 id="stuck-title">No Room Left</h2>
+    <p id="stuck-text-ad">None of your pieces fit. Watch an ad to keep going, once per game.</p>
+    <p id="stuck-text-crystals">None of your pieces fit. Spend <span class="cost"><span id="stuck-cost">100</span> crystals</span> to keep going.</p>
+    <div class="modal-actions stuck-actions">
+      <button class="btn facet-sm primary" id="btn-continue-ad"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4Z"/></svg>Watch Ad to Continue</button>
+      <button class="btn facet-sm primary" id="btn-continue"><span id="btn-continue-label">Continue · 100 crystals</span></button>
       <button class="btn facet-sm ghost" id="btn-giveup">Give Up</button>
     </div>
   </div>
@@ -1479,7 +1481,7 @@
     <div class="tutorial-page" data-page="0">
       <h2>Choose Your Mode</h2>
       <div class="tutorial-steps">
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.6-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.4 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.4-5.6-4Z"/></svg></span><span><b>Endless Mode</b> — play at your own pace and chase your best score. Spend crystals to keep going if you get stuck.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.6-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.4 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.4-5.6-4Z"/></svg></span><span><b>Endless Mode</b> — play at your own pace and chase your best score. If you get stuck, watch an ad or spend crystals to keep going.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span><b>Daily Puzzle</b> — one new puzzle every day. Reach the goal to win crystals.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 2.8h4"/><path d="M12 2.8V6"/><path d="M18.3 6.8 19.8 5.3"/></svg></span><span><b>Time Attack</b> — race the clock. Score high enough for a crystal bonus, once per day.</span></div>
         <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4Z"/></svg></span><span><b>Earn Crystals</b> — watch ads for crystals. The reward grows the more days in a row you watch.</span></div>
@@ -2043,8 +2045,10 @@
 
   var endlessMeta = { record:0, continueCount:0 };
   // One game from start to game over. startBest is the record it has to beat;
-  // beatBest makes the NEW BEST moment fire once. Endless saves it with the board.
-  function freshRun(startBest){ return { startBest:startBest||0, beatBest:false }; }
+  // beatBest makes the NEW BEST moment fire once. adContinueUsed: this Endless game has
+  // had its one free continue from an ad. Endless saves it with the board, so it
+  // survives a restart of the app; Give Up and Restart begin a fresh run.
+  function freshRun(startBest){ return { startBest:startBest||0, beatBest:false, adContinueUsed:false }; }
   var run = freshRun(0);
   var dailyMeta = { dateKey:null, finished:false, won:false, drawCount:0, dailyBestEver:0 };
   var timeattackMeta = { best:0, rewardDay:null, rewardJustClaimed:false };
@@ -3576,26 +3580,81 @@
   // ---------- stuck modal (endless only) ----------
   var overlayStuck = document.getElementById("overlay-stuck");
   function continueCost(){ return 100 + endlessMeta.continueCount*10; }
-  function openStuckModal(){
-    document.getElementById("stuck-cost").textContent = continueCost();
+  // Two ways to keep going: one free continue per game from a rewarded ad, then crystals.
+  // The ad option shows while this game still has it and an ad can play right now; if
+  // the ad isn't ready (or the device is offline) crystals are offered meanwhile, and
+  // the window switches back to the ad once one loads.
+  function stuckOffersAd(){ return !run.adContinueUsed && adAvailable(); }
+  function renderStuckModal(){
+    var useAd = stuckOffersAd(), cost = continueCost();
+    document.getElementById("stuck-text-ad").style.display = useAd ? "" : "none";
+    document.getElementById("stuck-text-crystals").style.display = useAd ? "none" : "";
+    document.getElementById("btn-continue-ad").style.display = useAd ? "" : "none";
+    document.getElementById("stuck-cost").textContent = cost;
+    document.getElementById("btn-continue-label").textContent = "Continue · " + cost + " crystals";
     var btn = document.getElementById("btn-continue");
-    var can = shared.crystals >= continueCost();
+    var can = shared.crystals >= cost;
+    btn.style.display = useAd ? "none" : "";
     btn.disabled = !can;
     btn.style.opacity = can ? 1 : .45;
+  }
+  function openStuckModal(){
+    renderStuckModal();
     overlayStuck.classList.add("show");
+    if (!run.adContinueUsed && !adAvailable()) prepareRewardAd();
+  }
+  // ad loaded / failed / connection changed: keep an open stuck window in step
+  function onAdAvailabilityChange(){
+    if (overlayStuck.classList.contains("show")) renderStuckModal();
+  }
+  window.addEventListener("online", function(){ prepareRewardAd(); onAdAvailabilityChange(); });
+  window.addEventListener("offline", onAdAvailabilityChange);
+  // Shared by both continues: the board and the score stay, only the tray is dealt again.
+  function continueRun(){
+    refillTrayForContinue();
+    overlayStuck.classList.remove("show");
+    phase = "idle";
+    updateHud(); saveEndless();
+  }
+  // At least one new piece has to fit right now (normal dealing may hand out a tray that
+  // only fits once its tray-mates are placed). Deal again a few times; as a last resort
+  // the first slot gets a single block — a stuck board always has an empty cell, since a
+  // full one would have cleared. Continues only: normal dealing is unchanged.
+  var CONTINUE_DEAL_TRIES = 30;
+  function refillTrayForContinue(){
+    for (var i=0;i<CONTINUE_DEAL_TRIES;i++){
+      refillTray();
+      if (anyTrayFits()) return;
+    }
+    tray[0] = { kind:"square", cells:[[0,0]], color:Math.floor(Math.random()*GEMS.length) };
+    renderTray();
   }
   document.getElementById("btn-continue").addEventListener("click", function(){
+    if (currentMode!=="endless" || phase!=="stuck") return;
     var cost = continueCost();
     if (shared.crystals < cost) return;
     shared.crystals -= cost;
-    endlessMeta.continueCount++;
-    // Board stays exactly as it was — only the tray is replaced, and only
-    // with pieces that are guaranteed to fit somewhere on the current board.
-    refillTray();
-    updateHud(); saveShared(); saveEndless();
-    overlayStuck.classList.remove("show");
-    phase = "idle";
+    endlessMeta.continueCount++;   // crystal continues only: the ad continue keeps the price
+    saveShared();
+    continueRun();
   });
+  document.getElementById("btn-continue-ad").addEventListener("click", function(){
+    if (currentMode!=="endless" || phase!=="stuck" || run.adContinueUsed) return;
+    overlayStuck.classList.remove("show");
+    openAdModal("continue");
+  });
+  // The reward landed: spend this game's ad continue and save at once, so closing the
+  // app right now can't hand it out again.
+  function continueWithAd(){
+    if (currentMode!=="endless" || phase!=="stuck" || run.adContinueUsed) return;
+    run.adContinueUsed = true;
+    saveEndless();
+    continueRun();
+  }
+  // An ad meant for a continue closed without a reward (or never played): back to the choice.
+  function reopenStuckModal(){
+    if (currentMode==="endless" && phase==="stuck" && gameVisible()) openStuckModal();
+  }
   document.getElementById("btn-giveup").addEventListener("click", function(){
     var finalScore = score, prevBest = run.startBest, finalRun = run;
     if (score > endlessMeta.record) endlessMeta.record = score;
@@ -3642,15 +3701,33 @@
   var overlayAd = document.getElementById("overlay-ad");
   var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var AdMobPlugin = isNativeApp && window.Capacitor.Plugins ? window.Capacitor.Plugins.AdMob : null;
-  var rewardAdReady = false;
+  var rewardAdReady = false, rewardAdLoading = false;
+  // The ad on screen, if any. purpose: "crystals" (Earn Crystals) or "continue" (Endless,
+  // once per game). rewarded turns true on the first reward event, so a repeated event
+  // pays nothing; the session ends on every way out, so the next ad starts clean.
+  var adSession = null;
+  // plugin 8.0.0: a failed presentation only emits onRewardedVideoAdFailedToShow (the show
+  // promise never settles, no dismiss follows). As a backstop, a session that hasn't been
+  // shown this long after the request is closed; once the ad is on screen it is never cut.
+  var AD_SHOW_TIMEOUT_MS = 10000;
 
   function rewardAdUnitId(){
     return window.Capacitor.getPlatform() === "ios" ? ADMOB_REWARD_AD_UNIT_IOS : ADMOB_REWARD_AD_UNIT_ANDROID;
   }
+  // Starts loading the next ad unless one is loading, one is already loaded, or the
+  // device is offline (the "online" event tries again).
   function prepareRewardAd(){
-    if (!AdMobPlugin) return;
+    if (!AdMobPlugin || rewardAdLoading || rewardAdReady || navigator.onLine===false) return;
     rewardAdReady = false;
-    AdMobPlugin.prepareRewardVideoAd({ adId: rewardAdUnitId() }).catch(function(){});
+    rewardAdLoading = true;
+    AdMobPlugin.prepareRewardVideoAd({ adId: rewardAdUnitId() }).catch(function(){
+      rewardAdLoading = false; onAdAvailabilityChange();
+    });
+  }
+  // Can an ad play right now? The browser simulation needs nothing but a connection.
+  function adAvailable(){
+    if (navigator.onLine===false) return false;
+    return AdMobPlugin ? rewardAdReady : true;
   }
   // Last UMP answer. Its privacyOptionsRequirementStatus says whether the player must be
   // able to reopen the consent form (EEA/UK); only then does Settings show the row.
@@ -3690,13 +3767,17 @@
     prepareRewardAd();
   }
   if (AdMobPlugin){
-    AdMobPlugin.addListener("onRewardedVideoAdLoaded", function(){ rewardAdReady = true; });
-    AdMobPlugin.addListener("onRewardedVideoAdFailedToLoad", function(){ rewardAdReady = false; });
-    AdMobPlugin.addListener("onRewardedVideoAdReward", function(){ finishAd(); });
+    AdMobPlugin.addListener("onRewardedVideoAdLoaded", function(){ rewardAdReady = true; rewardAdLoading = false; onAdAvailabilityChange(); });
+    AdMobPlugin.addListener("onRewardedVideoAdFailedToLoad", function(){ rewardAdReady = false; rewardAdLoading = false; onAdAvailabilityChange(); });
+    AdMobPlugin.addListener("onRewardedVideoAdReward", onAdReward);
+    AdMobPlugin.addListener("onRewardedVideoAdShowed", function(){
+      if (adSession){ clearTimeout(adSession.watchdog); adSession.watchdog = null; }
+    });
+    AdMobPlugin.addListener("onRewardedVideoAdFailedToShow", function(){ endAd(adSession); });
+    // the reward event can trail the dismiss by a moment, so the session closes a little later
     AdMobPlugin.addListener("onRewardedVideoAdDismissed", function(){
-      music.held = false; audioRelease();
-      hideAdOverlay();
-      prepareRewardAd();
+      var s = adSession;
+      setTimeout(function(){ endAd(s); }, 300);
     });
   }
   // The ad window covers Time Attack too, so its clock follows it (see syncTimeattackClock).
@@ -3707,21 +3788,25 @@
   }
   function hideAdOverlay(){ overlayAd.classList.remove("show"); syncTimeattackClock(); }
 
-  function openAdModal(){
-    if (AdMobPlugin){
-      if (!rewardAdReady){
-        showAdOverlay("Ad not ready yet — try again shortly");
-        setTimeout(hideAdOverlay, 1500);
-        prepareRewardAd();
-        return;
-      }
-      showAdOverlay("Loading ad…");
-      music.held = true; audioHold();
-      AdMobPlugin.showRewardVideoAd().catch(function(){
-        music.held = false; audioRelease();
+  function openAdModal(purpose){
+    purpose = purpose==="continue" ? "continue" : "crystals";
+    if (adSession) return;
+    if (!adAvailable()){
+      showAdOverlay(navigator.onLine===false ? "You're offline — try again later" : "Ad not ready yet — try again shortly");
+      prepareRewardAd();
+      setTimeout(function(){
         hideAdOverlay();
-        prepareRewardAd();
-      });
+        if (purpose==="continue") reopenStuckModal();
+      }, 1500);
+      return;
+    }
+    var session = adSession = { purpose:purpose, rewarded:false, watchdog:null };
+    if (AdMobPlugin){
+      showAdOverlay("Loading ad…");
+      rewardAdReady = false;   // this one is used up; the next loads when it closes
+      music.held = true; audioHold();
+      session.watchdog = setTimeout(function(){ endAd(session); }, AD_SHOW_TIMEOUT_MS);
+      AdMobPlugin.showRewardVideoAd().catch(function(){ endAd(session); });
       return;
     }
     // Plain-browser fallback (no native AdMob available) so the reward flow stays testable here.
@@ -3732,15 +3817,35 @@
       n--;
       if (n<=0){
         clearInterval(iv);
-        finishAd();
-        hideAdOverlay();
+        onAdReward();
+        endAd(session);
       } else {
         el.textContent = "Simulation · " + n;
       }
     }, 700);
   }
-  document.getElementById("btn-ad-icon").addEventListener("click", openAdModal);
-  document.getElementById("menu-earn").addEventListener("click", openAdModal);
+  function onAdReward(){
+    if (!adSession || adSession.rewarded) return;
+    adSession.rewarded = true;
+    if (adSession.purpose==="continue") continueWithAd();
+    else finishAd();
+  }
+  // The ad closed, failed to show, timed out, or the simulation ended. Runs on every way
+  // out and always clears the purpose and the watchdog. It only ends the session it was
+  // called for, so a late event or timer from an old ad can't close a newer one. A
+  // continue ad that paid nothing brings the stuck window back with the right unused.
+  function endAd(s){
+    if (!s || s!==adSession) return;
+    clearTimeout(s.watchdog);
+    adSession = null;
+    if (AdMobPlugin){ music.held = false; audioRelease(); prepareRewardAd(); }
+    hideAdOverlay();
+    if (s && s.purpose==="continue" && !s.rewarded) reopenStuckModal();
+  }
+  document.getElementById("btn-ad-icon").addEventListener("click", function(){ openAdModal("crystals"); });
+  document.getElementById("menu-earn").addEventListener("click", function(){ openAdModal("crystals"); });
+  // Earn Crystals only: a continue ad never comes here, so it pays no crystals and leaves
+  // the daily streak, adsToday and the crystal achievement alone.
   function finishAd(){
     ensureToday();
     var today = new Date().toDateString();
@@ -3876,7 +3981,7 @@
     { tip:"Empty the whole board for an ALL CLEAR bonus",
       board:["........","........","........","........","........","........","........","514..230"],
       tray:[sq(TRIO_V,0),sq(DOMINO,3),sq(SQUARE,2)], targets:[{ slot:1, r:7, c:3 }], wait:2900 },
-    { tip:"Stuck? A Bomb blasts a 3×3 area", shopHint:"buy-bomb",
+    { tip:"Running out of room? A Bomb blasts a 3×3 area", shopHint:"buy-bomb",
       board:["........","........","..014...","..2.5...","..361...","........","........","1.....4."],
       tray:[sq(ELL,3),{ kind:"bomb", cells:[[0,0]], color:0 },sq(TRIO_H,6)], targets:[{ slot:1, r:3, c:3 }] },
     { tip:"Row clears a whole row at once", shopHint:"buy-row",
