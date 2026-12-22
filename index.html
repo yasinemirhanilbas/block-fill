@@ -3607,7 +3607,11 @@
   function onAdAvailabilityChange(){
     if (overlayStuck.classList.contains("show")) renderStuckModal();
   }
-  window.addEventListener("online", function(){ prepareRewardAd(); onAdAvailabilityChange(); });
+  window.addEventListener("online", function(){
+    if (AdMobPlugin && !consentSettled) ensureAdConsent();   // finishes the first-launch consent pass
+    prepareRewardAd();
+    onAdAvailabilityChange();
+  });
   window.addEventListener("offline", onAdAvailabilityChange);
   // Shared by both continues: the board and the score stay, only the tray is dealt again.
   function continueRun(){
@@ -3714,10 +3718,10 @@
   function rewardAdUnitId(){
     return window.Capacitor.getPlatform() === "ios" ? ADMOB_REWARD_AD_UNIT_IOS : ADMOB_REWARD_AD_UNIT_ANDROID;
   }
-  // Starts loading the next ad unless one is loading, one is already loaded, or the
-  // device is offline (the "online" event tries again).
+  // Starts loading the next ad unless consent doesn't allow ads, one is loading, one is
+  // already loaded, or the device is offline (the "online" event tries again).
   function prepareRewardAd(){
-    if (!AdMobPlugin || rewardAdLoading || rewardAdReady || navigator.onLine===false) return;
+    if (!AdMobPlugin || !adsAllowed() || rewardAdLoading || rewardAdReady || navigator.onLine===false) return;
     rewardAdReady = false;
     rewardAdLoading = true;
     AdMobPlugin.prepareRewardVideoAd({ adId: rewardAdUnitId() }).catch(function(){
@@ -3727,7 +3731,7 @@
   // Can an ad play right now? The browser simulation needs nothing but a connection.
   function adAvailable(){
     if (navigator.onLine===false) return false;
-    return AdMobPlugin ? rewardAdReady : true;
+    return AdMobPlugin ? (rewardAdReady && adsAllowed()) : true;
   }
   // Last UMP answer. Its privacyOptionsRequirementStatus says whether the player must be
   // able to reopen the consent form (EEA/UK); only then does Settings show the row.
@@ -3741,7 +3745,13 @@
     sfxClick();
     AdMobPlugin.showPrivacyOptionsForm()
       .then(function(){ return AdMobPlugin.requestConsentInfo(); })
-      .then(function(info){ adConsent = info; updateAdPrivacyRow(); })
+      .then(function(info){
+        adConsent = info; consentSettled = true; updateAdPrivacyRow();
+        // follow the new answer: drop a loaded ad if ads are no longer allowed, else load one
+        if (!adsAllowed()) rewardAdReady = false;
+        else prepareRewardAd();
+        onAdAvailabilityChange();
+      })
       .catch(function(){});
   });
   (function(){
@@ -3750,22 +3760,39 @@
     row.href = PRIVACY_POLICY_URL;
     row.style.display = "";
   })();
-  async function initAds(){
-    if (!AdMobPlugin) return;
-    try {
-      await AdMobPlugin.initialize();
-      // GDPR/UMP consent must be resolved before the first ad request.
-      var consentInfo = await AdMobPlugin.requestConsentInfo();
-      adConsent = consentInfo; updateAdPrivacyRow();
-      if (!consentInfo.canRequestAds){ adConsent = await AdMobPlugin.showConsentForm(); updateAdPrivacyRow(); }
-      // iOS 14+ App Tracking Transparency prompt (no-op on Android).
-      if (window.Capacitor.getPlatform() === "ios"){
-        var tracking = await AdMobPlugin.trackingAuthorizationStatus();
-        if (tracking.status === "notDetermined") await AdMobPlugin.requestTrackingAuthorization();
+  // Ads are requested only once UMP has answered and said canRequestAds. A consent pass
+  // that couldn't finish (offline at first launch, an SDK error) is tried again when the
+  // connection comes back and when the player asks for an ad; one pass runs at a time.
+  var adSdkReady = false, consentPass = null, consentSettled = false, attAsked = false;
+  function adsAllowed(){ return !!(adConsent && adConsent.canRequestAds); }
+  function ensureAdConsent(){
+    if (!AdMobPlugin) return Promise.resolve(false);
+    if (consentPass) return consentPass;
+    consentPass = (async function(){
+      try {
+        if (!adSdkReady){ await AdMobPlugin.initialize(); adSdkReady = true; }
+        var info = await AdMobPlugin.requestConsentInfo();
+        adConsent = info; updateAdPrivacyRow();
+        if (!info.canRequestAds){ adConsent = await AdMobPlugin.showConsentForm(); updateAdPrivacyRow(); }
+        consentSettled = true;
+      } catch(e){ /* not settled: tried again on "online" and on the next ad request */ }
+      // iOS App Tracking Transparency, asked once. Its answer only decides whether ads are
+      // personalised: a "no" (or an error here) never stops ads.
+      if (!attAsked && window.Capacitor.getPlatform() === "ios"){
+        attAsked = true;
+        try {
+          var tracking = await AdMobPlugin.trackingAuthorizationStatus();
+          if (tracking.status === "notDetermined") await AdMobPlugin.requestTrackingAuthorization();
+        } catch(e){}
       }
-    } catch(e){ /* consent/init failure just means ads may fail to load later — non-fatal */ }
-    prepareRewardAd();
+      consentPass = null;
+      if (adsAllowed()) prepareRewardAd();
+      onAdAvailabilityChange();
+      return adsAllowed();
+    })();
+    return consentPass;
   }
+  function initAds(){ return ensureAdConsent(); }
   if (AdMobPlugin){
     AdMobPlugin.addListener("onRewardedVideoAdLoaded", function(){ rewardAdReady = true; rewardAdLoading = false; onAdAvailabilityChange(); });
     AdMobPlugin.addListener("onRewardedVideoAdFailedToLoad", function(){ rewardAdReady = false; rewardAdLoading = false; onAdAvailabilityChange(); });
@@ -3793,6 +3820,7 @@
     if (adSession) return;
     if (!adAvailable()){
       showAdOverlay(navigator.onLine===false ? "You're offline — try again later" : "Ad not ready yet — try again shortly");
+      if (AdMobPlugin && !adsAllowed() && navigator.onLine!==false) ensureAdConsent();
       prepareRewardAd();
       setTimeout(function(){
         hideAdOverlay();
