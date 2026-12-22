@@ -33,6 +33,8 @@ Hazır, `resources/store-screenshots/` altında:
 - `android/`: Android görselleri, 1080×1920
 - `listing.md`: mağaza metni
 
+**İlk sürüm yalnızca iPhone.** Xcode projesinde cihaz ailesi iPhone (`TARGETED_DEVICE_FAMILY = 1`), bu yüzden App Store Connect'te iPad ekran görüntüsü gerekmiyor. Uygulama iPad'de iPhone boyutunda yine açılabilir; Apple incelemede böyle deneyebilir.
+
 Oyunda görünür bir değişiklik olursa görseller yeniden çekilmeli.
 
 ## 3. Geliştirici hesapları ve gizlilik politikası
