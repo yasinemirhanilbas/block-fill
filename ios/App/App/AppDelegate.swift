@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -80,5 +81,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         options[.sourceApplication] = context.options.sourceApplication
         options[.annotation] = context.options.annotation
         _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: options)
+    }
+}
+
+// The game's web view: Capacitor's own, with text interaction turned off so a long press
+// shows no loupe or selection handles. Main.storyboard uses this class.
+class GameViewController: CAPBridgeViewController {
+    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let configuration = super.webViewConfiguration(for: instanceConfiguration)
+        configuration.preferences.isTextInteractionEnabled = false
+        return configuration
     }
 }
