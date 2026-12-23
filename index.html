@@ -356,30 +356,33 @@
     border-radius:5px;
     overflow:hidden;
     box-shadow:0 0 0 1px var(--cell-rim) inset;
-    transition:background .15s ease;
+    /* no background transition: the drag preview would trail behind the finger */
   }
   /* glossy 3D block: top light edge, bottom bevel, soft drop, gloss pill */
-  .cell.filled{
+  .cell.filled, .clear-ghost{
     box-shadow:
       inset 0 2px 0 rgba(255,255,255,.38),
       inset 0 -4px 0 rgba(0,0,0,.24),
       inset 0 0 0 1px rgba(0,0,0,.28),
       0 2px 3px rgba(0,0,0,.32);
   }
-  .cell.filled::before,
+  .cell.filled::before, .clear-ghost::before,
   .tray-block:not(.tray-special)::before{
     content:""; position:absolute; pointer-events:none;
     left:15%; top:11%; width:42%; height:12%; min-height:2px;
     border-radius:999px; background:rgba(255,255,255,.6);
   }
-  :root.light-theme .cell.filled{
+  :root.light-theme .cell.filled, :root.light-theme .clear-ghost{
     box-shadow:
       inset 0 2px 0 rgba(255,255,255,.45),
       inset 0 -4px 0 rgba(0,0,0,.18),
       inset 0 0 0 1px rgba(0,0,0,.18),
       0 2px 3px rgba(0,0,0,.18);
   }
-  .cell.clearing{ animation:fadeClear .22s ease-in-out forwards; }
+  /* a cleared block: the grid has already forgotten it, this copy only fades out in its cell */
+  .clear-ghost{ position:absolute; inset:0; border-radius:inherit; pointer-events:none; }
+  .clear-ghost.clearing{ animation:fadeClear .22s ease-in-out forwards; }
+  @keyframes clearFade{ to{ opacity:0; } }
   @keyframes fadeClear{
     0%{ opacity:1; transform:scale(1); }
     100%{ opacity:0; transform:scale(.22); }
@@ -628,7 +631,7 @@
   .well.combo-shake{ animation:comboWellShake .4s ease-out; }
   @keyframes comboWellShake{ 0%,100%{ transform:none; } 20%{ transform:translateX(-3px); } 40%{ transform:translateX(3px); } 60%{ transform:translateX(-2px); } 80%{ transform:translateX(1px); } }
   @media (prefers-reduced-motion: reduce){
-    .cell.clearing{ animation:none; transition:opacity .2s ease; opacity:0; }
+    .clear-ghost.clearing{ animation:clearFade .2s ease forwards; }
     .cell.preview-zone{ animation:none; }
     .cell.placed-bounce{ animation:none; }
     .float-text{ animation:none; opacity:0; }
@@ -647,7 +650,7 @@
     .cabinet{ animation:none; }
   }
   /* explicit in-app override, independent of the OS-level setting above */
-  :root.reduced-motion .cell.clearing{ animation:none; transition:opacity .2s ease; opacity:0; }
+  :root.reduced-motion .clear-ghost.clearing{ animation:clearFade .2s ease forwards; }
   :root.reduced-motion .cell.preview-zone{ animation:none; }
   :root.reduced-motion .cell.placed-bounce{ animation:none; }
   :root.reduced-motion .float-text{ animation:none; opacity:0; }
@@ -671,11 +674,8 @@
 
   .tray{
     display:flex;
-    justify-content:space-evenly;
-    align-items:center;
-    gap:4px;
+    align-items:stretch;   /* the slots fill the whole tray: every point of it grabs a piece */
     min-height:112px;
-    padding:6px;
     border-radius:20px;
     background:color-mix(in srgb, var(--bg-well) 55%, transparent);
     box-shadow:inset 0 3px 10px rgba(0,0,0,.3);
@@ -684,20 +684,29 @@
   .tray-slot{
     flex:1;
     min-width:0;
+    padding:6px 3px;
     display:flex;
     align-items:center;
     justify-content:center;
     touch-action:none;
   }
+  .tray-slot:has(.tray-piece){ cursor:grab; }
+  .tray-slot.held{ cursor:grabbing; }
+  .tray-slot.held .tray-piece{ visibility:hidden; }   /* it is in the hand (.drag-piece) */
+  /* pointer-events:none keeps the slot the target of a touch. A touch dies with its target,
+     and the pieces are rebuilt by renderTray(); the slots never are. */
   .tray-piece{
     display:inline-grid;
     gap:3px;
     touch-action:none;
-    cursor:grab;
+    pointer-events:none;
     user-select:none;
     -webkit-user-select:none;
   }
-  .tray-piece.dragging{ cursor:grabbing; opacity:.92; }
+  /* the piece in the hand, at board size: the outer box follows the finger, the inner one grows */
+  .drag-piece{ position:fixed; left:0; top:0; z-index:50; pointer-events:none; opacity:.85; will-change:transform; }
+  .drag-piece-in{ display:grid; transform-origin:0 0; }
+  .drag-piece .tray-special svg{ width:58%; height:58%; }
   .tray-block{
     position:relative;
     border-radius:5px;
@@ -1136,7 +1145,8 @@
     .menu-card .menu-icon{ width:38px; height:38px; }
     .menu-earn{ gap:8px; }
     .well{ margin-bottom:0; }
-    .tray{ min-height:86px; padding:2px 4px; }
+    .tray{ min-height:86px; }
+    .tray-slot{ padding:2px 3px; }
     .shop-btn{ padding:7px 4px; }
   }
   /* first-game coach: a ghost piece and a hand show the drag, a pill says what to do.
@@ -1604,7 +1614,7 @@
   // or the restore was cut short). Until it is gone no backup is written, and every start tries again.
   var BACKUP_HOLD_KEY = "rz_backup_hold_v1";
   var BACKUP_DELAY_MS = 500, BACKUP_READ_MS = 3000, BACKUP_RESET_MS = 2000;
-  var backup = { store:null, held:false, timer:null, writing:null, again:false };
+  var backup = { store:null, held:false, timer:null, writing:null, again:false, waiting:false };
   try{
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins)
       backup.store = window.Capacitor.Plugins.Preferences || null;
@@ -1630,6 +1640,7 @@
   function backupNow(){
     clearTimeout(backup.timer); backup.timer = null;
     if (!backup.store || backup.held) return Promise.resolve();
+    if (dragState){ backup.waiting = true; return Promise.resolve(); }   // backupAfterDrag() writes it
     if (backup.writing){ backup.again = true; return backup.writing; }
     var data = {};
     try{
@@ -1645,6 +1656,14 @@
       if (backup.again){ backup.again = false; return backupNow(); }
     });
     return backup.writing;
+  }
+  // A backup that came due during a drag is written once the piece is out of the hand,
+  // after the placement and its save.
+  function backupAfterDrag(){
+    if (!backup.waiting) return;
+    backup.waiting = false;
+    clearTimeout(backup.timer);
+    backup.timer = setTimeout(backupNow, 0);
   }
   // The backup's data, or null if there is none or it is damaged. Rejects if the phone's
   // storage fails or doesn't answer in time: then a good backup may still be there.
@@ -2189,9 +2208,6 @@
   var timeattackMeta = { best:0, rewardDay:null, rewardJustClaimed:false };
   var timeattackRemaining = 0;
   var timeattackTimer = null;
-  // Moves still resolving (a line clear takes 220 ms). If Time Attack runs out during
-  // one, timeUpPending holds the finish until the move has scored, so it ends once.
-  var placingCount = 0, timeUpPending = false;
   var shared = { crystals:0, lastAdDate:null, streakDay:0, adsToday:null };
 
   function makeEmptyGrid(){
@@ -2203,8 +2219,6 @@
     }
     return g;
   }
-
-  function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
 
   function loadShared(){
     try{
@@ -2549,8 +2563,7 @@
       timeattackRemaining--;
       updateTimeattackTimerDisplay();
       if (timeattackRemaining>0) return;
-      if (placingCount>0){ timeUpPending = true; stopTimeattackTimer(); cancelDrag(); }
-      else finishTimeattack();
+      finishTimeattack();
     }, 1000);
   }
   // The clock runs only while the Time Attack board is in play: not while paused, in the
@@ -2559,8 +2572,9 @@
   var CLOCK_BLOCKERS = ["overlay-pause","overlay-settings","overlay-ad","overlay-reset"];
   function syncTimeattackClock(){
     var covered = CLOCK_BLOCKERS.some(function(id){ return document.getElementById(id).classList.contains("show"); });
-    var live = currentMode==="timeattack" && phase==="idle" && !timeUpPending && timeattackRemaining>0 &&
+    var live = currentMode==="timeattack" && phase==="idle" && timeattackRemaining>0 &&
                !document.hidden && gameVisible() && !covered;
+    if (covered) cancelDrag();   // a window opened over the game: the piece in hand goes back
     if (!live) stopTimeattackTimer();
     else if (!timeattackTimer) startTimeattackTimer();
   }
@@ -2568,7 +2582,6 @@
     grid = makeEmptyGrid(); score=0; combo=0; noClearStreak=0;
     run = freshRun(timeattackMeta.best);
     timeattackRemaining = TIMEATTACK_DURATION;
-    timeUpPending = false;
     phase = "idle";
     refillTray();
     startTimeattackTimer();
@@ -2576,7 +2589,6 @@
   function finishTimeattack(){
     if (phase==="finished") return;
     stopTimeattackTimer();
-    timeUpPending = false;
     cancelDrag();
     ensureToday();
     phase = "finished";
@@ -2723,7 +2735,7 @@
     var still = motionReduced();
     var layer = document.getElementById("float-layer");
     // the ALL CLEAR hero owns the top of the grid while it plays; wait for it
-    var wait = layer.querySelector(".pc-hero") ? 2300 : 0;
+    var wait = (pcComing || layer.querySelector(".pc-hero")) ? 2300 : 0;
     setTimeout(function(){
       if (currentMode==="daily") return;
       layer.querySelectorAll(".newbest-banner").forEach(function(n){ n.remove(); });
@@ -2874,11 +2886,12 @@
       for (var c=0;c<COLS;c++){
         var v = grid[r][c];
         var ref = cellEls[r][c];
-        ref.classList.remove("clearing","preview-ok","preview-bad");
         ref.style.background = (v===null) ? "" : blockGradient(v);
         ref.classList.toggle("filled", v!==null);
       }
     }
+    // the board changed under a held piece: show where it goes now, even if the finger rests
+    if (dragState){ dragState.previewKey = ""; drawDrag(); }
   }
   function clearAllPreview(){
     for (var r=0;r<ROWS;r++) for (var c=0;c<COLS;c++){
@@ -2894,8 +2907,9 @@
     if (m===4) return 16;
     return 13;
   }
+  var traySlots = document.querySelectorAll(".tray-slot");
   function renderTray(){
-    var slots = document.querySelectorAll(".tray-slot");
+    var slots = traySlots;
     for (var i=0;i<3;i++){
       var slot = slots[i];
       slot.innerHTML = "";
@@ -2924,21 +2938,22 @@
         b.style.gridColumn = (rc[1]+1);
         wrap.appendChild(b);
       });
-      (function(idx, wrapEl){
-        wrapEl.addEventListener("pointerdown", function(e){
-          // Touch input is handled by the touchstart listener below instead —
-          // some mobile browsers deliver touch-derived pointer events
-          // inconsistently (grab registers but movement never follows), so
-          // raw touch events are the reliable path for fingers.
-          if (e.pointerType==="touch") return;
-          startDrag(e, idx);
-        });
-        wrapEl.addEventListener("touchstart", function(e){ startDragTouch(e, idx); }, {passive:false});
-      })(i, wrap);
       slot.appendChild(wrap);
     }
     updateShopButtons();
   }
+  // On the slots, which stay for good, so redrawing the tray can't cut a drag short.
+  traySlots.forEach(function(slot, idx){
+    slot.addEventListener("pointerdown", function(e){
+      // Touch input is handled by the touchstart listener below instead —
+      // some mobile browsers deliver touch-derived pointer events
+      // inconsistently (grab registers but movement never follows), so
+      // raw touch events are the reliable path for fingers.
+      if (e.pointerType==="touch") return;
+      startDrag(e, idx);
+    });
+    slot.addEventListener("touchstart", function(e){ startDragTouch(e, idx); }, {passive:false});
+  });
   function refillTray(){
     var assisted = perfectClearAssist(rngForCurrentMode());
     if (assisted){ tray = assisted; renderTray(); return; }
@@ -3235,7 +3250,7 @@
   var PERFECT_CLEAR_CAPTION = "ALL CLEAR";
   var PC_COUNT_MS = 900;   // how long the "+3,000" counts up
   var PC_TICKS = 6;        // tick sounds/haptics while it counts
-  var pcTimers = [];
+  var pcTimers = [], pcComing = false;
   function motionReduced(){
     return settings.reduceMotion || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
@@ -3249,9 +3264,13 @@
     }
     requestAnimationFrame(step);
   }
-  function celebratePerfectClear(){
+  function perfectClear(){
     score += PERFECT_CLEAR_BONUS;
     stats.perfectClears++;   // Clean Slate (practice plays on a scratch copy of stats)
+    pcComing = true;         // the show starts when the last blocks have faded
+    setTimeout(function(){ pcComing = false; if (gameVisible()) celebratePerfectClear(); }, CLEAR_MS);
+  }
+  function celebratePerfectClear(){
     pcTimers.forEach(clearTimeout); pcTimers = [];
     var still = motionReduced();
     var well = document.querySelector(".well");
@@ -3285,19 +3304,31 @@
     }
     pcLater(function(){ hero.remove(); well.classList.remove("pc-gold", "pc-zoom"); }, still ? 2200 : 200 + PC_COUNT_MS + 1550);
   }
-  async function clearCells(cells){
+  var CLEAR_MS = 220;   // how long cleared blocks take to fade (fadeClear in the CSS)
+  // The cells are free at once: the next piece can land there and no line is counted twice.
+  // What fades is a copy of each block, so neither a redraw nor the next move touches it.
+  function clearCells(cells){
     spawnParticles(cells);
-    cells.forEach(function(rc){ cellEls[rc[0]][rc[1]].classList.add("clearing"); });
-    await sleep(220);
-    cells.forEach(function(rc){ grid[rc[0]][rc[1]] = null; });
+    var ghosts = [];
+    cells.forEach(function(rc){
+      var v = grid[rc[0]][rc[1]];
+      if (v===null) return;
+      grid[rc[0]][rc[1]] = null;
+      var ghost = document.createElement("div");
+      ghost.className = "clear-ghost clearing";
+      ghost.style.background = blockGradient(v);
+      cellEls[rc[0]][rc[1]].appendChild(ghost);
+      ghosts.push(ghost);
+    });
+    setTimeout(function(){ ghosts.forEach(function(g){ g.remove(); }); }, CLEAR_MS);
     renderBoard();
-    if (isBoardEmpty()) celebratePerfectClear();
+    if (isBoardEmpty()) perfectClear();
   }
-  async function clearLines(found){
+  function clearLines(found){
     var seen = {}, cells = [];
     found.rows.forEach(function(r){ for (var c=0;c<COLS;c++){ var k=r+"_"+c; if (!seen[k]){ seen[k]=1; cells.push([r,c]); } } });
     found.cols.forEach(function(c){ for (var r=0;r<ROWS;r++){ var k=r+"_"+c; if (!seen[k]){ seen[k]=1; cells.push([r,c]); } } });
-    await clearCells(cells);
+    clearCells(cells);
   }
   // comboCount is the raw, uncapped combo streak (unlike comboMultiplier(), which
   // caps the score multiplier at 3x — the streak itself keeps climbing past that).
@@ -3406,10 +3437,12 @@
     setTimeout(done, 650);
   }
 
-  async function commitPlacement(slotIndex, originRow, originCol){
-    if (phase!=="idle" || timeUpPending || !tray[slotIndex]) return;   // the game ended under the drop
+  // A move is one step: the board, points, combo, save and next tray are settled before this
+  // returns. Only the clear effect plays on, so the next piece can be placed right away.
+  function commitPlacement(slotIndex, originRow, originCol){
+    if (phase!=="idle" || !tray[slotIndex]) return;   // the game ended under the drop
     ensureToday();
-    placingCount++;
+    var cleared = true;
     if (currentMode==="practice") practiceClearMarks();
     var piece = tray[slotIndex];
     tray[slotIndex] = null;
@@ -3435,8 +3468,8 @@
       score += bombPoints;
       showPowerFloat("BOOM", "power-bomb", "+"+fmtScore(bombPoints)+(combo>1 ? " ×"+combo+" COMBO" : ""));
       sfxBomb(); haptic([15,20,15,20,30]);
-      renderTray(); updateHud(); saveCurrent();
-      await clearCells(region);
+      renderTray();
+      clearCells(region);
     } else if (piece.kind==="linebreak-row" || piece.kind==="linebreak-col"){
       var found0 = piece.kind==="linebreak-row" ? {rows:[originRow], cols:[]} : {rows:[], cols:[originCol]};
       stats.linesCleared += 1;
@@ -3446,15 +3479,19 @@
       showPowerFloat(piece.kind==="linebreak-row" ? "ROW CLEAR" : "COLUMN CLEAR", "power-line", "+"+fmtScore(lbPoints)+(combo>1 ? " ×"+combo+" COMBO" : ""));
       sfxLineBreak();
       if (combo>1){ sfxCombo(combo); haptic(comboHaptic(combo)); } else { haptic(25); }
-      renderTray(); updateHud(); saveCurrent();
-      await clearLines(found0);
+      renderTray();
+      clearLines(found0);
     } else {
       piece.cells.forEach(function(rc){
         var r=originRow+rc[0], c=originCol+rc[1];
         grid[r][c] = piece.color;
       });
       score += pieceValue(piece);
-      renderBoard(); renderTray(); updateHud(); saveCurrent();
+      renderBoard(); renderTray();
+      // a block still fading from an earlier clear doesn't cover the new one
+      piece.cells.forEach(function(rc){
+        cellEls[originRow+rc[0]][originCol+rc[1]].querySelectorAll(".clear-ghost").forEach(function(g){ g.remove(); });
+      });
       // one forced reflow restarts the bounce on every placed cell
       var placedEls = piece.cells.map(function(rc){ return cellEls[originRow+rc[0]][originCol+rc[1]]; });
       placedEls.forEach(function(el){ el.classList.remove("placed-bounce"); });
@@ -3463,8 +3500,7 @@
 
       var found = findFullLines();
       var linesCleared = found.rows.length + found.cols.length;
-      // a clear follows: write the board as placed, before the clear's combo and points
-      if (linesCleared>0) flushSave();
+      cleared = linesCleared>0;
       registerClearOutcome(linesCleared);
       if (linesCleared>0){
         stats.linesCleared += linesCleared;
@@ -3472,21 +3508,14 @@
         score += linePoints;
         showFloat("+"+fmtScore(linePoints)+(combo>1 ? "  ×"+combo+" COMBO" : ""), combo, false);
         if (combo>1){ sfxCombo(combo); haptic(comboHaptic(combo)); } else { sfxClear(linesCleared); haptic(20); }
-        await clearLines(found);
+        clearLines(found);
       } else {
         sfxPlace(); haptic(8);
       }
     }
     stats.pointsEarned += (score - scoreBeforePlacement);
-    placingCount--;
     updateHud(); saveCurrent();
-    if (currentMode==="practice"){ practiceAfterPlacement(slotIndex); return; }
-    // Another move finished the game while this one was clearing: its points are in, nothing more.
-    if (phase!=="idle") return;
-    // A move made during this one's clear is still resolving: it runs the checks below.
-    if (placingCount>0) return;
-    // Time ran out during the clear: this move has scored, now the game ends (once).
-    if (timeUpPending){ finishTimeattack(); return; }
+    if (currentMode==="practice"){ practiceAfterPlacement(slotIndex, cleared); return; }
 
     if (currentMode==="daily" && !dailyMeta.finished && score>=DAILY_TARGET){
       dailyMeta.finished = true;
@@ -3508,18 +3537,21 @@
     if (!remaining) refillTray();
 
     if (!anyTrayFits()){
-      handleStuck();
+      handleStuck(cleared ? CLEAR_MS : 0);
     }
     saveCurrent();
     checkAchievements();
   }
 
-  function handleStuck(){
+  // delay: the last clear is still fading; the game is over at once, the window waits for it
+  var stuckTimer = null;
+  function handleStuck(delay){
     cancelDrag();
-    sfxGameOver();
+    if (delay) setTimeout(sfxGameOver, delay); else sfxGameOver();
     if (currentMode==="endless"){
       phase = "stuck";
-      openStuckModal();
+      clearTimeout(stuckTimer);
+      if (delay) stuckTimer = setTimeout(reopenStuckModal, delay); else openStuckModal();
     } else if (currentMode==="timeattack"){
       finishTimeattack();
     } else {
@@ -3542,135 +3574,178 @@
   // events are the reliable fallback for those cases.
   var dragState = null;
 
-  function beginDrag(el, slotIndex, clientX, clientY){
+  // How far the bottom edge of the held piece floats above the finger, in px. Tune on a phone.
+  var DRAG_LIFT_PX = 40;
+  var DRAG_GROW_MS = 90;      // tray size -> board size when a piece is picked up
+  var DRAG_SLOP_PX = 8;       // a finger that never moved further than this only tapped
+  // The rest is in cells. The target changes once the piece is this far from it...
+  var TARGET_STICK = 0.6;
+  // ...a blocked target gives way to the nearest fit within this distance (a new one is taken
+  // slightly closer in, so resting on the limit doesn't flicker)...
+  var SNAP_MAX = 0.75, SNAP_ENTER = 0.7;
+  // ...and past the board's edge the piece still aims at it for this long. Less at the bottom:
+  // the tray is there, and letting go over it puts the piece back.
+  var EDGE_REACH = 1.25, EDGE_REACH_BOTTOM = 0.75, EDGE_KEEP = 0.1;
+
+  function beginDrag(slotIndex, clientX, clientY){
     if (dragState) return false;   // one piece at a time: a second finger can't start another drag
-    if (phase!=="idle" || timeUpPending || !tray[slotIndex]) return false;
+    if (phase!=="idle" || !tray[slotIndex]) return false;
     if (currentMode==="practice" && !practice.targets.some(function(t){ return t.slot===slotIndex; })) return false;
-    var rect = el.getBoundingClientRect();
-    // The piece is pinned where it was picked up and moved with a transform from there,
-    // so a move costs no layout. The board's rect is read once per drag (dragBoardRect)
-    // and the preview is redrawn only when its target or validity changes (previewKey).
+    var slot = traySlots[slotIndex], src = slot.querySelector(".tray-piece");
+    if (!src) return false;
+    var from = src.getBoundingClientRect();
+    var bbox = shapeBBox(tray[slotIndex].cells);
+    // a board-sized copy follows the finger with a transform, so a move costs no layout
+    var el = document.createElement("div"), inner = document.createElement("div");
+    el.className = "drag-piece"; inner.className = "drag-piece-in";
+    src.querySelectorAll(".tray-block").forEach(function(b){ inner.appendChild(b.cloneNode(true)); });
+    el.appendChild(inner);
     dragState = {
-      slotIndex:slotIndex, el:el,
-      grabX:clientX-rect.left, grabY:clientY-rect.top,
-      startX:rect.left, startY:rect.top,
-      width:rect.width, height:rect.height,
-      previewValid:false, previewOrigin:null,
-      boardRect:null, previewKey:""
+      slotIndex:slotIndex, el:el, inner:inner, bbox:bbox,
+      x:clientX, y:clientY, startX:clientX, startY:clientY, moved:false,
+      board:null, width:0, height:0, frame:0,
+      aim:null, spot:null, over:false, previewKey:""
     };
     if (coach.on) coachHide();
     sfxPickup();
-    el.classList.add("dragging");
-    el.style.position = "fixed";
-    el.style.left = rect.left+"px";
-    el.style.top = rect.top+"px";
-    el.style.zIndex = 50;
-    el.style.willChange = "transform";
+    dragBoard();
+    slot.classList.add("held");
+    document.body.appendChild(el);
+    drawDrag();
+    if (!motionReduced() && inner.animate){
+      var at = dragCorner();
+      inner.animate([
+        { transform:"translate("+(from.left-at.left)+"px,"+(from.top-at.top)+"px) scale("+(from.width/dragState.width)+")" },
+        { transform:"none" }
+      ], { duration:DRAG_GROW_MS, easing:"ease-out" });
+    }
     return true;
   }
-  function dragBoardRect(){
-    if (!dragState.boardRect) dragState.boardRect = boardEl.getBoundingClientRect();
-    return dragState.boardRect;
+  // The board's place and cell size, read once per drag; the held piece is sized from it.
+  function dragBoard(){
+    if (dragState.board) return dragState.board;
+    var rect = boardEl.getBoundingClientRect();
+    var gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
+    var pitch = (rect.width+gap)/COLS, cell = pitch-gap, bbox = dragState.bbox;
+    dragState.width = bbox.w*pitch-gap; dragState.height = bbox.h*pitch-gap;
+    dragState.inner.style.gap = gap+"px";
+    dragState.inner.style.gridTemplateColumns = "repeat("+bbox.w+","+cell+"px)";
+    dragState.inner.style.gridTemplateRows = "repeat("+bbox.h+","+cell+"px)";
+    dragState.board = { left:rect.left, top:rect.top, pitch:pitch };
+    return dragState.board;
   }
-  function forgetDragBoardRect(){ if (dragState) dragState.boardRect = null; }
-  window.addEventListener("resize", forgetDragBoardRect);
-  window.addEventListener("scroll", forgetDragBoardRect, true);
-  function releaseDragEl(el){
-    el.style.position=""; el.style.left=""; el.style.top=""; el.style.zIndex="";
-    el.style.transform=""; el.style.willChange="";
-    el.classList.remove("dragging");
+  function forgetDragBoard(){ if (dragState) dragState.board = null; }
+  window.addEventListener("resize", forgetDragBoard);
+  window.addEventListener("scroll", forgetDragBoard, true);
+  // top-left corner of the held piece: centred on the finger, its bottom edge above it
+  function dragCorner(){
+    return { left:dragState.x-dragState.width/2, top:dragState.y-DRAG_LIFT_PX-dragState.height };
   }
 
   function startDrag(e, slotIndex){
     if (phase!=="idle" || !tray[slotIndex]) return;
     if (e.cancelable) e.preventDefault();
-    var el = e.currentTarget;
-    if (!beginDrag(el, slotIndex, e.clientX, e.clientY)) return;
+    if (!beginDrag(slotIndex, e.clientX, e.clientY)) return;
     dragState.pointerId = e.pointerId;
-    try{ el.setPointerCapture(e.pointerId); }catch(err){}
-    // Listen on window (not just el) so fast movement that briefly leaves
-    // the piece's hit area doesn't drop the drag.
+    try{ traySlots[slotIndex].setPointerCapture(e.pointerId); }catch(err){}
+    // Listen on window (not just the slot) so fast movement that leaves it doesn't drop the drag.
     window.addEventListener("pointermove", onDragMove);
     window.addEventListener("pointerup", onDragEnd);
-    window.addEventListener("pointercancel", onDragEnd);
-    updateDragPosition(e.clientX, e.clientY);
+    window.addEventListener("pointercancel", onDragCancel);
   }
-  function onDragMove(e){
-    if (!dragState || dragState.touchId!==undefined || e.pointerId!==dragState.pointerId) return;
-    updateDragPosition(e.clientX, e.clientY);
-  }
+  function ownPointer(e){ return dragState && dragState.touchId===undefined && e.pointerId===dragState.pointerId; }
+  function onDragMove(e){ if (ownPointer(e)) moveDrag(e.clientX, e.clientY); }
+  function onDragEnd(e){ if (ownPointer(e)) finishDrag(e.clientX, e.clientY); }
+  function onDragCancel(e){ if (ownPointer(e)) cancelDrag(); }
 
   function startDragTouch(e, slotIndex){
     if (phase!=="idle" || !tray[slotIndex]) return;
     e.preventDefault();
+    // a drag whose finger is gone without an end or cancel event must not block the tray
+    if (dragState && dragState.touchId!==undefined && !findTouch(e.touches)) cancelDrag();
     var touch = e.changedTouches[0];
-    var el = e.currentTarget;
-    if (!beginDrag(el, slotIndex, touch.clientX, touch.clientY)) return;
+    if (!beginDrag(slotIndex, touch.clientX, touch.clientY)) return;
     dragState.touchId = touch.identifier;
     window.addEventListener("touchmove", onTouchMove, {passive:false});
     window.addEventListener("touchend", onTouchEnd);
-    window.addEventListener("touchcancel", onTouchEnd);
-    updateDragPosition(touch.clientX, touch.clientY);
+    window.addEventListener("touchcancel", onTouchCancel);
   }
   function findTouch(touchList){
+    if (!dragState || dragState.touchId===undefined) return null;
     for (var i=0;i<touchList.length;i++){
       if (touchList[i].identifier===dragState.touchId) return touchList[i];
     }
     return null;
   }
   function onTouchMove(e){
-    if (!dragState || dragState.touchId===undefined) return;
     var touch = findTouch(e.changedTouches);
     if (!touch) return;
     e.preventDefault();
-    updateDragPosition(touch.clientX, touch.clientY);
+    moveDrag(touch.clientX, touch.clientY);
   }
   function onTouchEnd(e){
-    if (!dragState || dragState.touchId===undefined) return;
     var touch = findTouch(e.changedTouches);
-    if (!touch) return;
-    finishDrag();
+    if (touch) finishDrag(touch.clientX, touch.clientY);
+  }
+  function onTouchCancel(e){ if (findTouch(e.changedTouches)) cancelDrag(); }
+
+  // Several moves can arrive in one frame: keep the last, draw once.
+  function moveDrag(clientX, clientY){
+    dragState.x = clientX; dragState.y = clientY;
+    if (!dragState.frame) dragState.frame = requestAnimationFrame(function(){
+      if (!dragState) return;
+      dragState.frame = 0;
+      drawDrag();
+    });
   }
 
-  function updateDragPosition(clientX, clientY){
-    if (!dragState) return;
-    var lift = 46;
-    var x = clientX - dragState.grabX;
-    var y = clientY - dragState.grabY - lift;
-    dragState.el.style.transform = "translate3d("+(x-dragState.startX)+"px,"+(y-dragState.startY)+"px,0)";
+  function dragAllowed(r, c){
+    return fits(tray[dragState.slotIndex], r, c) &&
+           (currentMode!=="practice" || practiceAllows(dragState.slotIndex, r, c));
+  }
+  // Where the held piece would land: { r, c, ok }, or null while it is off the board.
+  // It remembers the last answer (aim, spot) and only lets go of it for a clear move away.
+  function dragTarget(){
+    var b = dragBoard(), at = dragCorner(), bbox = dragState.bbox;
+    var fr = (at.top-b.top)/b.pitch, fc = (at.left-b.left)/b.pitch;   // the piece's place in cells
+    var maxR = ROWS-bbox.h, maxC = COLS-bbox.w, keep = dragState.over ? EDGE_KEEP : 0;
+    if (Math.abs(dragState.x-dragState.startX)>DRAG_SLOP_PX || Math.abs(dragState.y-dragState.startY)>DRAG_SLOP_PX) dragState.moved = true;
+    dragState.over = dragState.moved &&
+      fr>-EDGE_REACH-keep && fc>-EDGE_REACH-keep && fc<maxC+EDGE_REACH+keep && fr<maxR+EDGE_REACH_BOTTOM+keep;
+    if (!dragState.over){ dragState.aim = dragState.spot = null; return null; }
 
-    var centerX = x + dragState.width/2;
-    var centerY = y + dragState.height/2;
-    var boardRect = dragBoardRect();
-    var cellPx = boardRect.width/COLS;
-    var piece = tray[dragState.slotIndex];
-    var bbox = shapeBBox(piece.cells);
-
-    var within = centerX>boardRect.left-cellPx && centerX<boardRect.right+cellPx &&
-                 centerY>boardRect.top-cellPx && centerY<boardRect.bottom+cellPx;
-
-    if (!within){
-      if (dragState.previewKey!=="off"){ clearAllPreview(); dragState.previewKey = "off"; }
-      dragState.previewValid=false; dragState.previewOrigin=null; return;
+    var r = Math.max(0, Math.min(maxR, fr)), c = Math.max(0, Math.min(maxC, fc));
+    var near = function(p){ return p && Math.abs(p.r-r)<=TARGET_STICK && Math.abs(p.c-c)<=TARGET_STICK; };
+    var last = dragState.spot;
+    if (near(last) && dragAllowed(last.r, last.c)) return last;
+    if (!near(dragState.aim)) dragState.aim = { r:Math.round(r), c:Math.round(c), ok:false };
+    var aim = dragState.aim, best = null, bestDist = Infinity;
+    if (dragAllowed(aim.r, aim.c)) best = { r:aim.r, c:aim.c, ok:true };
+    else for (var tr=Math.max(0, Math.floor(fr)); tr<=Math.min(maxR, Math.ceil(fr)); tr++){
+      for (var tc=Math.max(0, Math.floor(fc)); tc<=Math.min(maxC, Math.ceil(fc)); tc++){
+        var dist = Math.hypot(tr-fr, tc-fc);
+        var limit = (last && last.r===tr && last.c===tc) ? SNAP_MAX : SNAP_ENTER;
+        if (dist<=limit && dist<bestDist && dragAllowed(tr, tc)){ bestDist = dist; best = { r:tr, c:tc, ok:true }; }
+      }
     }
-    dragState.overBoard = true;
+    dragState.spot = best;
+    return best || aim;
+  }
 
-    var originCol = Math.round((centerX-boardRect.left)/cellPx - bbox.w/2);
-    var originRow = Math.round((centerY-boardRect.top)/cellPx - bbox.h/2);
-    originCol = Math.max(0, Math.min(COLS-bbox.w, originCol));
-    originRow = Math.max(0, Math.min(ROWS-bbox.h, originRow));
-
-    var ok = fits(piece, originRow, originCol);
-    if (ok && currentMode==="practice") ok = practiceAllows(dragState.slotIndex, originRow, originCol);
-    dragState.previewValid = ok;
-    dragState.previewOrigin = {r:originRow, c:originCol};
-    // A clear finishing under the drag changes the board, so the filled count is part of the key.
-    var filled = 0;
-    for (var fr=0; fr<ROWS; fr++) for (var fc=0; fc<COLS; fc++) if (grid[fr][fc]!==null) filled++;
-    var key = originRow+"_"+originCol+"_"+(ok?1:0)+"_"+filled;
-    if (key===dragState.previewKey) return;
-    dragState.previewKey = key;
-    clearAllPreview();
+  // Moves the held piece to the finger and marks its target; returns the target.
+  function drawDrag(){
+    dragBoard();
+    var at = dragCorner(), target = dragTarget();
+    dragState.el.style.transform = "translate3d("+at.left+"px,"+at.top+"px,0)";
+    var key = target ? target.r+"_"+target.c+"_"+(target.ok?1:0) : "off";
+    if (key!==dragState.previewKey){   // renderBoard() empties the key when the board changes
+      dragState.previewKey = key;
+      clearAllPreview();
+      if (target) drawPreview(tray[dragState.slotIndex], target.r, target.c, target.ok);
+    }
+    return target;
+  }
+  function drawPreview(piece, originRow, originCol, ok){
     piece.cells.forEach(function(rc){
       var r=originRow+rc[0], c=originCol+rc[1];
       if (r<0||r>=ROWS||c<0||c>=COLS) return;
@@ -3709,52 +3784,39 @@
       Object.keys(zoneSeen).forEach(function(k){ var rc=zoneSeen[k]; cellEls[rc[0]][rc[1]].classList.add("preview-zone"); });
     }
   }
-  // The game ended with a piece in hand: put it back in the tray without placing it,
-  // drop the preview and the listeners. finishDrag() never runs for this drag.
-  function cancelDrag(){
-    if (!dragState) return;
-    var el = dragState.el;
+
+  // Takes the piece out of the hand: listeners, preview and the copy go, the tray shows its own again.
+  function endDrag(){
+    var d = dragState, slot = traySlots[d.slotIndex];
+    dragState = null;
     window.removeEventListener("pointermove", onDragMove);
     window.removeEventListener("pointerup", onDragEnd);
-    window.removeEventListener("pointercancel", onDragEnd);
+    window.removeEventListener("pointercancel", onDragCancel);
     window.removeEventListener("touchmove", onTouchMove);
     window.removeEventListener("touchend", onTouchEnd);
-    window.removeEventListener("touchcancel", onTouchEnd);
-    if (dragState.pointerId!==undefined){ try{ el.releasePointerCapture(dragState.pointerId); }catch(err){} }
+    window.removeEventListener("touchcancel", onTouchCancel);
+    if (d.pointerId!==undefined){ try{ slot.releasePointerCapture(d.pointerId); }catch(err){} }
+    cancelAnimationFrame(d.frame);
     clearAllPreview();
-    releaseDragEl(el);
-    dragState = null;
+    d.el.remove();
+    slot.classList.remove("held");
+    backupAfterDrag();
   }
-  function onDragEnd(e){
-    if (!dragState || dragState.touchId!==undefined || (e && e.pointerId!==dragState.pointerId)) return;
-    window.removeEventListener("pointermove", onDragMove);
-    window.removeEventListener("pointerup", onDragEnd);
-    window.removeEventListener("pointercancel", onDragEnd);
-    finishDrag();
-  }
-  function finishDrag(){
+  // The system took the touch, the app went to the background, a window opened or the game
+  // ended with a piece in hand: back to the tray without placing it.
+  function cancelDrag(){
     if (!dragState) return;
-    if (dragState.touchId!==undefined){
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchEnd);
-    }
-    clearAllPreview();
-    var el = dragState.el, slotIndex = dragState.slotIndex;
-
-    // phase/timeUpPending: the game ended while the piece was in hand, so it goes back
-    if (dragState.previewValid && dragState.previewOrigin && phase==="idle" && !timeUpPending){
-      var origin = dragState.previewOrigin;
-      dragState = null;
-      el.style.transform=""; el.style.willChange="";   // the tray is redrawn by the placement
-      commitPlacement(slotIndex, origin.r, origin.c);
-    } else {
-      releaseDragEl(el);
-      // a miss over the board buzzes; a plain tap or a drop back on the tray stays quiet
-      if (dragState.overBoard) sfxInvalid();
-      dragState = null;
-      if (coach.on) coachLoop();
-    }
+    endDrag();
+    if (coach.on) coachLoop();
+  }
+  // Let go at this point: the target is worked out once more from it, and the piece goes there.
+  function finishDrag(clientX, clientY){
+    dragState.x = clientX; dragState.y = clientY;
+    var target = drawDrag(), slotIndex = dragState.slotIndex;
+    endDrag();
+    if (target && target.ok){ commitPlacement(slotIndex, target.r, target.c); return; }
+    if (target) sfxInvalid();   // a miss over the board buzzes; a tap or a drop on the tray stays quiet
+    if (coach.on) coachLoop();
   }
 
   // ---------- stuck modal (endless only) ----------
@@ -4080,6 +4142,7 @@
     badge.textContent = done ? (done.won ? "✓ Done Today" : "Attempted Today") : "";
   }
   function showHome(){
+    cancelDrag();
     flushSave();   // a save still queued belongs to the game being left
     if (practice && practice.on) practiceEnd(false);   // practice is still undefined during the first showHome at startup
     ensureToday();
@@ -4162,13 +4225,13 @@
   });
   // leaving the app mid Time Attack shouldn't burn the clock
   document.addEventListener("visibilitychange", function(){
+    if (document.hidden) cancelDrag();
     if (document.hidden && currentMode==="timeattack" && phase==="idle") openPause();
-    // going to the background: write the running game now, unless a move is still resolving
-    // (mid-clear its points are counted but the line is not gone yet; the move saves when it ends)
-    if (document.hidden && gameVisible() && phase==="idle" && placingCount===0) saveCurrentNow(); else flushSave();
+    // going to the background: write the running game now
+    if (document.hidden && gameVisible() && phase==="idle") saveCurrentNow(); else flushSave();
     if (document.hidden) backupNow();   // the app may not come back: don't wait for the timer
   });
-  window.addEventListener("pagehide", function(){ flushSave(); backupNow(); });
+  window.addEventListener("pagehide", function(){ cancelDrag(); flushSave(); backupNow(); });
   // A game, not a web page: no pinch zoom (Safari's gesture events) and no long-press menu.
   // Touch events get no blanket preventDefault: dragging and list scrolling rely on them.
   document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
@@ -4255,7 +4318,7 @@
   function practiceAllows(slot, r, c){
     return (practice.targets||[]).some(function(t){ return t.slot===slot && t.r===r && t.c===c; });
   }
-  function practiceAfterPlacement(slot){
+  function practiceAfterPlacement(slot, cleared){
     practice.targets = practice.targets.filter(function(t){ return t.slot!==slot; });
     practiceLockSlots();
     var st = PRACTICE_STEPS[practice.step];
@@ -4275,7 +4338,7 @@
       if (!practice.on) return;
       if (last) practiceEnd(true);
       else { practice.step++; practiceShowStep(); }
-    }, st.wait || 1100);
+    }, (st.wait || 1100) + (cleared ? CLEAR_MS : 0));
   }
   // done: true when the player finished it, false when they left early. Either way it is not shown again.
   function practiceEnd(done){
@@ -4354,7 +4417,7 @@
     var t=cellEls[pick.r][pick.c].getBoundingClientRect(), s=slotEl.getBoundingClientRect();
     var gw=bbox.w*size+(bbox.w-1)*gap, gh=bbox.h*size+(bbox.h-1)*gap;
     els.ghost.style.left=t.left+"px"; els.ghost.style.top=t.top+"px";
-    var hx=t.left+gw/2, hy=t.top+gh/2;
+    var hx=t.left+gw/2, hy=t.top+gh+DRAG_LIFT_PX;   // where the finger is when the piece sits on its spot
     els.hand.style.left=hx+"px"; els.hand.style.top=hy+"px";
     var gFrom="translate("+(s.left-t.left)+"px,"+(s.top-t.top)+"px) scale("+(s.width/gw)+")", gTo="translate(0px,0px) scale(1)";
     var hFrom="translate("+(s.left+s.width/2-hx)+"px,"+(s.top+s.height/2-hy)+"px)", hTo="translate(0px,0px)";
