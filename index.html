@@ -1796,17 +1796,63 @@
   function getAudioCtx(){
     if (!audioCtx){
       try{
-        audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-        var comp = audioCtx.createDynamicsCompressor();
+        var ctx = audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+        audioBuiltAt = performance.now();
+        var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
-        var master = audioCtx.createGain(); master.gain.value = 0.9;
-        master.connect(comp); comp.connect(audioCtx.destination);
-        audioOut = audioCtx.createGain(); audioOut.gain.value = soundGain(); audioOut.connect(master);
-        musicOut = audioCtx.createGain(); musicOut.gain.value = musicGain(); musicOut.connect(master);
+        var master = ctx.createGain(); master.gain.value = 0.9;
+        master.connect(comp); comp.connect(ctx.destination);
+        audioOut = ctx.createGain(); audioOut.gain.value = soundGain(); audioOut.connect(master);
+        musicOut = ctx.createGain(); musicOut.gain.value = musicGain(); musicOut.connect(master);
+        ctx.addEventListener("statechange", function(){
+          // a few tries between touches, so a state that keeps flipping can't loop
+          if (ctx===audioCtx && ctx.state!=="running" && audioWanted() && audioTries++ < 3){ resumeAudio(); checkAudioSoon(); }
+        });
       }catch(e){ audioCtx = null; }
     }
-    if (audioCtx && audioCtx.state==="suspended" && !document.hidden) audioCtx.resume();
+    resumeAudio();
     return audioCtx;
+  }
+  // Keeping the sound alive. iOS can take it away at any time (a call, Siri, another app):
+  // the context turns "interrupted", or says "running" while its clock stands still. It is
+  // resumed when that happens and on every touch. If that hasn't helped after AUDIO_CHECK_MS
+  // it counts as broken, and the next touch replaces it with a new one.
+  var AUDIO_CHECK_MS = 300, AUDIO_REBUILD_MS = 1000;   // the second: least time between two contexts
+  var audioBuiltAt = 0, audioTries = 0, audioCheck = null;
+  var audioBrokenAt = null;   // the clock of a context that failed the check, else null
+  function audioWanted(){ return !document.hidden && !music.held && !!(settings.soundLevel || settings.musicLevel); }
+  function audioMoving(since){ return audioCtx.state==="running" && audioCtx.currentTime > since; }
+  function resumeAudio(){
+    if (!audioCtx || !audioWanted() || audioCtx.state==="running" || audioCtx.state==="closed") return;
+    try{ var p = audioCtx.resume(); if (p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+  function checkAudioSoon(){
+    if (audioCheck || !audioCtx) return;
+    var ctx = audioCtx, since = ctx.currentTime;
+    audioCheck = setTimeout(function(){
+      audioCheck = null;
+      if (ctx!==audioCtx || !audioWanted()) return;
+      if (audioMoving(since)){ audioBrokenAt = null; audioTries = 0; }
+      else audioBrokenAt = ctx.currentTime;
+    }, AUDIO_CHECK_MS);
+  }
+  function dropAudio(){
+    var old = audioCtx;
+    musicStop();
+    clearTimeout(audioCheck); audioCheck = null; audioBrokenAt = null;
+    audioCtx = audioOut = musicOut = noiseBuf = null;
+    music.bus = music.echo = null;
+    try{ var p = old.close(); if (p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+  // every touch comes through here: phones only start or give back the sound inside one
+  function audioOnTouch(){
+    if (!audioWanted()) return;
+    audioTries = 0;
+    var broken = audioCtx && (audioCtx.state==="closed" || (audioBrokenAt!==null && !audioMoving(audioBrokenAt)));
+    if (broken && performance.now()-audioBuiltAt >= AUDIO_REBUILD_MS){ dropAudio(); getAudioCtx(); }
+    musicStart();
+    resumeAudio();
+    checkAudioSoon();
   }
   // bus volume per settings level (0 = off); spaced for loudness, not linearly
   var SOUND_GAINS = [0, 0.2, 0.48, 0.9];
@@ -1909,7 +1955,7 @@
   var MUSIC_STEP = 60/92/4;
   var MUSIC_CHORDS = [[53,57,60,64],[48,52,55,59],[50,53,57,60],[46,50,53,57]];  // Fmaj7 Cmaj7 Dm7 Bbmaj7
   var MUSIC_LEVEL = 1.6;   // the track's own gain, so it plays as loud as the music before it
-  var music = { timer:null, step:0, next:0, bus:null, echo:null, mel:null, held:false };
+  var music = { timer:null, step:0, next:0, bus:null, echo:null, mel:null, held:false, seen:-1 };
   function musicPhrase(seed, density, lo, hi){
     var rnd = function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     var out = [], prev = lo + 7;
@@ -1950,6 +1996,8 @@
   function musicTick(){
     var ctx = audioCtx;
     if (!ctx || ctx.state!=="running") return;
+    if (ctx.currentTime===music.seen) checkAudioSoon();   // "running", but is the clock?
+    music.seen = ctx.currentTime;
     if (music.next < ctx.currentTime) music.next = ctx.currentTime + 0.05;  // fell behind (tab throttled): skip, don't burst
     try{
       while (music.next < ctx.currentTime + 0.15){
@@ -1993,20 +2041,22 @@
     }
     if (settings.musicLevel) musicStart(); else musicStop();
   }
-  // phones only allow audio after a tap, so the music starts on the first one
   ["pointerdown","touchend","keydown"].forEach(function(ev){
-    document.addEventListener(ev, function(){ if (!music.timer) musicStart(); }, true);
+    document.addEventListener(ev, audioOnTouch, true);
   });
   // silence everything while the app is in the background or a native ad
   // (which has its own audio) is on screen
   function audioHold(){
     musicStop();
-    if (audioCtx && audioCtx.state==="running") audioCtx.suspend();
+    if (!audioCtx || audioCtx.state!=="running") return;
+    try{ var p = audioCtx.suspend(); if (p && p.catch) p.catch(function(){}); }catch(e){}
   }
   function audioRelease(){
-    if (document.hidden || music.held) return;
-    if (audioCtx) audioCtx.resume();
+    if (!audioWanted()) return;
+    audioTries = 0;
     musicStart();
+    resumeAudio();
+    checkAudioSoon();
   }
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) audioHold(); else { audioRelease(); ensureToday(); }
@@ -2046,7 +2096,7 @@
       var ms = pattern[i], last = i+2>=pattern.length;
       if (i===0) hapticImpact(H, ms);
       else (function(ms, last){
-        setTimeout(function(){
+        fxLater(function(){   // stops with the celebrations when the game is left
           if (last && isPerfect) hapticCall(function(){ return H.notification({ type:"SUCCESS" }); });
           else hapticImpact(H, ms);
         }, t);
@@ -2191,7 +2241,7 @@
   }
 
   // ---------- state ----------
-  var currentMode = "endless"; // endless | daily | timeattack
+  var currentMode = "endless"; // endless | daily | timeattack | practice; null after leaving practice
   var grid = makeEmptyGrid();
   var tray = [null,null,null];
   var score = 0, combo = 0, noClearStreak = 0;
@@ -2206,8 +2256,10 @@
   var run = freshRun(0);
   var dailyMeta = { dateKey:null, finished:false, won:false, drawCount:0, dailyBestEver:0 };
   var timeattackMeta = { best:0, rewardDay:null, rewardJustClaimed:false };
-  var timeattackRemaining = 0;
+  // The clock: time left when it last stopped or ticked, and that moment (performance.now()).
+  var timeattackLeftMs = 0, timeattackSince = 0;
   var timeattackTimer = null;
+  var timeattackNoRoom = false;   // the last game ended because nothing fitted, not on time
   var shared = { crystals:0, lastAdDate:null, streakDay:0, adsToday:null };
 
   function makeEmptyGrid(){
@@ -2356,6 +2408,9 @@
 
   function checkAchievements(){
     if (currentMode==="practice") return;
+    awardAchievements();
+  }
+  function awardAchievements(){
     ensureToday();
     if (currentMode==="endless" && score>stats.bestScoreToday) stats.bestScoreToday = score;
     var unlockedAny = false;
@@ -2441,19 +2496,46 @@
   });
   document.getElementById("home-help").addEventListener("click", openTutorial);
 
-  function loadEndless(){
+  // A save is used only if its board and tray have the right shape; anything else would
+  // break the game or show another mode's board. Records are kept when they can be read.
+  function readSave(key){
     try{
-      var raw = localStorage.getItem(ENDLESS_KEY);
-      if (!raw){ grid=makeEmptyGrid(); tray=[null,null,null]; score=0; combo=0; noClearStreak=0; endlessMeta={record:0,continueCount:0}; run=freshRun(0); return; }
-      var d = JSON.parse(raw);
-      grid = d.grid || makeEmptyGrid();
-      tray = d.tray || [null,null,null];
-      score = d.score||0; combo = d.combo||0; noClearStreak = d.noClearStreak||0;
-      endlessMeta = { record:d.record||0, continueCount:d.continueCount||0 };
-      run = d.run ? Object.assign(freshRun(0), d.run) : freshRun(endlessMeta.record);
-      // a save from before run tracking that is already past the record: don't celebrate late
-      if (!d.run && score > endlessMeta.record) run.beatBest = true;
-    }catch(e){}
+      var d = JSON.parse(localStorage.getItem(key));
+      return d && typeof d==="object" ? d : null;
+    }catch(e){ return null; }
+  }
+  function num(v){ return typeof v==="number" && isFinite(v) ? v : 0; }
+  function whole(v, below){ return typeof v==="number" && v>=0 && v<below && Math.floor(v)===v; }
+  var PIECE_KINDS = ["square","bomb","linebreak-row","linebreak-col"];
+  function validPiece(p){
+    return !!p && PIECE_KINDS.indexOf(p.kind)>=0 && whole(p.color, GEMS.length) &&
+      Array.isArray(p.cells) && p.cells.length>0 &&
+      p.cells.every(function(rc){ return Array.isArray(rc) && whole(rc[0], ROWS) && whole(rc[1], COLS); });
+  }
+  function validBoard(d){
+    return Array.isArray(d.grid) && d.grid.length===ROWS && d.grid.every(function(row){
+        return Array.isArray(row) && row.length===COLS && row.every(function(v){ return v===null || whole(v, GEMS.length); });
+      }) && Array.isArray(d.tray) && d.tray.length===3 && d.tray.every(function(p){ return p===null || validPiece(p); });
+  }
+  function emptyGame(){
+    grid = makeEmptyGrid(); tray = [null,null,null];
+    score = 0; combo = 0; noClearStreak = 0;
+  }
+  function takeBoard(d){
+    grid = d.grid; tray = d.tray;
+    score = num(d.score); combo = num(d.combo); noClearStreak = num(d.noClearStreak);
+  }
+  function loadEndless(){
+    emptyGame();
+    var d = readSave(ENDLESS_KEY);
+    endlessMeta = { record:d ? num(d.record) : 0, continueCount:0 };
+    run = freshRun(endlessMeta.record);
+    if (!d || !validBoard(d)) return;
+    takeBoard(d);
+    endlessMeta.continueCount = num(d.continueCount);
+    if (d.run && typeof d.run==="object") run = Object.assign(freshRun(0), d.run);
+    // a save from before run tracking that is already past the record: don't celebrate late
+    else if (score > endlessMeta.record) run.beatBest = true;
   }
   function saveEndless(){
     try{
@@ -2467,28 +2549,25 @@
   var dailyRandom = dailyRandomFactory(todayKey());
   function loadDaily(){
     var today = todayKey();
-    try{
-      var raw = localStorage.getItem(DAILY_KEY);
-      var d = raw ? JSON.parse(raw) : null;
-      if (d && d.dateKey===today){
-        grid = d.grid; tray = d.tray; score = d.score||0; combo = d.combo||0; noClearStreak = d.noClearStreak||0;
-        dailyMeta = { dateKey:d.dateKey, finished:!!d.finished, won:!!d.won, drawCount:d.drawCount||0, dailyBestEver:d.dailyBestEver||0 };
-        dailyRandom = dailyRandomFactory(dailyMeta.dateKey);
-        for (var i=0;i<dailyMeta.drawCount;i++) dailyRandom();
-        return;
-      }
-      var prevBest = d ? (d.dailyBestEver||0) : 0;
-      if (d && d.finished && d.score>prevBest) prevBest = d.score;
-      grid = makeEmptyGrid(); score=0; combo=0; noClearStreak=0;
-      dailyMeta = { dateKey:today, finished:false, won:false, drawCount:0, dailyBestEver:prevBest };
-      dailyRandom = dailyRandomFactory(today);
-      var wrapped0 = function(){ dailyMeta.drawCount++; return dailyRandom(); };
-      var d0 = pickFittingPiece(wrapped0, false, []);
-      var d1 = pickFittingPiece(wrapped0, false, [d0]);
-      var d2 = pickFittingPiece(wrapped0, false, [d0,d1]);
-      tray = [d0, d1, d2];
-      saveDaily();
-    }catch(e){}
+    emptyGame();
+    var d = readSave(DAILY_KEY);
+    if (d && d.dateKey===today && validBoard(d)){
+      takeBoard(d);
+      dailyMeta = { dateKey:d.dateKey, finished:!!d.finished, won:!!d.won, drawCount:num(d.drawCount), dailyBestEver:num(d.dailyBestEver) };
+      dailyRandom = dailyRandomFactory(dailyMeta.dateKey);
+      for (var i=0;i<dailyMeta.drawCount;i++) dailyRandom();
+      return;
+    }
+    var prevBest = d ? num(d.dailyBestEver) : 0;
+    if (d && d.finished && num(d.score)>prevBest) prevBest = d.score;
+    dailyMeta = { dateKey:today, finished:false, won:false, drawCount:0, dailyBestEver:prevBest };
+    dailyRandom = dailyRandomFactory(today);
+    var wrapped0 = function(){ dailyMeta.drawCount++; return dailyRandom(); };
+    var d0 = pickFittingPiece(wrapped0, false, []);
+    var d1 = pickFittingPiece(wrapped0, false, [d0]);
+    var d2 = pickFittingPiece(wrapped0, false, [d0,d1]);
+    tray = [d0, d1, d2];
+    saveDaily();
   }
   function saveDaily(){
     try{
@@ -2550,21 +2629,28 @@
   }
   function updateTimeattackTimerDisplay(){
     var el = document.getElementById("timeattack-timer");
-    document.getElementById("timeattack-timer-val").textContent = formatTime(Math.max(timeattackRemaining,0));
-    el.classList.toggle("low-time", timeattackRemaining<=10);
+    document.getElementById("timeattack-timer-val").textContent = formatTime(Math.ceil(timeattackLeftMs/1000));
+    el.classList.toggle("low-time", timeattackLeftMs<=10000);
+  }
+  function countTimeattack(){
+    var now = performance.now();
+    timeattackLeftMs = Math.max(0, timeattackLeftMs - (now - timeattackSince));
+    timeattackSince = now;
   }
   function stopTimeattackTimer(){
-    if (timeattackTimer){ clearInterval(timeattackTimer); timeattackTimer=null; }
+    if (!timeattackTimer) return;
+    clearInterval(timeattackTimer); timeattackTimer = null;
+    countTimeattack();   // the part of a second already played counts
   }
   function startTimeattackTimer(){
     stopTimeattackTimer();
+    timeattackSince = performance.now();
     timeattackTimer = setInterval(function(){
       if (currentMode!=="timeattack" || phase!=="idle") return;
-      timeattackRemaining--;
+      countTimeattack();
       updateTimeattackTimerDisplay();
-      if (timeattackRemaining>0) return;
-      finishTimeattack();
-    }, 1000);
+      if (timeattackLeftMs<=0) finishTimeattack();
+    }, 100);
   }
   // The clock runs only while the Time Attack board is in play: not while paused, in the
   // background, or under Settings, an ad or the reset prompt. Every window that can cover
@@ -2572,22 +2658,27 @@
   var CLOCK_BLOCKERS = ["overlay-pause","overlay-settings","overlay-ad","overlay-reset"];
   function syncTimeattackClock(){
     var covered = CLOCK_BLOCKERS.some(function(id){ return document.getElementById(id).classList.contains("show"); });
-    var live = currentMode==="timeattack" && phase==="idle" && timeattackRemaining>0 &&
+    var live = currentMode==="timeattack" && phase==="idle" &&
                !document.hidden && gameVisible() && !covered;
     if (covered) cancelDrag();   // a window opened over the game: the piece in hand goes back
     if (!live) stopTimeattackTimer();
+    else if (timeattackLeftMs<=0) finishTimeattack();   // it ran out just as a window opened
     else if (!timeattackTimer) startTimeattackTimer();
   }
   function startTimeattack(){
+    stopTimeattackTimer();
     grid = makeEmptyGrid(); score=0; combo=0; noClearStreak=0;
     run = freshRun(timeattackMeta.best);
-    timeattackRemaining = TIMEATTACK_DURATION;
+    timeattackLeftMs = TIMEATTACK_DURATION*1000;
+    timeattackNoRoom = false;
+    clearCelebrations();
     phase = "idle";
     refillTray();
     startTimeattackTimer();
   }
-  function finishTimeattack(){
+  function finishTimeattack(noRoom){
     if (phase==="finished") return;
+    timeattackNoRoom = !!noRoom;
     stopTimeattackTimer();
     cancelDrag();
     ensureToday();
@@ -2610,10 +2701,11 @@
     setTimeout(function(){
       if (currentMode!=="timeattack" || phase!=="finished" || run!==finalRun) return;
       if (document.getElementById("screen-game").style.display==="none") return;
-      openSummary({ title:"Time's Up!", score:finalScore, prevBest:finalRun.startBest, run:finalRun,
+      openSummary({ title:timeattackEndTitle(), score:finalScore, prevBest:finalRun.startBest, run:finalRun,
         note: reward ? ("+" + TIMEATTACK_REWARD + " Crystals earned!") : "" });
     }, 700);
   }
+  function timeattackEndTitle(){ return timeattackNoRoom ? "No Room Left" : "Time's Up!"; }
   function restartTimeattack(){
     startTimeattack();
     renderBoard();
@@ -2699,11 +2791,11 @@
     if (currentMode==="timeattack" && !finished) updateTimeattackTimerDisplay();
     if (finished){
       if (currentMode==="timeattack"){
-        document.getElementById("ds-label").textContent = "Time's Up!";
+        document.getElementById("ds-label").textContent = timeattackEndTitle();
         setScoreText(document.getElementById("ds-score"), score);
         document.getElementById("ds-sub").textContent = timeattackMeta.rewardJustClaimed
           ? ("+"+TIMEATTACK_REWARD+" Crystals earned! · Play again anytime")
-          : (score>0 && score>=timeattackMeta.best)
+          : score>run.startBest
           ? "New Best! · Play again anytime"
           : ("Best: "+fmtScore(timeattackMeta.best)+" · Play again anytime");
       } else {
@@ -2736,7 +2828,7 @@
     var layer = document.getElementById("float-layer");
     // the ALL CLEAR hero owns the top of the grid while it plays; wait for it
     var wait = (pcComing || layer.querySelector(".pc-hero")) ? 2300 : 0;
-    setTimeout(function(){
+    fxLater(function(){
       if (currentMode==="daily") return;
       layer.querySelectorAll(".newbest-banner").forEach(function(n){ n.remove(); });
       var b = document.createElement("div");
@@ -2762,6 +2854,7 @@
   // best; prevBest is still the best before this game, for the NEW BEST ribbon.
   function openSummary(opts){
     summaryMode = currentMode;
+    closePause();
     var prev = opts.prevBest, sc = opts.score, goal = opts.goal || 0;
     var isNew = sc>0 && sc>prev, first = isNew && prev<=0;
     var modal = overlaySummary.querySelector(".summary-modal");
@@ -3251,6 +3344,23 @@
   var PC_COUNT_MS = 900;   // how long the "+3,000" counts up
   var PC_TICKS = 6;        // tick sounds/haptics while it counts
   var pcTimers = [], pcComing = false;
+  // Timers of everything that celebrates over the board, so leaving the game can stop them.
+  var fxTimers = [];
+  function fxLater(fn, ms){
+    var id = setTimeout(function(){ fxTimers.splice(fxTimers.indexOf(id), 1); fn(); }, ms);
+    fxTimers.push(id);
+  }
+  // The board is being left or started over: nothing of the last game may play on over the
+  // next one. Achievement toasts live in their own layer and stay.
+  function clearCelebrations(){
+    fxTimers.concat(pcTimers).forEach(clearTimeout);
+    fxTimers = []; pcTimers = []; pcComing = false;
+    document.getElementById("float-layer").innerHTML = "";
+    document.querySelector(".well").classList.remove("pc-gold", "pc-zoom", "combo-shake");
+    document.getElementById("hud-stat-left").classList.remove("newbest-pulse");
+    document.querySelectorAll(".clear-ghost").forEach(function(g){ g.remove(); });
+    cellEls.forEach(function(row){ row.forEach(function(el){ el.classList.remove("pc-wave"); el.style.animationDelay = ""; }); });
+  }
   function motionReduced(){
     return settings.reduceMotion || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
@@ -3268,7 +3378,7 @@
     score += PERFECT_CLEAR_BONUS;
     stats.perfectClears++;   // Clean Slate (practice plays on a scratch copy of stats)
     pcComing = true;         // the show starts when the last blocks have faded
-    setTimeout(function(){ pcComing = false; if (gameVisible()) celebratePerfectClear(); }, CLEAR_MS);
+    fxLater(function(){ pcComing = false; if (gameVisible()) celebratePerfectClear(); }, CLEAR_MS);
   }
   function celebratePerfectClear(){
     pcTimers.forEach(clearTimeout); pcTimers = [];
@@ -3322,7 +3432,7 @@
     });
     setTimeout(function(){ ghosts.forEach(function(g){ g.remove(); }); }, CLEAR_MS);
     renderBoard();
-    if (isBoardEmpty()) perfectClear();
+    if (ghosts.length && isBoardEmpty()) perfectClear();   // a power-up on an empty board clears nothing
   }
   function clearLines(found){
     var seen = {}, cells = [];
@@ -3547,13 +3657,13 @@
   var stuckTimer = null;
   function handleStuck(delay){
     cancelDrag();
-    if (delay) setTimeout(sfxGameOver, delay); else sfxGameOver();
+    if (delay) fxLater(sfxGameOver, delay); else sfxGameOver();
     if (currentMode==="endless"){
       phase = "stuck";
       clearTimeout(stuckTimer);
       if (delay) stuckTimer = setTimeout(reopenStuckModal, delay); else openStuckModal();
     } else if (currentMode==="timeattack"){
-      finishTimeattack();
+      finishTimeattack(true);
     } else {
       phase = "finished";
       dailyMeta.finished = true;
@@ -3660,7 +3770,7 @@
 
   function startDragTouch(e, slotIndex){
     if (phase!=="idle" || !tray[slotIndex]) return;
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     // a drag whose finger is gone without an end or cancel event must not block the tray
     if (dragState && dragState.touchId!==undefined && !findTouch(e.touches)) cancelDrag();
     var touch = e.changedTouches[0];
@@ -3903,6 +4013,7 @@
   }
   document.getElementById("btn-giveup").addEventListener("click", function(){
     var finalScore = score, prevBest = run.startBest, finalRun = run;
+    clearCelebrations();
     if (score > endlessMeta.record) endlessMeta.record = score;
     run = freshRun(endlessMeta.record);
     score = 0;
@@ -4128,11 +4239,15 @@
     } else {
       reward = AD_EXTRA_REWARD;
     }
+    // an ad watched during practice is real: it counts on the saved stats, not the scratch copy
+    var scratch = stats;
+    stats = realStats();
     shared.crystals += reward;
     stats.crystalsEarned += reward;
     saveShared(); updateHud();
     flyCrystalToCounter(document.querySelector("#overlay-ad .modal"));
-    checkAchievements();
+    awardAchievements();   // saves the stats too
+    stats = scratch;
   }
 
   // ---------- screens ----------
@@ -4143,6 +4258,7 @@
   }
   function showHome(){
     cancelDrag();
+    clearCelebrations();
     flushSave();   // a save still queued belongs to the game being left
     if (practice && practice.on) practiceEnd(false);   // practice is still undefined during the first showHome at startup
     ensureToday();
@@ -4155,6 +4271,7 @@
   function enterMode(mode){
     flushSave();
     ensureToday();
+    clearCelebrations();
     if (!practiceSeen()){ startPractice(mode); return; }
     stopTimeattackTimer();
     currentMode = mode;
@@ -4187,7 +4304,7 @@
   // resume=true is the prompt shown when coming back to an unfinished Endless game:
   // same window, but only Continue / Restart.
   function openPause(resume){
-    if (!gameVisible() || overlayPause.classList.contains("show")) return;
+    if (!gameVisible() || phase==="finished" || overlayPause.classList.contains("show")) return;
     document.getElementById("pause-title").textContent = resume ? "Welcome Back" : "Paused";
     var note = document.getElementById("pause-note");
     note.style.display = resume ? "" : "none";
@@ -4203,6 +4320,7 @@
   }
   function closePause(){ overlayPause.classList.remove("show"); syncTimeattackClock(); }
   function restartEndless(){
+    clearCelebrations();
     if (score > endlessMeta.record) endlessMeta.record = score;
     run = freshRun(endlessMeta.record);
     score = 0; combo = 0; noClearStreak = 0;
@@ -4352,6 +4470,7 @@
     stats = practice.stats;
     try{ storeSet(PRACTICE_KEY, "1"); storeSet(TUTORIAL_KEY, "1"); }catch(e){}
     grid = makeEmptyGrid(); tray = [null,null,null]; score = 0; combo = 0; noClearStreak = 0;
+    currentMode = null;   // on the home screen; an empty board must not be saved as a mode's game
     if (done) enterMode(practice.next);
   }
 
@@ -4465,7 +4584,7 @@
         settings[key] = +b.getAttribute("data-level");
         setSoundLevelUI();
         saveSettings();
-        getAudioCtx();
+        audioOnTouch();
         applyAudioLevels();
         if (key==="soundLevel") sfxPlace();   // preview the new volume (silent at Off)
       });
