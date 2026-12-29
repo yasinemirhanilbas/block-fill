@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="rim" x2="0%" y2="100%">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+<stop offset="0.3333333333333333" stop-color="#ffffff" stop-opacity="0.12"/>
+<stop offset="0.6666666666666666" stop-color="#ffffff" stop-opacity="0.04"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0.38"/>
+</linearGradient>
+<linearGradient id="shine" x2="100%" y2="5%">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0.04"/>
+</linearGradient>
+<linearGradient id="shade" x2="0%" y2="100%">
+<stop offset="0" stop-color="#000038" stop-opacity="0"/>
+<stop offset="1" stop-color="#000038" stop-opacity="0.10"/>
+</linearGradient>
+<linearGradient id="facev" x2="22%" y2="100%">
+<stop offset="0" stop-color="#ac84ff" stop-opacity="1"/>
+<stop offset="1" stop-color="#7651ef" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edgev" x2="0%" y2="100%">
+<stop offset="0" stop-color="#ac84ff" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#7651ef" stop-opacity="1"/>
+<stop offset="1" stop-color="#4325a5" stop-opacity="1"/>
+</linearGradient>
+<g id="tilev">
+<rect width="120" height="120" rx="23" fill="url(#edgev)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#facev)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<linearGradient id="faceb" x2="22%" y2="100%">
+<stop offset="0" stop-color="#59baff" stop-opacity="1"/>
+<stop offset="1" stop-color="#2374f3" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edgeb" x2="0%" y2="100%">
+<stop offset="0" stop-color="#59baff" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#2374f3" stop-opacity="1"/>
+<stop offset="1" stop-color="#153b9e" stop-opacity="1"/>
+</linearGradient>
+<g id="tileb">
+<rect width="120" height="120" rx="23" fill="url(#edgeb)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#faceb)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<linearGradient id="facer" x2="22%" y2="100%">
+<stop offset="0" stop-color="#ff8388" stop-opacity="1"/>
+<stop offset="1" stop-color="#f63c60" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edger" x2="0%" y2="100%">
+<stop offset="0" stop-color="#ff8388" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#f63c60" stop-opacity="1"/>
+<stop offset="1" stop-color="#ae163c" stop-opacity="1"/>
+</linearGradient>
+<g id="tiler">
+<rect width="120" height="120" rx="23" fill="url(#edger)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#facer)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<linearGradient id="faceo" x2="22%" y2="100%">
+<stop offset="0" stop-color="#ffb35d" stop-opacity="1"/>
+<stop offset="1" stop-color="#ff7635" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edgeo" x2="0%" y2="100%">
+<stop offset="0" stop-color="#ffb35d" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#ff7635" stop-opacity="1"/>
+<stop offset="1" stop-color="#c33d19" stop-opacity="1"/>
+</linearGradient>
+<g id="tileo">
+<rect width="120" height="120" rx="23" fill="url(#edgeo)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#faceo)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<linearGradient id="facet" x2="22%" y2="100%">
+<stop offset="0" stop-color="#49efef" stop-opacity="1"/>
+<stop offset="1" stop-color="#06b6cf" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edget" x2="0%" y2="100%">
+<stop offset="0" stop-color="#49efef" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#06b6cf" stop-opacity="1"/>
+<stop offset="1" stop-color="#056e92" stop-opacity="1"/>
+</linearGradient>
+<g id="tilet">
+<rect width="120" height="120" rx="23" fill="url(#edget)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#facet)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<linearGradient id="facep" x2="22%" y2="100%">
+<stop offset="0" stop-color="#ff87cf" stop-opacity="1"/>
+<stop offset="1" stop-color="#e8429c" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edgep" x2="0%" y2="100%">
+<stop offset="0" stop-color="#ff87cf" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#e8429c" stop-opacity="1"/>
+<stop offset="1" stop-color="#9d176e" stop-opacity="1"/>
+</linearGradient>
+<g id="tilep">
+<rect width="120" height="120" rx="23" fill="url(#edgep)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#facep)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<linearGradient id="faceg" x2="22%" y2="100%">
+<stop offset="0" stop-color="#adff94" stop-opacity="1"/>
+<stop offset="1" stop-color="#1ce675" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edgeg" x2="0%" y2="100%">
+<stop offset="0" stop-color="#adff94" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#1ce675" stop-opacity="1"/>
+<stop offset="1" stop-color="#00994f" stop-opacity="1"/>
+</linearGradient>
+<g id="tileg">
+<rect width="120" height="120" rx="23" fill="url(#edgeg)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#faceg)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<linearGradient id="faced" x2="22%" y2="100%">
+<stop offset="0" stop-color="#292c43" stop-opacity="1"/>
+<stop offset="1" stop-color="#191c30" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="edged" x2="0%" y2="100%">
+<stop offset="0" stop-color="#292c43" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#191c30" stop-opacity="1"/>
+<stop offset="1" stop-color="#101122" stop-opacity="1"/>
+</linearGradient>
+<g id="tiled">
+<rect width="120" height="120" rx="23" fill="url(#edged)"/>
+<rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#faced)" stroke="url(#rim)" stroke-width="2.4"/>
+<path fill="url(#shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/>
+</g>
+<filter id="blur" x="-60%" y="-60%" width="220%" height="220%">
+<feGaussianBlur stdDeviation="17"/>
+</filter>
+</defs>
+<rect width="1024" height="1024" fill="#0c0d1a"/>
+<use x="4" y="4" xlink:href="#tilev"/>
+<use x="132" y="4" xlink:href="#tilev"/>
+<rect x="260" y="4" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="388" y="4" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="516" y="4" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="644" y="4" xlink:href="#tiler"/>
+<use x="772" y="4" xlink:href="#tileo"/>
+<use x="900" y="4" xlink:href="#tileo"/>
+<use x="4" y="132" xlink:href="#tilev"/>
+<use x="132" y="132" xlink:href="#tilev"/>
+<rect x="260" y="132" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="388" y="132" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="516" y="132" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="644" y="132" xlink:href="#tiler"/>
+<use x="772" y="132" xlink:href="#tileo"/>
+<use x="900" y="132" xlink:href="#tileo"/>
+<use x="4" y="260" xlink:href="#tileb"/>
+<use x="132" y="260" xlink:href="#tileb"/>
+<rect x="260" y="260" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="388" y="260" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="516" y="260" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="644" y="260" xlink:href="#tiler"/>
+<use x="772" y="260" xlink:href="#tiler"/>
+<use x="900" y="260" xlink:href="#tiler"/>
+<use x="4" y="388" xlink:href="#tileb"/>
+<rect x="132" y="388" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="260" y="388" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="388" y="388" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="516" y="388" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="644" y="388" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="772" y="388" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="900" y="388" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="4" y="516" xlink:href="#tileb"/>
+<rect x="132" y="516" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="260" y="516" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="388" y="516" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="516" y="516" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="644" y="516" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="772" y="516" xlink:href="#tilev"/>
+<use x="900" y="516" xlink:href="#tilev"/>
+<use x="4" y="644" xlink:href="#tilet"/>
+<use x="132" y="644" xlink:href="#tilet"/>
+<use x="260" y="644" xlink:href="#tilet"/>
+<rect x="388" y="644" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="516" y="644" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="644" y="644" xlink:href="#tilev"/>
+<use x="772" y="644" xlink:href="#tilev"/>
+<rect x="900" y="644" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="4" y="772" xlink:href="#tilep"/>
+<rect x="132" y="772" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="260" y="772" xlink:href="#tilet"/>
+<use x="388" y="772" xlink:href="#tilet"/>
+<rect x="516" y="772" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="644" y="772" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="772" y="772" xlink:href="#tileb"/>
+<rect x="900" y="772" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="4" y="900" xlink:href="#tilep"/>
+<use x="132" y="900" xlink:href="#tilep"/>
+<use x="260" y="900" xlink:href="#tilep"/>
+<rect x="388" y="900" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<rect x="516" y="900" width="120" height="120" rx="23" fill="url(#faced)" stroke="#323449" stroke-width="1.5"/>
+<use x="644" y="900" xlink:href="#tileb"/>
+<use x="772" y="900" xlink:href="#tileb"/>
+<use x="900" y="900" xlink:href="#tileb"/>
+<rect width="1024" height="1024" fill="url(#shade)"/>
+<g transform="translate(512 512) rotate(-12)">
+<g filter="url(#blur)" opacity=".9" transform="translate(-6 24)">
+<rect x="-134" y="-396" width="268" height="268" rx="56" fill="#000215"/>
+<rect x="-396" y="-134" width="268" height="268" rx="56" fill="#000215"/>
+<rect x="-134" y="-134" width="268" height="268" rx="56" fill="#000215"/>
+<rect x="128" y="-134" width="268" height="268" rx="56" fill="#000215"/>
+<rect x="-134" y="128" width="268" height="268" rx="56" fill="#000215"/>
+</g>
+<rect x="-134" y="-396" width="268" height="268" rx="56" fill="#072c29"/>
+<rect x="-396" y="-134" width="268" height="268" rx="56" fill="#072c29"/>
+<rect x="-134" y="-134" width="268" height="268" rx="56" fill="#072c29"/>
+<rect x="128" y="-134" width="268" height="268" rx="56" fill="#072c29"/>
+<rect x="-134" y="128" width="268" height="268" rx="56" fill="#072c29"/>
+<use transform="translate(-127 -389) scale(2.11666667)" xlink:href="#tileg"/>
+<use transform="translate(-389 -127) scale(2.11666667)" xlink:href="#tileg"/>
+<use transform="translate(-127 -127) scale(2.11666667)" xlink:href="#tileg"/>
+<use transform="translate(135 -127) scale(2.11666667)" xlink:href="#tileg"/>
+<use transform="translate(-127 135) scale(2.11666667)" xlink:href="#tileg"/>
+</g>
+</svg>

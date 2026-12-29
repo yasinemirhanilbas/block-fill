@@ -1,7 +1,7 @@
 {
   "name": "block-fill",
   "version": "1.0.0",
-  "description": "Block Fill mobile puzzle game",
+  "description": "OverBricks mobile puzzle game",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",

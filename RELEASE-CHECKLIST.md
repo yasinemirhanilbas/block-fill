@@ -1,4 +1,4 @@
-# Block Fill: yayın öncesi yapılacaklar
+# OverBricks: yayın öncesi yapılacaklar
 
 ## 1. Gerçek AdMob numaraları
 
@@ -8,7 +8,7 @@ Kodda şu an Google'ın **test** numaraları var. Bunlarla reklamlar "Test Ad" y
 1. admob.google.com adresine Google hesabıyla gir. İlk girişte ülke, saat dilimi ve ödeme bilgileri istenir.
 2. **Apps → Add app → Android**
    - "Is the app listed on a supported app store?" sorusuna şimdilik **No** de.
-   - Uygulama adı: **Block Fill**
+   - Uygulama adı: **OverBricks**
 3. Bu uygulamada **Ad units → Add ad unit → Rewarded** seç. Adı "Rewarded" olabilir, ödül ayarları varsayılan kalabilir. Aynı birim hem "Earn Crystals" hem Endless'taki "Watch Ad to Continue" için kullanılır.
 4. 2. ve 3. adımları **iOS** için tekrarla.
 

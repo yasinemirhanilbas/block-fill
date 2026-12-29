@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Block Fill</string>
+        <string>OverBricks</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -70,6 +70,6 @@
 		</dict>
 	</array>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Block Fill only shows ads when you choose to watch one, to earn crystals or to keep a game going. Allowing tracking makes those ads more relevant to you. Every mode stays fully playable if you say no.</string>
+	<string>OverBricks only shows ads when you choose to watch one, to earn crystals or to keep a game going. Allowing tracking makes those ads more relevant to you. Every mode stays fully playable if you say no.</string>
 </dict>
 </plist>

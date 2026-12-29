@@ -1,6 +1,8 @@
-# Block Fill — store listing
+# OverBricks — store listing
 
-**App name:** Block Fill
+**App name:** OverBricks
+**Store title (English):** OverBricks - Block Puzzle
+**Store title (Turkish):** OverBricks - Blok Bulmaca
 **Subtitle (iOS, 30 chars):** Every Block Counts
 **Short description (Google Play, 80 chars):** Relaxing block puzzle: fill rows and columns, chain combos, beat your best.
 
