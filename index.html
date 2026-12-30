@@ -4080,8 +4080,8 @@
   document.getElementById("buy-col").addEventListener("click", function(){ buyPiece("linebreak-col"); });
 
   // ---------- ads (real AdMob rewarded video on native builds, simulated fallback in a plain browser) ----------
-  // Google's public test IDs — always serve real (non-monetized) test ads, safe to ship during development.
-  // Swap these for your own AdMob app/ad-unit IDs once your AdMob account is set up, right before publishing.
+  // Google's public test IDs. Swap them for your own AdMob ad units before publishing;
+  // `npm run release:check` fails until then. Debug builds show test ads either way (isTesting).
   var ADMOB_REWARD_AD_UNIT_ANDROID = "ca-app-pub-3940256099942544/5224354917";
   var ADMOB_REWARD_AD_UNIT_IOS     = "ca-app-pub-3940256099942544/1712485313";
 
@@ -4107,7 +4107,7 @@
     if (!AdMobPlugin || !adsAllowed() || rewardAdLoading || rewardAdReady || navigator.onLine===false) return;
     rewardAdReady = false;
     rewardAdLoading = true;
-    AdMobPlugin.prepareRewardVideoAd({ adId: rewardAdUnitId() }).catch(function(){
+    AdMobPlugin.prepareRewardVideoAd({ adId: rewardAdUnitId(), isTesting: !!window.Capacitor.DEBUG }).catch(function(){
       rewardAdLoading = false; onAdAvailabilityChange();
     });
   }
