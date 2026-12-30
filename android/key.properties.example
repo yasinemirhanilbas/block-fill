@@ -1,0 +1,7 @@
+# Copy this file to android/key.properties and fill it in. key.properties is ignored by git:
+# never commit it. Keep the key itself outside the repo folder, with a backup.
+# Write the full path (~ does not work) and double any backslash in a password (\\).
+storeFile=/full/path/to/overbricks-upload.jks
+storePassword=YOUR_PASSWORD
+keyAlias=upload
+keyPassword=YOUR_PASSWORD

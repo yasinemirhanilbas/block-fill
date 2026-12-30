@@ -1,12 +1,13 @@
 {
   "name": "block-fill",
   "version": "1.0.0",
-  "description": "Block Fill mobile puzzle game",
+  "description": "OverBricks mobile puzzle game",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "sync": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});fs.copyFileSync('index.html','www/index.html')\"",
-    "cap:sync": "npm run sync && npx cap sync"
+    "cap:sync": "npm run sync && npx cap sync",
+    "release:check": "node scripts/release-check.js"
   },
   "keywords": [],
   "author": "",
@@ -14,15 +15,15 @@
   "type": "commonjs",
   "dependencies": {
     "@capacitor-community/admob": "^8.0.0",
-    "@capacitor/android": "^8.4.2",
+    "@capacitor/android": "~8.4.3",
     "@capacitor/app": "^8.1.1",
-    "@capacitor/core": "^8.4.2",
+    "@capacitor/core": "~8.4.3",
     "@capacitor/haptics": "^8.0.2",
-    "@capacitor/ios": "^8.4.2",
+    "@capacitor/ios": "~8.4.3",
     "@capacitor/preferences": "^8.0.2"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^8.4.2"
+    "@capacitor/cli": "~8.4.3"
   }
 }

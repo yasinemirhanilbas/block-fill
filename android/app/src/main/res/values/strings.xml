@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Block Fill</string>
-    <string name="title_activity_main">Block Fill</string>
+    <string name="app_name">OverBricks</string>
+    <string name="title_activity_main">OverBricks</string>
     <string name="package_name">com.blockfill.game</string>
     <string name="custom_url_scheme">com.blockfill.game</string>
     <!-- Google's public test AdMob App ID — replace with your own from admob.google.com before publishing -->
