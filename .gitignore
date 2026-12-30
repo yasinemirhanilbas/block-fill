@@ -5,11 +5,17 @@ android/build/
 android/app/build/
 android/captures/
 android/.idea/
-android/*.jks
-android/*.keystore
 ios/App/Pods/
 ios/App/output/
 .DS_Store
+
+# Signing keys and passwords: never commit these
+android/key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
 
 # Generated copies of index.html — index.html is the single source of truth,
 # regenerate these with `npm run cap:sync` (CI should run this before building).
