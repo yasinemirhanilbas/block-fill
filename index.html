@@ -22,7 +22,6 @@
     --crystal:#8fe0ab;
     --crystal-dim:#4f9c6c;
     --on-crystal:#0d2413;
-    --logo-crystal:#8fe0ab; /* crystal in the home logo's red "O": same in both themes */
     --cell-rim:rgba(255,255,255,.06);
     --cell-empty:color-mix(in srgb, var(--bg-raised) 45%, var(--bg-well));
     --danger:#f0435f;
@@ -35,7 +34,9 @@
     --gem-6:#a855e8; /* amethyst*/
     --gem-7:#e8478f; /* rose quartz */
 
-    /* the app icon's green plus, used by the loaders */
+    --icon-shadow:#08061080;
+
+    /* the app icon's green plus, used by the logo and the loaders */
     --plus-light:#adff94;
     --plus:#1ce675;
     --plus-dark:#00994f;
@@ -60,6 +61,7 @@
     --ink:#1c1d22;
     --ink-dim:#6c6d78;
     --ink-faint:#a3a4ac;
+    --icon-shadow:#24163533;
     --crystal:#2f8a56;
     --crystal-dim:#1f6640;
     --cell-rim:rgba(0,0,0,.05);
@@ -164,34 +166,26 @@
   }
 
   .icon-btn{
-    width:38px; height:38px; flex:none;
+    position:relative; width:42px; height:42px; flex:none;
     display:flex; align-items:center; justify-content:center;
-    background:var(--bg-raised); color:var(--ink);
-    border:1px solid color-mix(in srgb, var(--crystal) 22%, var(--bg-raised));
-    border-radius:10px; cursor:pointer; font-size:16px;
-    transition:transform .08s ease, background .15s ease;
+    background:none; color:var(--ink); border:none; border-radius:14px; padding:0; cursor:pointer;
+    transition:transform .08s ease;
   }
-  .icon-btn:hover{ background:color-mix(in srgb, var(--crystal) 10%, var(--bg-raised)); }
   .icon-btn:active{ transform:scale(.94); }
-  .icon-btn svg{ width:18px; height:18px; }
 
   /* ---------- home screen ---------- */
-  .home-topbar{ display:flex; justify-content:space-between; align-items:center; }
-  .home-topbar-left{ display:flex; align-items:center; gap:8px; }
+  .home-topbar{ display:flex; justify-content:space-between; align-items:center; height:47px; }
+  .home-topbar-left{ display:flex; align-items:center; gap:5px; }
+  .home-topbar-left svg{ width:36px; height:36px; filter:drop-shadow(0 2px 0 var(--icon-shadow)); }
   .home-crystal{
     display:flex; align-items:center; gap:6px;
     color:var(--crystal); font:800 21px/1 var(--font-display);
     font-variant-numeric:tabular-nums;
   }
-  .home-crystal svg{ width:16px; height:16px; }
-  .home-title{
-    text-align:center; font:800 26px/1.2 var(--font-display);
-    margin:8px 0 2px; letter-spacing:.01em; text-wrap:balance;
-    text-transform:uppercase;
-    background:linear-gradient(135deg, var(--ink), var(--crystal) 130%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 0 24px color-mix(in srgb, var(--crystal) 35%, transparent);
-  }
+  .home-crystal svg{ width:26px; height:26px; filter:drop-shadow(0 1px 0 var(--icon-shadow)); }
+  .home-title{ display:flex; justify-content:center; margin:4px 0 -9px; }
+  .home-title svg{ display:block; max-width:100%; max-height:clamp(84px, 15vh, 120px); overflow:visible; filter:drop-shadow(0 2px 0 var(--icon-shadow)); }
+  .home-title text{ font-family:var(--font-display); font-weight:900; letter-spacing:1px; text-anchor:middle; paint-order:stroke fill; }
   .home-tagline{
     text-align:center; margin:0 0 10px;
     font:700 11px/1 var(--font-display); letter-spacing:.16em; text-transform:uppercase;
@@ -206,33 +200,15 @@
     font:700 16px/1 var(--font-display); letter-spacing:.01em;
     transition:transform .08s ease, background .15s ease;
   }
-  .menu-card .menu-icon{
-    font-size:20px; flex:none;
-    width:42px; height:42px;
-    display:flex; align-items:center; justify-content:center;
-    border-radius:12px; color:#fff;
-    position:relative;
-    box-shadow:
-      0 5px 10px -4px rgba(0,0,0,.6),
-      inset 0 2px 0 rgba(255,255,255,.4),
-      inset 0 -4px 0 rgba(0,0,0,.26),
-      inset 0 0 0 1px rgba(0,0,0,.25);
-  }
-  .menu-card .menu-icon::before{
-    content:""; position:absolute; pointer-events:none;
-    left:14%; top:10%; width:40%; height:11%;
-    border-radius:999px; background:rgba(255,255,255,.55);
-  }
-  .menu-card .menu-icon svg{ width:22px; height:22px; position:relative; filter:drop-shadow(0 1px 0 rgba(0,0,0,.28)); }
-  #menu-endless .menu-icon{ background:linear-gradient(160deg, color-mix(in srgb, var(--gem-6) 70%, white 30%), var(--gem-6) 50%, color-mix(in srgb, var(--gem-6) 60%, black)); }
-  #menu-daily .menu-icon{ background:linear-gradient(160deg, color-mix(in srgb, var(--gem-1) 70%, white 30%), var(--gem-1) 50%, color-mix(in srgb, var(--gem-1) 60%, black)); }
-  #menu-timeattack .menu-icon{ background:linear-gradient(160deg, color-mix(in srgb, var(--gem-2) 70%, white 30%), var(--gem-2) 50%, color-mix(in srgb, var(--gem-2) 60%, black)); }
-  #menu-earn .menu-icon{ background:linear-gradient(160deg, color-mix(in srgb, var(--crystal) 70%, white 30%), var(--crystal) 50%, var(--crystal-dim)); color:var(--on-crystal); }
-  #menu-earn .menu-icon svg{ filter:none; }
+  .menu-card .menu-icon{ flex:none; width:50px; height:50px; }
+  .menu-card .menu-icon svg{ display:block; width:100%; height:100%; filter:drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
+  #menu-earn .menu-icon svg{ width:88%; height:88%; margin:6%; filter:drop-shadow(0 1px 0 var(--icon-shadow)); }
   .menu-card .menu-badge{
-    margin-left:auto; font:700 10px/1 var(--font-display);
+    display:flex; align-items:center; gap:5px; margin-left:auto; font:700 10px/1 var(--font-display);
     color:var(--crystal); letter-spacing:.05em; text-transform:uppercase;
   }
+  .menu-badge:empty{ display:none; }
+  .streak-status svg, .menu-badge svg{ width:18px; height:18px; flex:none; }
   .menu-card-body{ display:flex; flex-direction:column; gap:3px; flex:1; min-width:0; text-align:left; }
   .menu-card-title-row{ display:flex; align-items:center; gap:8px; }
   .menu-card-title-row .menu-badge{ font-size:9.5px; }
@@ -250,6 +226,7 @@
   .menu-earn-title{ flex:1; }
 
   .streak-status{
+    display:flex; align-items:center; gap:5px;
     flex:none; text-align:left; font:800 11px/1.3 var(--font-display);
     letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;
   }
@@ -259,17 +236,24 @@
   /* ---------- in-game top bar ---------- */
   .game-topbar{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; }
   .game-topbar > .topbar-actions:last-child{ justify-self:end; }
-  .game-mode-label{ font:700 12.5px/1 var(--font-display); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim); }
+  .game-topbar .icon-btn{ margin-bottom:5px; }
+  .game-topbar .icon-btn svg{ width:35px; height:35px; }
+  .game-topbar svg, .shop-icon svg{ filter:drop-shadow(0 1px 0 #20122a40); }
+  /* the dark outline needs a thin light edge on the dark theme */
+  :root:not(.light-theme) .home-topbar-left svg, :root:not(.light-theme) .game-topbar svg,
+  :root:not(.light-theme) .shop-icon svg{ filter:drop-shadow(0 0 .65px #c9c1ee99) drop-shadow(0 2px 0 #0a051999); }
+  .game-mode-label{ display:flex; align-items:center; justify-content:center; gap:5px; font:700 12.5px/1 var(--font-display); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim); }
+  .game-mode-label svg{ width:24px; height:24px; flex:none; }
   .topbar-actions{ display:flex; gap:8px; }
   .pause-actions .btn, .stuck-actions .btn{ display:flex; align-items:center; justify-content:center; gap:8px; }
-  .pause-actions .btn svg, .stuck-actions .btn svg{ width:18px; height:18px; flex:none; }
-  .ad-icon-btn{ position:relative; color:var(--crystal); background:color-mix(in srgb, var(--crystal) 14%, var(--bg-raised)); }
+  .pause-actions .btn svg{ width:27px; height:27px; flex:none; }
+  .stuck-actions .btn svg{ width:26px; height:26px; flex:none; }
   .ad-icon-plus{
     position:absolute; top:-4px; right:-4px;
     width:15px; height:15px; border-radius:50%;
     background:var(--crystal); color:var(--on-crystal);
     font:800 11px/15px var(--font-display); text-align:center;
-    box-shadow:0 0 0 2px var(--bg-panel);
+    box-shadow:0 0 0 2px var(--contour);
   }
 
   header.hud{
@@ -319,7 +303,7 @@
     font:700 12px/1 var(--font-display);
     color:var(--ink-dim); letter-spacing:.02em; margin-top:-6px;
   }
-  .daily-target svg{ width:13px; height:13px; flex:none; }
+  .daily-target svg{ width:24px; height:24px; flex:none; }
   .daily-target b{ color:var(--crystal); }
 
   .timeattack-timer{
@@ -329,14 +313,13 @@
     font-variant-numeric:tabular-nums;
     transition:color .15s ease;
   }
-  .timeattack-timer svg{ width:18px; height:18px; flex:none; }
+  .timeattack-timer svg{ width:29px; height:29px; flex:none; }
   .timeattack-timer.low-time{
     color:var(--danger);
     font-size:27px;
     text-shadow:0 0 16px color-mix(in srgb, var(--danger) 55%, transparent);
     animation:timerPulse .8s ease-in-out infinite;
   }
-  .timeattack-timer.low-time svg{ width:23px; height:23px; }
 
   @keyframes timerPulse{
     0%,100%{ transform:scale(1); } 50%{ transform:scale(1.14); }
@@ -458,29 +441,20 @@
     100%{ opacity:0; transform:translate(var(--px),var(--py)) rotate(var(--rot)) scale(.6); }
   }
   .fly-crystal{
-    position:fixed; left:0; top:0;
-    width:16px; height:16px;
-    color:var(--crystal);
-    pointer-events:none;
-    z-index:60;
-    animation:flyToCounter .55s cubic-bezier(.3,.1,.3,1) forwards;
+    position:fixed; width:27px; height:27px; margin:-13px 0 0 -13px; z-index:60; pointer-events:none;
+    opacity:0; filter:drop-shadow(0 2px 0 #24163030);
   }
-  @keyframes flyToCounter{
-    0%{ transform:translate(var(--fx0),var(--fy0)) translate(-50%,-50%) scale(1); opacity:1; }
-    100%{ transform:translate(var(--fx1),var(--fy1)) translate(-50%,-50%) scale(.4); opacity:0; }
-  }
+  .fly-crystal svg, .crystal-glint svg{ display:block; width:100%; height:100%; }
   .crystal-bump{ animation:crystalBump .3s ease; }
-  /* sparkle on the counter crystal's corner when a flying crystal lands */
+  /* sparkle on the counter crystal's corner when the flying crystals land */
   .crystal-glint{
-    position:fixed; z-index:60; width:16px; height:16px; margin:-8px 0 0 -8px; pointer-events:none;
-    animation:crystalGlint .55s ease-out forwards;
+    position:fixed; width:27px; height:27px; margin:-13px 0 0 -13px; z-index:60; pointer-events:none;
+    filter:drop-shadow(0 2px 0 #24163030); animation:crystalGlint .67s linear both;
   }
-  .crystal-glint svg{ width:100%; height:100%; display:block; overflow:visible; }
-  .crystal-glint.small{ width:9px; height:9px; margin:-4.5px 0 0 -4.5px; animation-delay:.12s; }
   @keyframes crystalGlint{
-    0%{ opacity:0; transform:scale(0) rotate(0deg); }
-    35%{ opacity:1; transform:scale(1.25) rotate(45deg); }
-    100%{ opacity:0; transform:scale(.2) rotate(90deg); }
+    0%{ opacity:0; transform:scale(0); }
+    50%{ opacity:1; transform:scale(.83); }
+    100%{ opacity:0; transform:scale(.2); }
   }
   @keyframes crystalBump{
     0%,100%{ transform:scale(1); } 50%{ transform:scale(1.35); }
@@ -542,9 +516,11 @@
   .pc-big{ font:800 64px/1 var(--font-display); color:var(--gem-3); -webkit-text-stroke:3px var(--contour); paint-order:stroke fill; white-space:nowrap;
     text-shadow:0 4px 0 color-mix(in srgb, var(--gem-3) 55%, black), 0 9px 0 var(--contour);
     animation:pcPopIn .35s cubic-bezier(.2,1.6,.4,1) .1s both, pcFadeOut .3s ease-in 2.1s forwards; }
-  .pc-big.done{ animation:pcBigBump .35s cubic-bezier(.2,1.8,.4,1), pcFadeOut .3s ease-in 1.2s forwards; }
+  .pc-big.done{ animation:pcBigBump .35s cubic-bezier(.2,1.8,.4,1), pcBigOut .3s ease-in 1.2s forwards; }
   @keyframes pcPopIn{ 0%{ opacity:0; transform:scale(.4); } 100%{ opacity:1; transform:scale(1); } }
   @keyframes pcFadeOut{ to{ opacity:0; transform:translateY(-10px); } }
+  /* its own name: under pcFadeOut the browser keeps the clock .pc-big started, and the bonus fades too early */
+  @keyframes pcBigOut{ to{ opacity:0; transform:translateY(-10px); } }
   @keyframes pcBigBump{ 0%{ transform:scale(1.25); } 100%{ transform:scale(1); } }
   /* a line/combo float still on screen moves below the perfect-clear hero */
   .float-text.pc-pushed, .combo-float.pc-pushed{ margin-top:190px; transition:margin-top .25s ease; }
@@ -558,7 +534,7 @@
     background:linear-gradient(180deg, color-mix(in srgb, var(--record) 70%, white), var(--record));
     border:2.5px solid var(--contour); box-shadow:0 4px 0 color-mix(in srgb, var(--record) 45%, black);
     transform:translateX(-50%); animation:newBestIn 2s cubic-bezier(.2,1.6,.4,1) forwards; }
-  .newbest-banner svg{ width:18px; height:18px; color:white; }
+  .newbest-banner svg{ width:24px; height:24px; }
   @keyframes newBestIn{
     0%{ opacity:0; transform:translateX(-50%) translateY(-24px) scale(.5); } 14%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1.12); }
     24%{ transform:translateX(-50%) scale(1); } 82%{ opacity:1; transform:translateX(-50%) scale(1); } 100%{ opacity:0; transform:translateX(-50%) translateY(-12px) scale(.96); }
@@ -573,8 +549,8 @@
   .modal.summary-modal{ position:relative; padding-top:52px; gap:16px; --accent:var(--crystal); }
   .summary-modal.is-new{ --accent:var(--record); }
   .summary-medal{ position:absolute; left:50%; top:0; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%;
-    display:grid; place-items:center; color:var(--gem-3); background:var(--bg-raised); border:3px solid var(--contour); box-shadow:0 5px 0 var(--bevel); }
-  .summary-medal svg{ width:40px; height:40px; }
+    display:grid; place-items:center; background:var(--bg-raised); border:3px solid var(--contour); box-shadow:0 5px 0 var(--bevel); }
+  .summary-medal svg{ width:48px; height:48px; }
   .summary-modal.is-new .summary-medal{ box-shadow:inset 0 0 0 3px var(--record), 0 5px 0 var(--bevel), 0 0 22px color-mix(in srgb, var(--record) 40%, transparent); }
   .summary-title{ margin:0; font:800 26px/1 var(--font-display); letter-spacing:.06em; text-transform:uppercase; color:var(--ink);
     text-shadow:0 3px 0 var(--contour); }
@@ -587,7 +563,7 @@
   .summary-ribbon{ position:absolute; left:50%; top:0; transform:translate(-50%,-55%); display:none; align-items:center; gap:5px; white-space:nowrap;
     font:800 13px/1 var(--font-display); letter-spacing:.12em; color:var(--contour); padding:6px 12px; border-radius:999px;
     background:linear-gradient(180deg, color-mix(in srgb, var(--record) 70%, white), var(--record)); border:2.5px solid var(--contour); }
-  .summary-ribbon svg{ width:13px; height:13px; color:white; }
+  .summary-ribbon svg{ width:16px; height:16px; }
   .summary-modal.is-new .summary-ribbon{ display:flex; }
   .summary-modal.is-new .summary-card{ margin-top:8px; }
   .summary-label{ font:800 11px/1 var(--font-display); letter-spacing:.2em; text-transform:uppercase; color:var(--ink-dim); }
@@ -607,8 +583,8 @@
   .summary-modal .summary-note.is-muted{ font-weight:600; font-size:12.5px; color:var(--ink-faint); }
   .summary-modal.is-daily .summary-actions{ grid-template-columns:1fr; }
   .summary-actions{ display:grid; grid-template-columns:1fr 1.55fr; gap:10px; margin-top:4px; }
-  .summary-actions .btn{ display:flex; align-items:center; justify-content:center; gap:8px; height:52px; padding:0 12px; font-size:14px; letter-spacing:.06em; }
-  .summary-actions .btn svg{ width:18px; height:18px; flex:none; }
+  .summary-actions .btn{ display:flex; align-items:center; justify-content:center; gap:6px; height:52px; padding:0 5px; font-size:14px; letter-spacing:.06em; white-space:nowrap; }
+  .summary-actions .btn svg{ width:25px; height:25px; flex:none; }
   .modal .summary-actions .summary-home{ background:var(--bg-raised); color:var(--ink); border:2.5px solid var(--contour); box-shadow:0 5px 0 var(--bevel); }
   .modal .summary-actions .summary-home:active{ box-shadow:0 1px 0 var(--bevel); transform:translateY(3px); }
   .modal .summary-actions .primary:active{ transform:translateY(3px); }
@@ -714,7 +690,7 @@
   /* the piece in the hand, at board size: the outer box follows the finger, the inner one grows */
   .drag-piece{ position:fixed; left:0; top:0; z-index:50; pointer-events:none; opacity:.85; will-change:transform; }
   .drag-piece-in{ display:grid; transform-origin:0 0; }
-  .drag-piece .tray-special svg{ width:58%; height:58%; }
+  .drag-piece .tray-special svg, .coach-ghost .tray-special svg{ width:76%; height:76%; }
   .tray-block{
     position:relative;
     border-radius:5px;
@@ -732,7 +708,7 @@
     font-size:16px; line-height:1;
     background:radial-gradient(circle at 35% 30%, var(--bg-raised), var(--bg-well));
   }
-  .tray-special svg{ width:17px; height:17px; }
+  .tray-special svg{ width:20px; height:20px; overflow:visible; }
   .tray-bomb{ color:var(--danger); box-shadow:0 0 0 1px color-mix(in srgb, var(--danger) 55%, transparent), 0 0 12px color-mix(in srgb, var(--danger) 45%, transparent), 0 2px 4px rgba(0,0,0,.3); }
   .tray-linebreak{ color:var(--crystal); box-shadow:0 0 0 1px color-mix(in srgb, var(--crystal) 55%, transparent), 0 0 12px color-mix(in srgb, var(--crystal) 45%, transparent), 0 2px 4px rgba(0,0,0,.3); }
 
@@ -746,13 +722,11 @@
     padding:10px 4px; cursor:pointer;
     transition:transform .08s ease, background .15s ease;
   }
-  .shop-btn .shop-icon{ font-size:17px; line-height:1; }
-  .shop-btn .shop-icon svg{ width:19px; height:19px; display:block; }
+  .shop-btn .shop-icon svg{ display:block; }
   .shop-btn:hover{ background:color-mix(in srgb, var(--crystal) 10%, var(--bg-raised)); }
   .shop-btn:active{ transform:scale(.96); }
   .shop-btn:disabled{ opacity:.4; cursor:not-allowed; }
   .shop-cost{ color:var(--crystal); font:800 14px/1 var(--font-display); font-variant-numeric:tabular-nums; display:inline-flex; align-items:center; gap:4px; }
-  .shop-cost svg{ width:10px; height:10px; }
 
   .streak{
     display:flex;
@@ -812,6 +786,8 @@
     transition:opacity .18s ease;
   }
   .overlay.show{ opacity:1; pointer-events:auto; }
+  .overlay .ic{ filter:drop-shadow(0 1px 0 #16053033); }
+  :root:not(.light-theme) .overlay .ic{ filter:drop-shadow(0 1px 0 #08031699); }
   .modal{
     width:100%; max-width:340px;
     background:var(--bg-panel);
@@ -852,13 +828,8 @@
   /* tutorial */
   .tutorial-steps{ display:flex; flex-direction:column; gap:12px; text-align:left; margin:2px 0; }
   .tutorial-step{ display:flex; align-items:center; gap:12px; }
-  .tutorial-step-icon{
-    font-size:19px; flex:none; width:38px; height:38px;
-    display:flex; align-items:center; justify-content:center;
-    border-radius:12px; background:var(--bg-raised); color:var(--crystal);
-    box-shadow:0 0 0 1px color-mix(in srgb, var(--crystal) 22%, transparent) inset;
-  }
-  .tutorial-step-icon svg{ width:19px; height:19px; }
+  .tutorial-step-icon{ flex:none; width:38px; height:38px; display:flex; align-items:center; justify-content:center; }
+  .tutorial-step-icon svg{ width:33px; height:33px; }
   .tutorial-step span:last-child{ font:600 13px/1.4 var(--font-display); color:var(--ink-dim); }
   .tutorial-page h2{ margin-bottom:14px; }
   .tutorial-dots{ display:flex; justify-content:center; gap:6px; margin:2px 0 -2px; }
@@ -871,7 +842,9 @@
   .tutorial-actions .btn{ flex:1; }
 
   /* achievements */
-  .achievements-modal h2{ display:flex; align-items:center; justify-content:center; gap:8px; }
+  .achievements-modal h2, .settings-modal h2{ display:flex; align-items:center; justify-content:center; gap:8px; }
+  .achievements-modal h2 svg, .settings-modal h2 svg{ width:30px; height:30px; }
+  .achievements-caption svg{ width:15px; height:15px; vertical-align:-3px; }
   .achievements-count{ font:700 11px/1 var(--font-display); color:var(--crystal); }
   .achievements-caption{
     margin:-8px 0 2px; text-align:center;
@@ -879,34 +852,31 @@
   }
   .achievements-list{
     display:flex; flex-direction:column; gap:8px;
-    max-height:50vh; overflow-y:auto; padding-right:2px; text-align:left;
-    -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
-            mask-image:linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+    max-height:58vh; overflow-y:auto; padding-right:2px; text-align:left;
   }
   .achievement-row{
-    display:flex; align-items:center; gap:12px; padding:10px;
+    display:flex; align-items:center; gap:8px; padding:9px 8px;
     border:1px solid color-mix(in srgb, var(--crystal) 14%, var(--bg-raised));
     background:var(--bg-raised); transition:opacity .15s ease;
   }
   .achievement-row.unlocked{ opacity:1; border-color:color-mix(in srgb, var(--crystal) 40%, var(--bg-raised)); }
   .achievement-icon{
-    width:36px; height:36px; flex:none; color:var(--ink-faint);
+    width:36px; height:36px; flex:none;
     display:flex; align-items:center; justify-content:center;
   }
-  .achievement-icon svg{ width:23px; height:23px; }
-  .achievement-row.unlocked .achievement-icon{ color:var(--crystal); }
-  .achievement-row:not(.unlocked) .achievement-icon{ opacity:.55; }
+  .achievement-icon svg{ width:32px; height:32px; }
+  .achievement-row:not(.unlocked) .achievement-icon{ opacity:.86; }
   .achievement-row:not(.unlocked) .achievement-title{ color:var(--ink-dim); }
   .achievement-row:not(.unlocked) .achievement-reward{ opacity:.7; }
-  .achievement-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .achievement-body{ display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
   .achievement-title{ font:700 14.5px/1.2 var(--font-display); color:var(--ink); }
-  .achievement-desc{ font:600 12px/1.3 var(--font-display); color:var(--ink-faint); }
+  .achievement-desc{ font:600 12px/1.3 var(--font-display); color:var(--ink-dim); }
   .achievement-reward{
     margin-left:auto; flex:none;
     display:inline-flex; align-items:center; gap:4px; font:800 14px/1 var(--font-display); color:var(--crystal);
   }
-  .achievements-list.at-end{ -webkit-mask-image:none; mask-image:none; }
-  .achievement-check{ color:var(--crystal); font-size:16px; flex:none; opacity:0; }
+  .achievement-check{ flex:none; opacity:0; }
+  .achievement-check svg{ display:block; width:18px; height:18px; }
   .achievement-row.unlocked .achievement-check{ opacity:1; }
 
   /* achievement toasts */
@@ -923,8 +893,7 @@
     padding:10px 16px; border-radius:14px;
     animation: toastIn .25s ease, toastOut .25s ease 2.6s forwards;
   }
-  .achv-toast-icon{ display:flex; color:var(--crystal); }
-  .achv-toast-icon svg{ width:21px; height:21px; }
+  .achv-toast-icon{ display:flex; }
   .achv-toast-body{ display:flex; flex-direction:column; }
   .achv-toast-label{ font:700 10.5px/1 var(--font-display); letter-spacing:.12em; text-transform:uppercase; color:var(--crystal); }
   .inline-crystal{ display:inline-flex; vertical-align:-2px; }
@@ -933,18 +902,17 @@
   @keyframes toastIn{ from{ opacity:0; transform:translateY(-10px); } to{ opacity:1; transform:translateY(0); } }
   @keyframes toastOut{ to{ opacity:0; transform:translateY(-10px); } }
 
-  /* block-loader: the glossy green plus from the app icon, spinning. Same tiles as
-     resources/icon-concepts/plus-3L-8x8.svg; the shadow turns with it but always falls down */
-  .block-loader{ width:64px; height:64px; }
+  /* block-loader: the glossy green plus from the app icon, spinning (#ob-plus); the shadow turns with it but always falls down */
+  .block-loader{ width:82px; height:82px; }
   .block-loader svg{ width:100%; height:100%; overflow:visible; }
-  .block-loader-spin{ transform-origin:50px 50px; animation:blockLoaderSpin 1.1s linear infinite; }
+  .block-loader-spin{ transform-origin:50px 50px; animation:blockLoaderSpin 1.65s linear infinite; }
   @keyframes blockLoaderSpin{ to{ transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce){ .block-loader-spin{ animation-duration:2.4s; } }
   :root.reduced-motion .block-loader-spin{ animation-duration:2.4s; }
 
   .boot-loader{
     position:fixed; inset:0; z-index:50;
-    background:var(--bg-void);
+    background:var(--bg-panel);
     display:flex; align-items:center; justify-content:center;
     transition:opacity .25s ease;
   }
@@ -955,7 +923,7 @@
   .settings-list{ display:flex; flex-direction:column; }
   .setting-row{
     display:flex; align-items:center; justify-content:space-between;
-    gap:14px; padding:12px 2px;
+    gap:8px; padding:12px 2px;
     border-bottom:1px solid color-mix(in srgb, var(--crystal) 12%, transparent);
     text-align:left;
   }
@@ -969,10 +937,12 @@
   }
   .setting-link:active .setting-label{ color:var(--crystal); }
   .setting-link:focus-visible{ outline:2px solid var(--crystal); outline-offset:-2px; }
-  .setting-go{ width:18px; height:18px; flex:none; color:var(--ink-faint); }
-  .setting-text{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .setting-go{ width:21px; height:21px; flex:none; }
+  .setting-art{ display:grid; place-items:center; flex:none; }
+  .setting-art svg{ width:25px; height:25px; }
+  .setting-text{ display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
   .setting-label{ font:700 13.5px/1.2 var(--font-display); color:var(--ink); }
-  .setting-desc{ font-size:11px; color:var(--ink-faint); line-height:1.35; }
+  .setting-desc{ font-size:11px; color:var(--ink-dim); line-height:1.35; }
   .toggle{
     position:relative; flex:none;
     width:44px; height:26px;
@@ -996,10 +966,10 @@
   .vol-steps{ flex:none; display:flex; align-items:flex-end; gap:1px; }
   .vol-step{
     width:27px; height:34px; padding:0 0 4px; border:0; background:none; cursor:pointer;
-    display:flex; align-items:flex-end; justify-content:center; color:var(--ink-faint);
+    display:flex; align-items:flex-end; justify-content:center;
   }
-  .vol-step svg{ width:23px; height:23px; margin-bottom:0; }
-  .vol-step.active svg{ color:var(--ink); }
+  .vol-step svg{ width:22px; height:22px; }
+  .vol-step:not(.active) svg{ opacity:.72; }
   .vol-bar{
     display:block; width:15px; border-radius:4px;
     background:var(--bg-raised); border:2px solid var(--contour);
@@ -1011,6 +981,17 @@
   .vol-step.filled .vol-bar{ background:var(--crystal); }
   .vol-step:focus-visible{ outline:2px solid var(--crystal); outline-offset:2px; border-radius:8px; }
 
+  @media (max-width:350px){
+    .modal{ padding-left:12px; padding-right:12px; }
+    .setting-art svg{ width:21px; height:21px; }
+    .summary-actions .btn{ font-size:12px; }
+    .achievement-row{ gap:5px; }
+    .game-mode-label{ gap:4px; font-size:11px; white-space:nowrap; }
+    .game-mode-label svg{ width:20px; height:20px; }
+    .menu-card-title-row .menu-badge{ gap:3px; font-size:9px; letter-spacing:.02em; white-space:nowrap; }
+    .menu-badge svg{ width:14px; height:14px; }
+    .menu-card-title-row{ gap:6px; white-space:nowrap; }
+  }
   @media (max-width:360px){
     .hud-value{ font-size:19px; }
     .hud-stat.center .hud-value{ font-size:27px; }
@@ -1023,17 +1004,17 @@
   .facet, .facet-sm{ clip-path:none; }      /* rounded corners instead: outline + bevel must not be clipped */
   .cabinet{ border-radius:26px; border:2.5px solid var(--contour); }
 
-  .icon-btn, .menu-card, .shop-btn, .btn{
+  .menu-card, .shop-btn, .btn{
     position:relative;
     border:2.5px solid var(--contour);
     background:linear-gradient(180deg, color-mix(in srgb, var(--bg-raised) 82%, white 18%), var(--bg-raised) 55%);
     box-shadow:0 5px 0 var(--bevel), inset 0 2px 0 rgba(255,255,255,.12);
     margin-bottom:5px;
   }
-  .icon-btn:hover, .menu-card:hover, .shop-btn:hover, .btn:hover{
+  .menu-card:hover, .shop-btn:hover, .btn:hover{
     background:linear-gradient(180deg, color-mix(in srgb, var(--bg-raised) 76%, white 24%), color-mix(in srgb, var(--crystal) 8%, var(--bg-raised)) 55%);
   }
-  .icon-btn:active, .menu-card:active, .shop-btn:active, .btn:active{
+  .menu-card:active, .shop-btn:active, .btn:active{
     transform:translateY(4px);
     box-shadow:0 1px 0 var(--bevel), inset 0 2px 0 rgba(255,255,255,.12);
   }
@@ -1046,65 +1027,17 @@
     border-color:color-mix(in srgb, var(--contour) 55%, var(--bg-well));
     color:var(--ink-dim);
   }
-  .shop-btn:disabled .shop-icon, :root.light-theme .shop-btn:disabled .shop-icon, .shop-btn:disabled .shop-cost{ color:var(--ink-dim); }
+  .shop-btn:disabled .shop-cost{ color:var(--ink-dim); }
 
-  /* icon buttons + icon sizes for the outlined sticker icons */
-  .icon-btn{ width:42px; height:42px; border-radius:14px; color:var(--ink); }
-  .icon-btn svg{ width:24px; height:24px; }
-  .ad-icon-btn{ color:var(--crystal); background:linear-gradient(180deg, color-mix(in srgb, var(--crystal) 40%, var(--bg-raised)), color-mix(in srgb, var(--crystal) 18%, var(--bg-raised))); }
-  .ad-icon-plus{ box-shadow:0 0 0 2px var(--contour); }
-  .home-crystal svg{ width:22px; height:22px; }
   .hud-value.crystal-value svg{ width:20px; height:20px; }
-  .daily-target svg{ width:15px; height:15px; }
-  .timeattack-timer svg{ width:20px; height:20px; }
-  .timeattack-timer.low-time svg{ width:25px; height:25px; }
-  .shop-btn .shop-icon svg{ width:24px; height:24px; }
-  .shop-cost svg{ width:17px; height:17px; }
-  .streak-status svg{ width:13px; height:13px; }
+  .shop-btn .shop-icon svg{ width:32px; height:32px; overflow:visible; }
+  .shop-cost svg{ width:18px; height:18px; }
   .inline-crystal svg{ width:17px; height:17px; }
-  .achv-toast-label .inline-crystal svg{ width:12px; height:12px; }
-  .achv-toast-icon svg{ width:22px; height:22px; }
-
-  /* logo: 3D block letters */
-  .home-title{
-    font-size:30px; letter-spacing:.02em;
-    background:none; -webkit-background-clip:border-box; background-clip:border-box;
-    color:var(--ink);
-    -webkit-text-stroke:1.5px var(--contour); paint-order:stroke fill;
-    text-shadow:0 2px 0 var(--crystal-dim), 0 4px 0 color-mix(in srgb, var(--crystal-dim) 60%, black), 0 7px 8px rgba(0,0,0,.4);
-  }
-  :root.light-theme .home-title{ color:var(--bg-panel); text-shadow:0 2px 0 var(--crystal), 0 4px 0 var(--crystal-dim), 0 7px 8px rgba(0,0,0,.25); }
-  /* logo: every letter is a game block, the "O" is a white ring with the crystal in it */
-  .home-title.lg-tiles, :root.light-theme .home-title.lg-tiles{
-    display:flex; flex-direction:column; align-items:center; gap:6px; margin:14px 0 6px;
-    -webkit-text-stroke:0; text-shadow:none;
-  }
-  .lg-tiles .row{ display:flex; gap:5px; }
-  .lt{
-    --tc:var(--gem-1);
-    display:grid; place-items:center; width:38px; height:42px; border-radius:10px;
-    border:2.5px solid var(--contour); box-shadow:0 4px 0 var(--contour);
-    background:linear-gradient(160deg, color-mix(in srgb, var(--tc) 68%, white 32%) 0%, var(--tc) 52%, color-mix(in srgb, var(--tc) 86%, black 14%) 100%);
-    font:800 26px/1 var(--font-display); color:white; text-shadow:none;
-    -webkit-text-stroke:2px var(--contour); paint-order:stroke fill;
-  }
-  .lt:nth-child(odd){ transform:rotate(-3deg); }
-  .lt:nth-child(even){ transform:rotate(2deg) translateY(-2px); }
-  .lt-o{ position:relative; display:block; width:32px; height:34px; color:var(--logo-crystal); }
-  .lt-o svg{ display:block; }
-  .lt-o .ic{ position:absolute; left:7.5px; top:9px; width:17px; height:17px; }
-  /* 320px phones: BRICKS is a hair wider than the panel, so both rows shrink together */
-  @media (max-width:340px){ .lg-tiles .row{ transform:scale(.94); } }
+  .achv-toast .inline-crystal svg{ width:16px; height:16px; }
+  .achv-toast-icon svg{ width:32px; height:32px; }
 
   /* menu cards + badges (no gloss pill) */
   .menu-card{ border-radius:20px; padding:12px 14px; gap:14px; }
-  .menu-card .menu-icon{
-    width:50px; height:50px; border-radius:14px; border:2.5px solid var(--contour);
-    box-shadow:inset 0 2px 0 rgba(255,255,255,.4), inset 0 -5px 0 rgba(0,0,0,.26);
-  }
-  .menu-card .menu-icon::before{ content:none; }
-  .menu-card .menu-icon svg{ width:28px; height:28px; filter:none; }
-  #menu-earn .menu-icon{ color:white; }
   .menu-earn{ background:linear-gradient(180deg, color-mix(in srgb, var(--crystal) 30%, var(--bg-raised)), var(--bg-raised) 70%); }
   .pip{ height:7px; border-radius:999px; border:1.5px solid var(--contour); }
 
@@ -1112,7 +1045,6 @@
   .well{ border-radius:20px; border:2.5px solid var(--contour); box-shadow:0 5px 0 var(--bevel), inset 0 8px 20px rgba(0,0,0,.45); margin-bottom:5px; }
   :root.light-theme .well{ box-shadow:0 5px 0 var(--bevel), inset 0 6px 14px rgba(0,0,0,.12); }
   .shop-btn{ border-radius:16px; }
-  :root.light-theme .icon-btn:not(.ad-icon-btn), :root.light-theme .shop-btn .shop-icon{ color:var(--crystal); }
   .float-text{ border:2.5px solid var(--contour); box-shadow:0 4px 0 var(--contour); }
   :root.light-theme .float-text{ background:color-mix(in srgb, var(--ink) 88%, transparent); text-shadow:none; }
 
@@ -1131,12 +1063,9 @@
   .toggle.on{ border-color:var(--contour); }
   .toggle-knob{ top:1px; left:1px; width:21px; height:21px; border:2px solid var(--contour); background:linear-gradient(180deg, white, color-mix(in srgb, white 85%, var(--ink-dim))); }
   .toggle.on .toggle-knob{ transform:translateX(20px); background:linear-gradient(180deg, white, color-mix(in srgb, white 85%, var(--ink-dim))); }
-  .tutorial-step-icon{ border-radius:14px; border:2.5px solid var(--contour); box-shadow:0 3px 0 var(--bevel); }
-  .tutorial-step-icon svg{ width:22px; height:22px; }
   .achievement-row{ border-radius:14px; border:2px solid var(--contour); box-shadow:0 3px 0 var(--bevel); margin-bottom:3px; }
   .achievement-row.unlocked{ border-color:var(--contour); }
-  .achievement-icon svg{ width:26px; height:26px; }
-  .achv-toast{ border:2.5px solid var(--contour); box-shadow:0 5px 0 var(--bevel), 0 12px 30px -10px rgba(0,0,0,.6); }
+  .achv-toast{ border:2px solid var(--contour); box-shadow:0 4px 0 var(--bevel); }
 
   @media (prefers-reduced-motion: reduce){
     .icon-btn, .menu-card, .shop-btn, .btn{ transition:none; }
@@ -1150,8 +1079,6 @@
   @media (max-height:740px){
     body{ padding:8px 10px 10px; }
     .cabinet{ padding:12px 14px 12px; gap:7px; }
-    .home-title{ margin:2px 0 0; }
-    .lt{ transform:scale(.9); }
     .home-tagline{ margin:0 0 4px; }
     .menu-card{ padding:9px 12px; }
     .menu-card .menu-icon{ width:38px; height:38px; }
@@ -1160,12 +1087,14 @@
     .tray{ min-height:86px; }
     .tray-slot{ padding:2px 3px; }
     .shop-btn{ padding:7px 4px; }
+    .shop-btn .shop-icon svg{ width:28px; height:28px; }
+    .game-topbar .icon-btn{ margin-bottom:0; }
   }
   /* first-game coach: a ghost piece and a hand show the drag, a pill says what to do.
      z-index 4 keeps it under the modal overlays (5) and the dragged piece (50). */
   .coach-ghost{ position:fixed; z-index:4; display:grid; pointer-events:none; opacity:0; transform-origin:0 0; }
-  .coach-hand{ position:fixed; z-index:4; width:46px; height:46px; margin:-6px 0 0 -20px; transform-origin:20px 6px;
-    pointer-events:none; opacity:0; filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+  /* the hand rides on the ghost: its fingertip holds the middle of the piece */
+  .coach-hand{ position:absolute; left:50%; top:50%; width:48px; height:48px; margin:-6px 0 0 -18px; filter:drop-shadow(0 2px 0 #24163044); }
   .coach-hand svg{ width:100%; height:100%; display:block; }
   /* practice replaces the score row with the step, the instruction and progress pips */
   .practice-hud{ display:flex; flex-direction:column; align-items:center; gap:7px; padding:4px 4px 8px; text-align:center; }
@@ -1184,7 +1113,7 @@
   .shop-btn.practice-hint:disabled{ opacity:1; color:var(--ink);
     border-color:color-mix(in srgb, var(--crystal) 70%, transparent);
     box-shadow:0 0 0 2px color-mix(in srgb, var(--crystal) 45%, transparent), 0 0 18px color-mix(in srgb, var(--crystal) 35%, transparent); }
-  .shop-btn.practice-hint:disabled .shop-icon, .shop-btn.practice-hint:disabled .shop-cost{ color:var(--crystal); }
+  .shop-btn.practice-hint:disabled .shop-cost{ color:var(--crystal); }
   @media (max-height:740px){
     .practice-hud{ gap:4px; padding:0 4px 2px; }
     .practice-text{ font-size:16px; }
@@ -1193,33 +1122,143 @@
     background:color-mix(in srgb, var(--crystal) 16%, var(--cell-empty)); animation:coachPulse 1.3s ease-in-out infinite; }
   @keyframes coachPulse{ 50%{ background:color-mix(in srgb, var(--crystal) 30%, var(--cell-empty)); } }
   :root.reduced-motion .cell.coach-target{ animation:none; }
+  /* the smallest phones (first iPhone SE, 320x568): the shop row fits without scrolling */
+  @media (max-height:600px){
+    body{ padding:4px 8px 6px; }
+    .cabinet{ padding:8px 12px 8px; gap:4px; }
+    .tray{ min-height:74px; }
+    .shop-btn{ padding:4px; }
+    .shop-btn .shop-icon svg{ width:22px; height:22px; }
+  }
 </style>
+
+<!-- Every icon is drawn once here and shown with <use href="#ob-...">. Hidden by size, not by
+     display:none: gradients inside a display:none element do not paint. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ob-plus-face" x2=".22" y2="1"><stop offset="0" style="stop-color:var(--plus-light)"/><stop offset="1" style="stop-color:var(--plus)"/></linearGradient>
+    <linearGradient id="ob-plus-edge" x2="0" y2="1"><stop offset="0" style="stop-color:var(--plus-light)"/><stop offset=".5" style="stop-color:var(--plus)"/><stop offset="1" style="stop-color:var(--plus-dark)"/></linearGradient>
+    <linearGradient id="ob-plus-rim" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset=".333" stop-color="#fff" stop-opacity="0.12"/><stop offset=".667" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.38"/></linearGradient>
+    <linearGradient id="ob-plus-shine" x2="1" y2=".05"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0.04"/></linearGradient>
+    <g id="ob-plus-tile"><rect width="120" height="120" rx="23" fill="url(#ob-plus-edge)"/><rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#ob-plus-face)" stroke="url(#ob-plus-rim)" stroke-width="2.4"/><path fill="url(#ob-plus-shine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/></g>
+    <g id="ob-plus-base"><rect x="-134" y="-396" width="268" height="268" rx="56"/><rect x="-396" y="-134" width="268" height="268" rx="56"/><rect x="-134" y="-134" width="268" height="268" rx="56"/><rect x="128" y="-134" width="268" height="268" rx="56"/><rect x="-134" y="128" width="268" height="268" rx="56"/></g>
+    <g id="ob-infinity" fill="none" stroke-linecap="round" transform="rotate(-12 12 12)">
+      <path id="ob-loop" d="M12 12C10 9 9 7.5 6.8 7.5a4.5 4.5 0 1 0 0 9C11 16.5 13 7.5 17.2 7.5a4.5 4.5 0 1 1 0 9C15 16.5 14 15 12 12Z"/>
+      <use href="#ob-loop" stroke="#201335" stroke-width="5.6" y=".6"/>
+      <use href="#ob-loop" stroke="#201335" stroke-width="5.5"/>
+      <use href="#ob-loop" stroke="#9540ee" stroke-width="3.5"/>
+      <use href="#ob-loop" stroke="#d18aff" stroke-width="2" y="-.65"/>
+      <path d="M3 9.2q1-2 3.5-2.3M15 7.6q2.5-1.6 4.6-.1" stroke="white"/>
+    </g>
+    <g id="ob-calendar" stroke="#27172e" stroke-width="1.4" stroke-linejoin="round">
+      <rect x="2.4" y="4.6" width="19.2" height="17.6" rx="3" fill="#bdaeda"/>
+      <rect x="2.4" y="4" width="19.2" height="16" rx="3" fill="#fff9ec"/>
+      <path fill="#ff4867" d="M2.4 9V7q0-3 3-3h13.2q3 0 3 3v2Z"/>
+      <path d="M7 2.3v3M17 2.3v3" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M7 2.3v3M17 2.3v3" stroke="#fff" stroke-linecap="round"/>
+      <path d="m8.5 14.5 2.3 2.3 4.9-5" fill="none" stroke="#e72e55" stroke-width="2.3" stroke-linecap="round"/>
+    </g>
+    <g id="ob-timer" stroke="#301d28" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M10 6V2h4v4M17 7l3-3 2 2-3 3" fill="#f68430"/>
+      <rect x="8.5" y="1" width="7" height="3" rx="1" fill="#ffcd54"/>
+      <circle cx="12" cy="13.6" r="9" fill="#ff9821"/>
+      <path d="M4.7 12a7.5 7.5 0 0 1 12-4.4" fill="none" stroke="#ffec8b"/>
+      <circle cx="12" cy="13.6" r="6.2" fill="#fff8de"/>
+      <path d="M12 8.1a5.5 5.5 0 0 1 5.5 5.5H12Z" fill="#ffae30" stroke="none"/>
+      <path d="m12 13.6 3-3" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="12" cy="13.6" r="1"/>
+    </g>
+    <g id="ob-crystal" stroke-linejoin="round">
+      <path d="M5.5 3.5h13L23 9 12 21.5 1 9Z" stroke="#192438" stroke-width="2.1" fill="#14c67e"/>
+      <path fill="#8effcc" d="M1 9l4.5-5.5h13L23 9Z"/>
+      <path fill="#00a072" d="M1 9h6l5 12.5L17 9h6L12 21.5Z"/>
+      <path fill="#52f8af" d="M7 9h10l-5 12.5Z"/>
+      <path fill="#18d994" d="M7 9l5-5.5L17 9Z"/>
+      <path fill="#effff8" d="M5.5 3.5H12L7 9Z"/>
+    </g>
+    <g stroke="#251932" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.45" id="ob-gem-play"><path fill="#39df9a" d="M1.2 9 6 3.8h12L22.8 9 12 21Z"/><path stroke="none" fill="#a2ffdb" d="M2.7 8.6 6.4 4.5h11.2l3.7 4.1Z"/><path fill="#099669" stroke="none" d="M2.7 9.4H7l5 10.4 5-10.4h4.3L12 20Z"/><path fill="white" stroke-width="1.25" d="M10 7.4v7l5.5-3.5Z"/></g>
+    <g id="ob-gear" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2h6l.8 3.2 2.1 1L25 4.6l2.5 2.6-1.6 3 1 2.2 3.1.7v5.8l-3.1.7-1 2.2 1.6 3-2.5 2.6-3.1-1.6-2.1 1L19 30h-6l-.8-3.2-2.1-1L7 27.4l-2.5-2.6 1.6-3-1-2.2-3.1-.7v-5.8l3.1-.7 1-2.2-1.6-3L7 4.6l3.1 1.6 2.1-1Z" fill="#92b6ef"/><path d="M7 8l2.8 1.1L14 7l.7-2.6h2.5" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><circle cx="16" cy="16" r="6.2" fill="#fcf8ec"/><circle cx="16" cy="16" r="3" fill="#5463af"/></g>
+    <g id="ob-cup" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6H2q0 11 10 11M22 6h8q0 11-10 11" fill="#ff9930"/><path d="M14 17h4v5l5 4H9l5-4Z" fill="#ffce37"/><path d="M7 3h18v7a9 9 0 0 1-18 0Z" fill="#ffce37"/><path transform="translate(16 10) scale(1)" d="M0-6 2-2 6-1.5 3 1.5 4 6 0 4-4 6-3 1.5-6-1.5-2-2Z" fill="#f58021" stroke="none"/><rect x="8" y="25" width="16" height="4" rx="1.6" fill="#955af1"/><path d="M9.5 6v4" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-help" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="17" r="13.5" fill="#3368ce"/><circle cx="16" cy="15" r="13" fill="#55b4ff"/><path d="M6.5 12Q8 7 12 6" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><path d="M12 12a4.1 3.7 0 1 1 6 3.2q-2 1-2 3" fill="none" stroke="white" stroke-width="3.6"/><circle cx="16" cy="23" r="1.9" fill="white" stroke="none"/></g>
+    <g id="ob-pause" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="4" width="9" height="24" rx="3.5" fill="#b576ff"/><rect x="18" y="4" width="9" height="24" rx="3.5" fill="#b576ff"/><path d="M8 13V8h2M21 13V8h2" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-endless" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(16 16) rotate(-12) scale(.92) translate(-16 -16)"><path d="M16 16C13 12 11 10 8.5 10a6 6 0 1 0 0 12C14 22 18 10 23.5 10a6 6 0 1 1 0 12C21 22 19 20 16 16Z" fill="none" stroke="#251930" stroke-width="7"/><path d="M16 16C13 12 11 10 8.5 10a6 6 0 1 0 0 12C14 22 18 10 23.5 10a6 6 0 1 1 0 12C21 22 19 20 16 16Z" fill="none" stroke="#b576ff" stroke-width="3.6"/><path d="M4.5 13q1-2 4-3M21 11l2-1" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g></g>
+    <g id="ob-gem" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12 8 5h16l6 7-14 16Z" fill="#0ab175"/><g stroke-width="0"><path d="M4 12l5-6h14l5 6Z" fill="#96ffcb"/><path d="M10 12h12l-6 14Z" fill="#40e2a0"/><path d="M10 12l6-6 6 6Z" fill="#29d996"/><path d="M9 6h7l-6 6Z" fill="white"/></g></g>
+    <g id="ob-gem-plus" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-1 4) scale(.89)"><use href="#ob-gem"/></g><circle cx="24" cy="8" r="6.6" fill="#ffcb39"/><path d="M21 8h6m-3-3v6" fill="none"/></g>
+    <g id="ob-bomb" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M18 11Q19 4 25 6" fill="none" stroke="#251930" stroke-width="4"/><path d="M18 11Q19 4 25 6" fill="none" stroke="#ffcb39" stroke-width="2"/><path d="M25 1l1.6 3.6L31 6l-4 1.6L25 12l-1.7-4.4L19 6l4.3-1.4Z" fill="#ffcb39" stroke-width="1.5"/><path d="M12 11l2-5 7 2-2 5Z" fill="#9591b7"/><circle cx="13" cy="19" r="11" fill="#393350"/><g stroke-width="0"><circle cx="12.4" cy="17.7" r="9" fill="#615e86"/></g><path d="M6 17q1-4 5-5" fill="none" stroke="white" stroke-width="2.2"/></g>
+    <g id="ob-row" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M1.4 16 10 6v5h12V6l8.6 10L22 26v-5H10v5Z" fill="#56afff"/><path d="M5 16l3-3m4 1h7" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-column" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(90 16 16)"><path d="M1.4 16 10 6v5h12V6l8.6 10L22 26v-5H10v5Z" fill="#b576ff"/><path d="M5 16l3-3m4 1h7" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g></g>
+    <g id="ob-resume" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="17.2" r="13.4" fill="#09a56a"/><circle cx="16" cy="15" r="13.3" fill="#40e2a0"/><path d="M6 12q1-5 6-6" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><path d="M12 8v15l12-7.5Z" fill="#fff6dd"/></g>
+    <g id="ob-restart" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 1.5)"><path d="M4 3l4 3A13 13 0 1 1 3 19l6-1a7 7 0 1 0 4-7l3 4H3Z" fill="#139168"/></g><path d="M4 3l4 3A13 13 0 1 1 3 19l6-1a7 7 0 1 0 4-7l3 4H3Z" fill="#40e2a0"/><path d="M13 6q6-2 11 3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-home" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 1.5)"><path d="M2 14 14 3q2-2 4 0l12 11q1 2-1 3h-2v9q0 2-3 2H8q-3 0-3-2v-9H3q-2-1-1-3Z" fill="#7136be"/></g><path d="M2 14 14 3q2-2 4 0l12 11q1 2-1 3h-2v9q0 2-3 2H8q-3 0-3-2v-9H3q-2-1-1-3Z" fill="#b673ff"/><path d="M12 28v-8a4 4 0 0 1 8 0v8Z" fill="#fff6dd"/><path d="M8 13l7-6" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-blocks" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="8.5" height="8.5" rx="2.2" fill="#56afff"/><path d="M8 8.5h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><rect x="6" y="16" width="8.5" height="8.5" rx="2.2" fill="#56afff"/><path d="M8 18.5h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><rect x="16" y="16" width="8.5" height="8.5" rx="2.2" fill="#56afff"/><path d="M18 18.5h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-fire" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M15 2Q17 10 10 15L7 9C-2 26 13 34 23 28Q32 22 24 9l-2 5Q22 6 15 2Z" fill="#ff566e"/><g stroke-width="0"><path d="M16 14Q18 19 21 21C26 31 6 32 12 21Z" fill="#ffcb39"/></g></g>
+    <g id="ob-target" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="14" cy="18" r="12" fill="#ff566e"/><circle cx="14" cy="18" r="7.5" fill="#fff6dd"/><circle cx="14" cy="18" r="3" fill="#ff566e"/><path d="M14 18 26 6" fill="none"/><path d="M20 12V7l6-6v5h5l-6 6Z" fill="#56afff"/></g>
+    <g id="ob-hopper" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="17" width="8.5" height="8.5" rx="2.2" fill="#b576ff"/><path d="M4 19.5h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><rect x="11.8" y="8" width="8.5" height="8.5" rx="2.2" fill="#ff566e"/><path d="M13.8 10.5h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><rect x="21.5" y="17" width="8.5" height="8.5" rx="2.2" fill="#ffcb39"/><path d="M23.5 19.5h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-spark" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 4Q14 15 25 17 15 18 13 30 11 19 1 17 12 15 13 4Z" fill="#ffcb39"/><path d="M25 1q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z" fill="#fff6dd" stroke-width="1.5"/></g>
+    <g id="ob-medal" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 16 4 30l12-5 12 5-4-14Z" fill="#b576ff"/><circle cx="16" cy="13" r="11.5" fill="#ffcb39"/><path transform="translate(16 13) scale(1.35)" d="M0-6 2-2 6-1.5 3 1.5 4 6 0 4-4 6-3 1.5-6-1.5-2-2Z" fill="#e47b25" stroke="none"/><path d="M8 10q1-3 4-4" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-check" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="17.2" r="13.4" fill="#15a477"/><circle cx="16" cy="15" r="13.3" fill="#40e2a0"/><path d="M6 12q1-5 6-6" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><path d="m9 15 5 5 9-10" fill="none" stroke="#251930" stroke-width="3.1"/></g>
+    <g id="ob-hand" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 27 2 17Q1 14 5 14l5 4V5q0-5 5-3 1 .5 1 3v6q4-3 5 1 4-2 5 2 4-2 4 3v3l-4 8Z" fill="#fff8e9"/><rect x="10" y="25" width="16" height="6" rx="2" fill="#b576ff"/><path d="M13 27h5" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><path d="M16 11v3M21 12v3M26 14v3" fill="none" stroke-width="1.6"/></g>
+    <g id="ob-gift" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 11C-4 11 9-8 16 11 23-8 36 11 16 11Z" fill="#ffcb39"/><rect x="4" y="13" width="24" height="16" rx="3" fill="#df3564"/><rect x="2" y="9" width="28" height="8" rx="2" fill="#ff566e"/><rect x="13" y="9" width="6" height="20" rx="1" fill="#ffcb39"/><path d="M5 12h5M15 11v3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-star-gold" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 2l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="#ffcb39"/></g>
+    <g id="ob-star-cream" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 2 20.5 11 30 12.5 23 19l1.5 10-8.5-5-9 5 2-10-7-6.5 9.5-1.5Z" fill="#fff6dd"/><path d="M8 14l5-1 2-4" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-sun" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(0 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><g transform="rotate(45 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><g transform="rotate(90 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><g transform="rotate(135 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><g transform="rotate(180 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><g transform="rotate(225 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><g transform="rotate(270 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><g transform="rotate(315 16 16)"><path d="M16 2v3" fill="none" stroke="#251930" stroke-width="3.4"/><path d="M16 2v3" fill="none" stroke="#ffcb39" stroke-width="1.8"/></g><circle cx="16" cy="16" r="8.5" fill="#ffcb39"/><path d="M11 14q1-3 4-3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-speaker" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 11h6l9-7v24l-9-7H2Z" fill="#56afff"/><path d="M5 14h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><path d="M22 11q4 5 0 10M26 7q8 9 0 18" fill="none" stroke="#251930" stroke-width="3.8"/><path d="M22 11q4 5 0 10M26 7q8 9 0 18" fill="none" stroke="#56afff" stroke-width="1.8"/></g>
+    <g id="ob-note" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 23V7l17-4v18h-4V10l-9 2v11Z" fill="#b576ff"/><circle cx="9" cy="24" r="5" fill="#b576ff"/><circle cx="22" cy="21" r="5" fill="#b576ff"/><path d="M12 8l12-2" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/></g>
+    <g id="ob-phone" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="3" width="16" height="26" rx="4" fill="#829cff"/><rect x="11" y="6" width="10" height="16" rx="2" fill="#fff6dd"/><path d="M15 25h2M4 10q-4 6 0 12M28 10q4 6 0 12" fill="none"/></g>
+    <g id="ob-motion" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 10h10M5 16h6M2 22h10" fill="none" stroke="#251930" stroke-width="3.7"/><path d="M2 10h10M5 16h6M2 22h10" fill="none" stroke="#40e2a0" stroke-width="1.6"/><circle cx="21" cy="16" r="9" fill="#40e2a0"/><path d="M19 13v6m4-6v6" fill="none"/></g>
+    <g id="ob-warning" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4q2-3 4 0l12 21q1 3-3 3H5q-4 0-3-3Z" fill="#ffcb39"/><path d="M16 11v7m0 5h.1" fill="none" stroke="#251930" stroke-width="3.5"/></g>
+    <g id="ob-shield" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 2 28 7q1 18-12 23Q3 25 4 7Z" fill="#56afff"/><path d="m10 15 4 4 8-8" fill="none" stroke="#fff6dd" stroke-width="3"/></g>
+    <g id="ob-lock" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 15V9a7 7 0 0 1 14 0v6" fill="none" stroke-width="4"/><rect x="5" y="12" width="22" height="17" rx="4" fill="#40e2a0"/><path d="M16 18v5" fill="none" stroke="#251930" stroke-width="3.5"/></g>
+    <g id="ob-mute" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 11h6l9-7v24l-9-7H2Z" fill="#56afff"/><path d="M5 14h3" fill="none" stroke="white" opacity=".8" stroke-width="1.65"/><path d="M22 13l7 7m0-7-7 7" fill="none" stroke="#251930" stroke-width="4.3"/><path d="M22 13l7 7m0-7-7 7" fill="none" stroke="#ff566e" stroke-width="2.2"/></g>
+    <g id="ob-external" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 6H5v21h21v-9" fill="none" stroke="#251930" stroke-width="5"/><path d="M13 6H5v21h21v-9" fill="none" stroke="#9db8ec" stroke-width="2.4"/><path d="M15 3h14v14l-5-5-10 10-5-5L19 7Z" fill="#56afff"/></g>
+    <g id="ob-next" stroke="#251930" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 3 24 16 10 29l-5-5 9-8-9-8Z" fill="#b576ff"/></g>
+    <linearGradient id="ob-logo-cream" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#fff9e8"/><stop offset="1" stop-color="#ffe3a7"/></linearGradient>
+    <linearGradient id="ob-logo-purple" x2="0" y2="1"><stop stop-color="#e5aaff"/><stop offset=".52" stop-color="#bd64ff"/><stop offset="1" stop-color="#8c34e9"/></linearGradient>
+    <g id="ob-plus" transform="translate(50 50) scale(.1112)"><use href="#ob-plus-base" style="fill:var(--plus-edge);stroke:#25162f;stroke-width:68"/><use href="#ob-plus-tile" transform="translate(-127 -389) scale(2.11666667)"/><use href="#ob-plus-tile" transform="translate(-389 -127) scale(2.11666667)"/><use href="#ob-plus-tile" transform="translate(-127 -127) scale(2.11666667)"/><use href="#ob-plus-tile" transform="translate(135 -127) scale(2.11666667)"/><use href="#ob-plus-tile" transform="translate(-127 135) scale(2.11666667)"/></g>
+  </defs>
+</svg>
 
 <div class="stage">
   <div class="cabinet facet" id="screen-home">
     <div class="home-topbar">
       <div class="home-topbar-left">
         <button class="icon-btn" id="home-settings" aria-label="Settings">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18.88 9.87 21.46 10.38 21.46 13.62 18.88 14.13 18.37 15.36 19.84 17.54 17.54 19.84 15.36 18.37 14.13 18.88 13.62 21.46 10.38 21.46 9.87 18.88 8.64 18.37 6.46 19.84 4.16 17.54 5.63 15.36 5.12 14.13 2.54 13.62 2.54 10.38 5.12 9.87 5.63 8.64 4.16 6.46 6.46 4.16 8.64 5.63 9.87 5.12 10.38 2.54 13.62 2.54 14.13 5.12 15.36 5.63 17.54 4.16 19.84 6.46 18.37 8.64Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gear"/></svg>
         </button>
-        <button class="icon-btn ad-icon-btn" id="home-achievements" aria-label="Achievements">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.2A3.3 3.3 0 0 0 7.6 10.5"/><path d="M17 6h2.5v1.2a3.3 3.3 0 0 1-3.1 3.3"/><path d="M12 14v3.5"/><path d="M8 20.5h8"/></svg>
+        <button class="icon-btn" id="home-achievements" aria-label="Achievements">
+          <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-cup"/></svg>
           <span class="ad-icon-plus" id="achv-badge" style="display:none">0</span>
         </button>
         <button class="icon-btn" id="home-help" aria-label="How to Play">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.7 2.5c-.7.3-1.1.9-1.1 1.6v.4"/><path d="M12 17.2h.01"/></svg>
+          <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-help"/></svg>
         </button>
       </div>
       <span class="home-crystal">
-        <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ob-crystal"/></svg>
         <span id="home-crystal-count">0</span>
       </span>
     </div>
-    <h1 class="home-title lg-tiles" aria-label="OverBricks"><span class="row" aria-hidden="true"><span class="lt" style="--tc:var(--gem-1)"><span class="lt-o"><svg width="32" height="34" viewBox="0 0 32 34"><ellipse cx="16" cy="17" rx="11" ry="11.8" fill="none" stroke="var(--contour)" stroke-width="6"/><ellipse cx="16" cy="17" rx="11" ry="11.8" fill="none" stroke="#fff" stroke-width="3.4"/></svg><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span></span><span class="lt" style="--tc:var(--gem-2)">V</span><span class="lt" style="--tc:var(--gem-4)">E</span><span class="lt" style="--tc:var(--gem-5)">R</span></span><span class="row" aria-hidden="true"><span class="lt" style="--tc:var(--gem-6)">B</span><span class="lt" style="--tc:var(--gem-7)">R</span><span class="lt" style="--tc:var(--gem-2)">I</span><span class="lt" style="--tc:var(--gem-4)">C</span><span class="lt" style="--tc:var(--gem-5)">K</span><span class="lt" style="--tc:var(--gem-1)">S</span></span></h1>
+    <h1 class="home-title" aria-label="OverBricks">
+    <svg viewBox="0 0 312 120" width="312" height="120" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="rotate(-2.5 156 60)">
+      <g>
+      <g fill="#25162f" stroke="#25162f" stroke-width="8" transform="translate(0 4)"><text x="156" y="49" textLength="169" lengthAdjust="spacingAndGlyphs" font-size="56">OVER</text></g>
+      <g fill="#25162f" stroke="#25162f" stroke-width="8" transform="translate(0 0)"><text x="156" y="49" textLength="169" lengthAdjust="spacingAndGlyphs" font-size="56">OVER</text></g>
+      <g fill="#6c416d" stroke="#6c416d" stroke-width="2.2" transform="translate(0 2)"><text x="156" y="49" textLength="169" lengthAdjust="spacingAndGlyphs" font-size="56">OVER</text></g>
+      <g fill="url(#ob-logo-cream)" stroke="url(#ob-logo-cream)" stroke-width="2.2" transform="translate(0 0)"><text x="156" y="49" textLength="169" lengthAdjust="spacingAndGlyphs" font-size="56">OVER</text></g></g>
+      <g>
+      <g fill="#25162f" stroke="#25162f" stroke-width="8" transform="translate(0 4)"><text x="156" y="102" textLength="264" lengthAdjust="spacingAndGlyphs" font-size="65">BRICKS</text></g>
+      <g fill="#25162f" stroke="#25162f" stroke-width="8" transform="translate(0 0)"><text x="156" y="102" textLength="264" lengthAdjust="spacingAndGlyphs" font-size="65">BRICKS</text></g>
+      <g fill="#6c416d" stroke="#6c416d" stroke-width="2.2" transform="translate(0 2)"><text x="156" y="102" textLength="264" lengthAdjust="spacingAndGlyphs" font-size="65">BRICKS</text></g>
+      <g fill="url(#ob-logo-purple)" stroke="url(#ob-logo-purple)" stroke-width="2.2" transform="translate(0 0)"><text x="156" y="102" textLength="264" lengthAdjust="spacingAndGlyphs" font-size="65">BRICKS</text></g></g>
+      <g transform="translate(45 28) rotate(-12) scale(.423) translate(-50 -50)"><use href="#ob-plus-base" transform="translate(-.7 3.2) translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="46" opacity=".16"/><use href="#ob-plus-base" transform="translate(-.7 2.6) translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="14" opacity=".22"/><use href="#ob-plus"/></g>
+      <g transform="translate(267 29) rotate(10) scale(1.64) translate(-12 -12)"><use href="#ob-crystal"/></g></g>
+    </svg>
+    </h1>
     <p class="home-tagline">Every Block Counts</p>
     <button class="menu-card" id="menu-endless">
       <span class="menu-icon">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.6-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.4 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.4-5.6-4Z"/></svg>
+        <svg class="ic" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><use href="#ob-infinity"/></svg>
       </span>
       <span class="menu-card-body">
         <span class="menu-card-title">Endless Mode</span>
@@ -1228,7 +1267,7 @@
     </button>
     <button class="menu-card" id="menu-daily">
       <span class="menu-icon">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ob-calendar"/></svg>
       </span>
       <span class="menu-card-body">
         <span class="menu-card-title-row">
@@ -1240,7 +1279,7 @@
     </button>
     <button class="menu-card" id="menu-timeattack">
       <span class="menu-icon">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 2.8h4"/><path d="M12 2.8V6"/><path d="M18.3 6.8 19.8 5.3"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ob-timer"/></svg>
       </span>
       <span class="menu-card-body">
         <span class="menu-card-title">Time Attack</span>
@@ -1250,7 +1289,7 @@
     <button class="menu-card menu-earn" id="menu-earn">
       <span class="menu-earn-top">
         <span class="menu-icon">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4Z"/></svg>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ob-gem-play"/></svg>
         </span>
         <span class="menu-card-body">
           <span class="menu-card-title">Earn Crystals</span>
@@ -1266,17 +1305,16 @@
     <div class="game-topbar">
       <div class="topbar-actions">
       <button class="icon-btn" id="btn-pause" aria-label="Pause">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5v13M15 5.5v13"/></svg>
+        <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-pause"/></svg>
       </button>
       </div>
       <span class="game-mode-label" id="game-mode-label">Endless Mode</span>
       <div class="topbar-actions">
-        <button class="icon-btn ad-icon-btn" id="btn-ad-icon" aria-label="Watch ad, earn crystals">
-          <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>
-          <span class="ad-icon-plus">+</span>
+        <button class="icon-btn" id="btn-ad-icon" aria-label="Watch ad, earn crystals">
+          <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem-plus"/></svg>
         </button>
         <button class="icon-btn" id="btn-settings" aria-label="Settings">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18.88 9.87 21.46 10.38 21.46 13.62 18.88 14.13 18.37 15.36 19.84 17.54 17.54 19.84 15.36 18.37 14.13 18.88 13.62 21.46 10.38 21.46 9.87 18.88 8.64 18.37 6.46 19.84 4.16 17.54 5.63 15.36 5.12 14.13 2.54 13.62 2.54 10.38 5.12 9.87 5.63 8.64 4.16 6.46 6.46 4.16 8.64 5.63 9.87 5.12 10.38 2.54 13.62 2.54 14.13 5.12 15.36 5.63 17.54 4.16 19.84 6.46 18.37 8.64Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gear"/></svg>
         </button>
       </div>
     </div>
@@ -1293,14 +1331,14 @@
       <div class="hud-stat end">
         <span class="hud-label">Crystals</span>
         <span class="hud-value crystal-value">
-          <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>
+          <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg>
           <span id="hud-crystal">0</span>
         </span>
       </div>
     </header>
 
     <div class="daily-target" id="daily-target" style="display:none">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/></svg>
+      <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-target"/></svg>
       <span>Goal: <b id="daily-target-val"></b> pts</span>
     </div>
     <div class="practice-hud" id="practice-hud" style="display:none">
@@ -1310,7 +1348,7 @@
     </div>
 
     <div class="timeattack-timer" id="timeattack-timer" style="display:none">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 2.8h4"/><path d="M12 2.8V6"/><path d="M18.3 6.8 19.8 5.3"/></svg>
+      <svg class="ic" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><use href="#ob-timer"/></svg>
       <span id="timeattack-timer-val">1:30</span>
     </div>
 
@@ -1327,16 +1365,16 @@
 
     <div class="shop-row" id="shop-row">
       <button class="shop-btn facet-sm" id="buy-bomb">
-        <span class="shop-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="14" r="7"/><path d="M13.6 6.2l2.2 2.2-1.6 1.6-2.2-2.2Z"/><path d="M15.6 6.4c.6-1.6 1.8-2.4 3.4-2.2"/><path d="M20.6 2.2v1.2M22.4 4.8h-1.2"/><path d="M6.8 12.6a4 4 0 0 1 2.6-2.4"/></svg></span>
-        Bomb <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span>
+        <span class="shop-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-bomb"/></svg></span>
+        Bomb <span class="shop-cost">30 <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg></span>
       </button>
       <button class="shop-btn facet-sm" id="buy-row">
-        <span class="shop-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M15 7l5 5-5 5"/></svg></span>
-        Row <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span>
+        <span class="shop-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-row"/></svg></span>
+        Row <span class="shop-cost">30 <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg></span>
       </button>
       <button class="shop-btn facet-sm" id="buy-col">
-        <span class="shop-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M7 15l5 5 5-5"/></svg></span>
-        Column <span class="shop-cost">30 <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span>
+        <span class="shop-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-column"/></svg></span>
+        Column <span class="shop-cost">30 <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg></span>
       </button>
     </div>
 
@@ -1357,8 +1395,8 @@
     <p id="stuck-text-ad">None of your pieces fit. Watch an ad to keep going, once per game.</p>
     <p id="stuck-text-crystals">None of your pieces fit. Spend <span class="cost"><span id="stuck-cost">100</span> crystals</span> to keep going.</p>
     <div class="modal-actions stuck-actions">
-      <button class="btn facet-sm primary" id="btn-continue-ad"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4Z"/></svg>Watch Ad to Continue</button>
-      <button class="btn facet-sm primary" id="btn-continue"><span id="btn-continue-label">Continue · 100 crystals</span></button>
+      <button class="btn facet-sm primary" id="btn-continue-ad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ob-gem-play"/></svg>Watch Ad to Continue</button>
+      <button class="btn facet-sm primary" id="btn-continue"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg><span id="btn-continue-label">Continue · 100 crystals</span></button>
       <button class="btn facet-sm ghost" id="btn-giveup">Give Up</button>
     </div>
   </div>
@@ -1369,19 +1407,19 @@
     <h2 id="pause-title">Paused</h2>
     <p id="pause-note" style="display:none"></p>
     <div class="modal-actions pause-actions">
-      <button class="btn facet-sm primary" id="btn-pause-resume"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Continue</button>
-      <button class="btn facet-sm" id="btn-pause-restart"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.5 3v4.5H14"/></svg>Restart</button>
-      <button class="btn facet-sm" id="btn-pause-home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Main Menu</button>
+      <button class="btn facet-sm primary" id="btn-pause-resume"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-resume"/></svg>Continue</button>
+      <button class="btn facet-sm" id="btn-pause-restart"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-restart"/></svg>Restart</button>
+      <button class="btn facet-sm" id="btn-pause-home"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-home"/></svg>Main Menu</button>
     </div>
   </div>
 </div>
 
 <div class="overlay" id="overlay-summary">
   <div class="modal facet-sm summary-modal" role="dialog" aria-labelledby="summary-title">
-    <div class="summary-medal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.2A3.3 3.3 0 0 0 7.6 10.5"/><path d="M17 6h2.5v1.2a3.3 3.3 0 0 1-3.1 3.3"/><path d="M12 14v3.5"/><path d="M8 20.5h8"/></svg></div>
+    <div class="summary-medal"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-cup"/></svg></div>
     <h2 class="summary-title" id="summary-title">Game Over</h2>
     <div class="summary-card">
-      <span class="summary-ribbon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8Z"/></svg>NEW BEST!<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8Z"/></svg></span>
+      <span class="summary-ribbon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-star-gold"/></svg>NEW BEST!<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-star-gold"/></svg></span>
       <span class="summary-label">Score</span>
       <span class="summary-score" id="summary-score">0</span>
       <div class="summary-best-row" id="summary-best-row"><span id="summary-best-label">Best</span><b id="summary-best-val">0</b></div>
@@ -1390,8 +1428,8 @@
     </div>
     <p class="summary-note" id="summary-note" style="display:none"></p>
     <div class="summary-actions">
-      <button class="btn facet-sm summary-home" id="btn-summary-home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span id="btn-summary-home-label">Home</span></button>
-      <button class="btn facet-sm primary" id="btn-summary-again"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.5 3v4.5H14"/></svg>Play Again</button>
+      <button class="btn facet-sm summary-home" id="btn-summary-home"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-home"/></svg><span id="btn-summary-home-label">Home</span></button>
+      <button class="btn facet-sm primary" id="btn-summary-again"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-restart"/></svg>Play Again</button>
     </div>
   </div>
 </div>
@@ -1401,21 +1439,10 @@
     <h2>Playing Ad</h2>
     <div class="ad-sim">
       <div class="block-loader">
-        <svg viewBox="0 0 100 100">
-          <defs>
-            <linearGradient id="adPlusFace" x2=".22" y2="1"><stop offset="0" style="stop-color:var(--plus-light)"/><stop offset="1" style="stop-color:var(--plus)"/></linearGradient>
-            <linearGradient id="adPlusEdge" x2="0" y2="1"><stop offset="0" style="stop-color:var(--plus-light)"/><stop offset=".5" style="stop-color:var(--plus)"/><stop offset="1" style="stop-color:var(--plus-dark)"/></linearGradient>
-            <linearGradient id="adPlusRim" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset=".333" stop-color="#fff" stop-opacity="0.12"/><stop offset=".667" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.38"/></linearGradient>
-            <linearGradient id="adPlusShine" x2="1" y2=".05"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0.04"/></linearGradient>
-            <g id="adPlusTile"><rect width="120" height="120" rx="23" fill="url(#adPlusEdge)"/><rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#adPlusFace)" stroke="url(#adPlusRim)" stroke-width="2.4"/><path fill="url(#adPlusShine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/></g>
-            <g id="adPlusBase"><rect x="-134" y="-396" width="268" height="268" rx="56"/><rect x="-396" y="-134" width="268" height="268" rx="56"/><rect x="-134" y="-134" width="268" height="268" rx="56"/><rect x="128" y="-134" width="268" height="268" rx="56"/><rect x="-134" y="128" width="268" height="268" rx="56"/></g>
-          </defs>
-          <g transform="translate(-.7 3.2)"><g class="block-loader-spin"><use href="#adPlusBase" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="46" stroke-linejoin="round" opacity="0.16"/></g></g>
-          <g transform="translate(-.7 2.6)"><g class="block-loader-spin"><use href="#adPlusBase" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="14" stroke-linejoin="round" opacity="0.22"/></g></g>
-          <g class="block-loader-spin"><g transform="translate(50 50) scale(.1112)">
-            <use href="#adPlusBase" style="fill:var(--plus-edge)"/>
-            <use href="#adPlusTile" transform="translate(-127 -389) scale(2.11666667)"/><use href="#adPlusTile" transform="translate(-389 -127) scale(2.11666667)"/><use href="#adPlusTile" transform="translate(-127 -127) scale(2.11666667)"/><use href="#adPlusTile" transform="translate(135 -127) scale(2.11666667)"/><use href="#adPlusTile" transform="translate(-127 135) scale(2.11666667)"/>
-          </g></g>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <g transform="translate(-.7 3.2)"><g class="block-loader-spin"><use href="#ob-plus-base" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="46" stroke-linejoin="round" opacity="0.16"/></g></g>
+          <g transform="translate(-.7 2.6)"><g class="block-loader-spin"><use href="#ob-plus-base" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="14" stroke-linejoin="round" opacity="0.22"/></g></g>
+          <g class="block-loader-spin"><use href="#ob-plus"/></g>
         </svg>
       </div>
       <p id="ad-countdown">Simulation · 5</p>
@@ -1425,9 +1452,10 @@
 
 <div class="overlay" id="overlay-settings">
   <div class="modal facet-sm settings-modal">
-    <h2>Settings</h2>
+    <h2><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gear"/></svg>Settings</h2>
     <div class="settings-list">
       <div class="setting-row">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-sun"/></svg></span>
         <div class="setting-text">
           <span class="setting-label">Light Mode</span>
           <span class="setting-desc">Switch from the neon-dark theme to a bright one</span>
@@ -1435,30 +1463,33 @@
         <button class="toggle" id="toggle-light-mode" role="switch" aria-checked="false"><span class="toggle-knob"></span></button>
       </div>
       <div class="setting-row">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-speaker"/></svg></span>
         <div class="setting-text">
           <span class="setting-label">Sound Effects</span>
           <span class="setting-desc">Volume of all game sounds</span>
         </div>
         <div class="vol-steps" id="sound-level" role="radiogroup" aria-label="Sound effects volume">
-          <button class="vol-step" data-level="0" role="radio" aria-label="Off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+          <button class="vol-step" data-level="0" role="radio" aria-label="Off"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-mute"/></svg></button>
           <button class="vol-step" data-level="1" role="radio" aria-label="Low"><span class="vol-bar"></span></button>
           <button class="vol-step" data-level="2" role="radio" aria-label="Medium"><span class="vol-bar"></span></button>
           <button class="vol-step" data-level="3" role="radio" aria-label="High"><span class="vol-bar"></span></button>
         </div>
       </div>
       <div class="setting-row">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-note"/></svg></span>
         <div class="setting-text">
           <span class="setting-label">Music</span>
           <span class="setting-desc">Background music volume</span>
         </div>
         <div class="vol-steps" id="music-level" role="radiogroup" aria-label="Music volume">
-          <button class="vol-step" data-level="0" role="radio" aria-label="Off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+          <button class="vol-step" data-level="0" role="radio" aria-label="Off"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-mute"/></svg></button>
           <button class="vol-step" data-level="1" role="radio" aria-label="Low"><span class="vol-bar"></span></button>
           <button class="vol-step" data-level="2" role="radio" aria-label="Medium"><span class="vol-bar"></span></button>
           <button class="vol-step" data-level="3" role="radio" aria-label="High"><span class="vol-bar"></span></button>
         </div>
       </div>
       <div class="setting-row">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-phone"/></svg></span>
         <div class="setting-text">
           <span class="setting-label">Haptic Feedback</span>
           <span class="setting-desc">Vibrate on clears and combos, where supported</span>
@@ -1466,6 +1497,7 @@
         <button class="toggle" id="toggle-haptics" role="switch" aria-checked="true"><span class="toggle-knob"></span></button>
       </div>
       <div class="setting-row">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-motion"/></svg></span>
         <div class="setting-text">
           <span class="setting-label">Reduce Motion</span>
           <span class="setting-desc">Minimize animations throughout the game</span>
@@ -1473,6 +1505,7 @@
         <button class="toggle" id="toggle-reduce-motion" role="switch" aria-checked="false"><span class="toggle-knob"></span></button>
       </div>
       <div class="setting-row">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-warning"/></svg></span>
         <div class="setting-text">
           <span class="setting-label">Clear Warnings</span>
           <span class="setting-desc">Flash the blocks about to break while dragging</span>
@@ -1480,18 +1513,20 @@
         <button class="toggle" id="toggle-clear-warning" role="switch" aria-checked="true"><span class="toggle-knob"></span></button>
       </div>
       <a class="setting-row setting-link" id="row-privacy-policy" href="#" target="_blank" rel="noopener" style="display:none">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-shield"/></svg></span>
         <span class="setting-text">
           <span class="setting-label">Privacy Policy</span>
           <span class="setting-desc">How the game handles your data</span>
         </span>
-        <svg class="setting-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        <svg class="ic setting-go" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-external"/></svg>
       </a>
       <button class="setting-row setting-link" id="row-ad-privacy" type="button" style="display:none">
+        <span class="setting-art"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-lock"/></svg></span>
         <span class="setting-text">
           <span class="setting-label">Ad Privacy Choices</span>
           <span class="setting-desc">Review or change your ad consent</span>
         </span>
-        <svg class="setting-go" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        <svg class="ic setting-go" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-next"/></svg>
       </button>
     </div>
     <div class="modal-actions">
@@ -1517,35 +1552,35 @@
     <div class="tutorial-page" data-page="0">
       <h2>Choose Your Mode</h2>
       <div class="tutorial-steps">
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.6-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.4 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.4-5.6-4Z"/></svg></span><span><b>Endless Mode</b> — play at your own pace and chase your best score. If you get stuck, watch an ad or spend crystals to keep going.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span><b>Daily Puzzle</b> — one new puzzle every day. Reach the goal to win crystals.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 2.8h4"/><path d="M12 2.8V6"/><path d="M18.3 6.8 19.8 5.3"/></svg></span><span><b>Time Attack</b> — race the clock. Score high enough for a crystal bonus, once per day.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4Z"/></svg></span><span><b>Earn Crystals</b> — watch ads for crystals. The reward grows the more days in a row you watch.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-endless"/></svg></span><span><b>Endless Mode</b> — play at your own pace and chase your best score. If you get stuck, watch an ad or spend crystals to keep going.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><use href="#ob-calendar"/></svg></span><span><b>Daily Puzzle</b> — one new puzzle every day. Reach the goal to win crystals.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1.5 -1.5 27 27" aria-hidden="true"><use href="#ob-timer"/></svg></span><span><b>Time Attack</b> — race the clock. Score high enough for a crystal bonus, once per day.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ob-gem-play"/></svg></span><span><b>Earn Crystals</b> — watch ads for crystals. The reward grows the more days in a row you watch.</span></div>
       </div>
     </div>
     <div class="tutorial-page" data-page="1" style="display:none">
       <h2>Fill the Grid</h2>
       <div class="tutorial-steps">
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.6"/></svg></span><span>Drag a piece from the tray onto the grid.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 5c.3.9 1 1.6 1.9 1.9l5 1.6-5 1.6c-.9.3-1.6 1-1.9 1.9l-1.6 5-1.6-5a3 3 0 0 0-1.9-1.9l-5-1.6 5-1.6c.9-.3 1.6-1 1.9-1.9Z"/></svg></span><span>Fill a full row or column to clear it and score.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.7 0-6.5-2.7-6.5-6.3 0-3.2 2.3-5 3.4-7.9.5 2 1.5 3.2 2.8 3.9.3-3 1.6-5.5 4-7.2-.2 2.7.7 4.5 1.9 6.1 1 1.4 1.9 3 1.9 5.1 0 3.6-3 6.3-7.5 6.3Z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.8 0-1.5 1-2.4 1.8-3.6.4.9 1 1.4 1.8 1.7.3-.9.8-1.6 1.4-2.1.3 1.2 1.6 2 1.6 4 0 1.6-1.2 2.8-3.8 2.8"/></svg></span><span>Clear lines back-to-back to build a combo multiplier.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-blocks"/></svg></span><span>Drag a piece from the tray onto the grid.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-spark"/></svg></span><span>Fill a full row or column to clear it and score.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-fire"/></svg></span><span>Clear lines back-to-back to build a combo multiplier.</span></div>
       </div>
     </div>
     <div class="tutorial-page" data-page="2" style="display:none">
       <h2>Power-Ups &amp; Shop</h2>
       <div class="tutorial-steps">
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="14" r="7"/><path d="M13.6 6.2l2.2 2.2-1.6 1.6-2.2-2.2Z"/><path d="M15.6 6.4c.6-1.6 1.8-2.4 3.4-2.2"/><path d="M20.6 2.2v1.2M22.4 4.8h-1.2"/><path d="M6.8 12.6a4 4 0 0 1 2.6-2.4"/></svg></span><span><b>Bomb</b> — destroys a 3×3 area, even filled cells.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M15 7l5 5-5 5"/></svg></span><span><b>Row Breaker</b> — clears an entire row instantly.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M7 15l5 5 5-5"/></svg></span><span><b>Column Breaker</b> — clears an entire column instantly.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span><span>Buy them with crystals in the shop, or find them as rare drops. Endless Mode only.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-bomb"/></svg></span><span><b>Bomb</b> — destroys a 3×3 area, even filled cells.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-row"/></svg></span><span><b>Row Breaker</b> — clears an entire row instantly.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-column"/></svg></span><span><b>Column Breaker</b> — clears an entire column instantly.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg></span><span>Buy them with crystals in the shop, or find them as rare drops. Endless Mode only.</span></div>
       </div>
     </div>
     <div class="tutorial-page" data-page="3" style="display:none">
       <h2>Crystals &amp; Achievements</h2>
       <div class="tutorial-steps">
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg></span><span>Earn crystals from ads, mode rewards, and achievements — spend them on power-ups or to keep an Endless run going.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.2A3.3 3.3 0 0 0 7.6 10.5"/><path d="M17 6h2.5v1.2a3.3 3.3 0 0 1-3.1 3.3"/><path d="M12 14v3.5"/><path d="M8 20.5h8"/></svg></span><span>9 achievements to complete — finishing all of them gives a bonus. Progress and rewards reset every day.</span></div>
-        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 5c.3.9 1 1.6 1.9 1.9l5 1.6-5 1.6c-.9.3-1.6 1-1.9 1.9l-1.6 5-1.6-5a3 3 0 0 0-1.9-1.9l-5-1.6 5-1.6c.9-.3 1.6-1 1.9-1.9Z"/></svg></span><span>Tap the ⚙ or trophy icons on the home screen anytime to check settings or track your progress.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg></span><span>Earn crystals from ads, mode rewards, and achievements — spend them on power-ups or to keep an Endless run going.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-cup"/></svg></span><span>9 achievements to complete — finishing all of them gives a bonus. Progress and rewards reset every day.</span></div>
+        <div class="tutorial-step"><span class="tutorial-step-icon"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gear"/></svg></span><span>Tap the gear or trophy icons on the home screen anytime to check settings or track your progress.</span></div>
       </div>
     </div>
     <div class="tutorial-dots" id="tutorial-dots">
@@ -1564,10 +1599,10 @@
 <div class="overlay" id="overlay-achievements">
   <div class="modal facet-sm achievements-modal">
     <h2>
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--crystal)"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.2A3.3 3.3 0 0 0 7.6 10.5"/><path d="M17 6h2.5v1.2a3.3 3.3 0 0 1-3.1 3.3"/><path d="M12 14v3.5"/><path d="M8 20.5h8"/></svg>
+      <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-cup"/></svg>
       Achievements <span class="achievements-count" id="achievements-count">0/0</span>
     </h2>
-    <p class="achievements-caption">Renews every day · earn <svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg> crystals for each</p>
+    <p class="achievements-caption">Renews every day · earn <svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#ob-gem"/></svg> crystals for each</p>
     <div class="achievements-list" id="achievements-list"></div>
     <div class="modal-actions">
       <button class="btn facet-sm primary" id="btn-achievements-close">Close</button>
@@ -1579,21 +1614,10 @@
 
 <div class="boot-loader" id="boot-loader" role="status" aria-label="Loading">
   <div class="block-loader">
-    <svg viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="bootPlusFace" x2=".22" y2="1"><stop offset="0" style="stop-color:var(--plus-light)"/><stop offset="1" style="stop-color:var(--plus)"/></linearGradient>
-        <linearGradient id="bootPlusEdge" x2="0" y2="1"><stop offset="0" style="stop-color:var(--plus-light)"/><stop offset=".5" style="stop-color:var(--plus)"/><stop offset="1" style="stop-color:var(--plus-dark)"/></linearGradient>
-        <linearGradient id="bootPlusRim" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset=".333" stop-color="#fff" stop-opacity="0.12"/><stop offset=".667" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.38"/></linearGradient>
-        <linearGradient id="bootPlusShine" x2="1" y2=".05"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0.04"/></linearGradient>
-        <g id="bootPlusTile"><rect width="120" height="120" rx="23" fill="url(#bootPlusEdge)"/><rect x="2" y="1.5" width="116" height="110" rx="21" fill="url(#bootPlusFace)" stroke="url(#bootPlusRim)" stroke-width="2.4"/><path fill="url(#bootPlusShine)" d="M11 22 Q13 9 27 9 L61 9 Q65 9 63 13 Q35 14 19 24 Q9 30 11 22"/></g>
-        <g id="bootPlusBase"><rect x="-134" y="-396" width="268" height="268" rx="56"/><rect x="-396" y="-134" width="268" height="268" rx="56"/><rect x="-134" y="-134" width="268" height="268" rx="56"/><rect x="128" y="-134" width="268" height="268" rx="56"/><rect x="-134" y="128" width="268" height="268" rx="56"/></g>
-      </defs>
-      <g transform="translate(-.7 3.2)"><g class="block-loader-spin"><use href="#bootPlusBase" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="46" stroke-linejoin="round" opacity="0.16"/></g></g>
-      <g transform="translate(-.7 2.6)"><g class="block-loader-spin"><use href="#bootPlusBase" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="14" stroke-linejoin="round" opacity="0.22"/></g></g>
-      <g class="block-loader-spin"><g transform="translate(50 50) scale(.1112)">
-        <use href="#bootPlusBase" style="fill:var(--plus-edge)"/>
-        <use href="#bootPlusTile" transform="translate(-127 -389) scale(2.11666667)"/><use href="#bootPlusTile" transform="translate(-389 -127) scale(2.11666667)"/><use href="#bootPlusTile" transform="translate(-127 -127) scale(2.11666667)"/><use href="#bootPlusTile" transform="translate(135 -127) scale(2.11666667)"/><use href="#bootPlusTile" transform="translate(-127 135) scale(2.11666667)"/>
-      </g></g>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <g transform="translate(-.7 3.2)"><g class="block-loader-spin"><use href="#ob-plus-base" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="46" stroke-linejoin="round" opacity="0.16"/></g></g>
+      <g transform="translate(-.7 2.6)"><g class="block-loader-spin"><use href="#ob-plus-base" transform="translate(50 50) scale(.1112)" style="fill:var(--plus-shadow);stroke:var(--plus-shadow)" stroke-width="14" stroke-linejoin="round" opacity="0.22"/></g></g>
+      <g class="block-loader-spin"><use href="#ob-plus"/></g>
     </svg>
   </div>
 </div>
@@ -2363,41 +2387,35 @@
     return true;
   }
 
-  // Thin-line SVG icon set (Style C) shared by achievements, toasts, tray pieces, and status text.
+  // The icons are drawn once, in the <defs> at the top of the page.
+  function icon(name, box){
+    return '<svg class="ic" viewBox="'+(box||"0 0 32 32")+'" aria-hidden="true"><use href="#ob-'+name+'"/></svg>';
+  }
   var ICONS = {
-    puzzle: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.6"/></svg>',
-    sparkle: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 5c.3.9 1 1.6 1.9 1.9l5 1.6-5 1.6c-.9.3-1.6 1-1.9 1.9l-1.6 5-1.6-5a3 3 0 0 0-1.9-1.9l-5-1.6 5-1.6c.9-.3 1.6-1 1.9-1.9Z"/></svg>',
-    fire: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.7 0-6.5-2.7-6.5-6.3 0-3.2 2.3-5 3.4-7.9.5 2 1.5 3.2 2.8 3.9.3-3 1.6-5.5 4-7.2-.2 2.7.7 4.5 1.9 6.1 1 1.4 1.9 3 1.9 5.1 0 3.6-3 6.3-7.5 6.3Z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.8 0-1.5 1-2.4 1.8-3.6.4.9 1 1.4 1.8 1.7.3-.9.8-1.6 1.4-2.1.3 1.2 1.6 2 1.6 4 0 1.6-1.2 2.8-3.8 2.8"/></svg>',
-    crystal: '<svg class="ic" viewBox="-1 -1 26 26" aria-hidden="true"><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="var(--contour)" stroke="var(--contour)" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 3h12l4 6-10 12.5L2 9Z" fill="currentColor"/><path d="M12 21.5 17 9h5Z" fill="var(--contour)" opacity=".5"/><path d="M14.5 3H18l4 6h-5Z" fill="var(--contour)" opacity=".3"/><path d="M12 21.5 12 9h5Z" fill="var(--contour)" opacity=".15"/><path d="M12 21.5 7 9H2Z" fill="white" opacity=".28"/><path d="M6 3h3.5L7 9H2Z" fill="white" opacity=".65"/><path d="M9.5 3h5L12 9Z" fill="white" opacity=".3"/><path d="M2 9h20M9.5 3 7 9l5 12.5L17 9l-2.5-6M9.5 3 12 9l2.5-6" fill="none" stroke="var(--contour)" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M4.6 7.4 6.3 4.6" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></svg>',
-    trophy: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4.5v1.2A3.3 3.3 0 0 0 7.6 10.5"/><path d="M17 6h2.5v1.2a3.3 3.3 0 0 1-3.1 3.3"/><path d="M12 14v3.5"/><path d="M8 20.5h8"/></svg>',
-    calendar: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>',
-    target: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/></svg>',
-    gift: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5"/><path d="M12 8v12"/><path d="M12 8C10.5 8 7.5 7.6 7.5 5.6S10.6 3.8 12 8Zm0 0c1.5 0 4.5-.4 4.5-2.4S13.4 3.8 12 8Z"/></svg>',
-    infinity: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.6-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.4 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.4-5.6-4Z"/></svg>',
-    bomb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="10.5" cy="14" r="7"/><path d="M13.6 6.2l2.2 2.2-1.6 1.6-2.2-2.2Z"/><path d="M15.6 6.4c.6-1.6 1.8-2.4 3.4-2.2"/><path d="M20.6 2.2v1.2M22.4 4.8h-1.2"/><path d="M6.8 12.6a4 4 0 0 1 2.6-2.4"/></svg>',
-    rowArrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12 20 12"/><path d="M16 8 20 12 16 16"/></svg>',
-    colArrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4 12 20"/><path d="M8 16 12 20 16 16"/></svg>',
-    badge: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.6 13.8 7 21l5-2.6 5 2.6-1.6-7.2"/><path d="M9.6 9l1.7 1.7 3.2-3.3"/></svg>'
+    blocks:icon("blocks"), row:icon("row"), column:icon("column"), fire:icon("fire"), cup:icon("cup"), target:icon("target"),
+    gem:icon("gem"), hopper:icon("hopper"), spark:icon("spark"), medal:icon("medal"), bomb:icon("bomb"), gift:icon("gift"),
+    check:icon("check"), star:icon("star-cream"), endless:icon("endless"),
+    calendar:icon("calendar", "-1.5 -1.5 27 27"), timer:icon("timer", "-1.5 -1.5 27 27")
   };
 
   var ACHIEVEMENTS = [
-    { id:"first_fill", icon:ICONS.puzzle, title:"First Fill", desc:"Place your first piece.",
+    { id:"first_fill", icon:ICONS.blocks, title:"First Fill", desc:"Place your first piece.",
       check:function(){ return stats.piecesPlaced>=1; } },
-    { id:"line_breaker", icon:ICONS.sparkle, title:"Line Breaker", desc:"Clear 8 lines today.",
+    { id:"line_breaker", icon:ICONS.row, title:"Line Breaker", desc:"Clear 8 lines today.",
       check:function(){ return stats.linesCleared>=8; } },
     { id:"combo_master", icon:ICONS.fire, title:"Combo Master", desc:"Reach a ×3 combo.",
       check:function(){ return stats.bestCombo>=3; } },
-    { id:"high_scorer", icon:ICONS.trophy, title:"Endless Ace", desc:"Reach "+fmtScore(ACE_SCORE)+" points in Endless Mode.",
+    { id:"high_scorer", icon:ICONS.cup, title:"Endless Ace", desc:"Reach "+fmtScore(ACE_SCORE)+" points in Endless Mode.",
       check:function(){ return Math.max(stats.bestScoreToday, currentMode==="endless" ? score : 0) >= ACE_SCORE; } },
     { id:"on_a_roll", icon:ICONS.target, title:"On a Roll", desc:"Earn "+fmtScore(ON_A_ROLL_POINTS)+" points today.",
       check:function(){ return stats.pointsEarned>=ON_A_ROLL_POINTS; } },
-    { id:"crystal_collector", icon:ICONS.crystal, title:"Crystal Collector", desc:"Earn "+CRYSTAL_COLLECTOR_TARGET+" crystals today.",
+    { id:"crystal_collector", icon:ICONS.gem, title:"Crystal Collector", desc:"Earn "+CRYSTAL_COLLECTOR_TARGET+" crystals today.",
       check:function(){ return stats.crystalsEarned>=CRYSTAL_COLLECTOR_TARGET; } },
-    { id:"mode_hopper", icon:ICONS.infinity, title:"Mode Hopper", desc:"Play all three modes today.",
+    { id:"mode_hopper", icon:ICONS.hopper, title:"Mode Hopper", desc:"Play all three modes today.",
       check:function(){ return HOPPER_MODES.every(function(m){ return !!stats.modesPlayed[m]; }); } },
-    { id:"clean_slate", icon:ICONS.sparkle, title:"Clean Slate", desc:"Clear the whole board today.",
+    { id:"clean_slate", icon:ICONS.spark, title:"Clean Slate", desc:"Clear the whole board today.",
       check:function(){ return stats.perfectClears>=1; } },
-    { id:"daily_champion", icon:ICONS.badge, title:"Completionist", desc:"Finish every other achievement.", reward:30,
+    { id:"daily_champion", icon:ICONS.medal, title:"Completionist", desc:"Finish every other achievement.", reward:30,
       check:function(){
         return ACHIEVEMENTS.filter(function(a){ return a.id!=="daily_champion"; })
                             .every(function(a){ return !!stats.unlocked[a.id]; });
@@ -2411,7 +2429,7 @@
     el.innerHTML =
       '<span class="achv-toast-icon">'+a.icon+'</span>'+
       '<span class="achv-toast-body">'+
-        '<span class="achv-toast-label">Achievement Unlocked · +'+(a.reward||ACHIEVEMENT_REWARD)+' <span class="inline-crystal">'+ICONS.crystal+'</span></span>'+
+        '<span class="achv-toast-label">Achievement Unlocked · +'+(a.reward||ACHIEVEMENT_REWARD)+' <span class="inline-crystal">'+ICONS.gem+'</span></span>'+
         '<span class="achv-toast-title">'+a.title+'</span>'+
       '</span>';
     layer.appendChild(el);
@@ -2469,19 +2487,13 @@
           '<span class="achievement-title">'+a.title+'</span>'+
           '<span class="achievement-desc">'+a.desc+'</span>'+
         '</span>'+
-        '<span class="achievement-reward">+'+(a.reward||ACHIEVEMENT_REWARD)+' <span class="inline-crystal">'+ICONS.crystal+'</span></span>'+
-        '<span class="achievement-check">✓</span>';
+        '<span class="achievement-reward">+'+(a.reward||ACHIEVEMENT_REWARD)+' <span class="inline-crystal">'+ICONS.gem+'</span></span>'+
+        '<span class="achievement-check">'+ICONS.check+'</span>';
       list.appendChild(row);
     });
     document.getElementById("achievements-count").textContent = unlockedCount + "/" + ACHIEVEMENTS.length;
     list.scrollTop = 0;
-    updateAchievementsFade();
   }
-  function updateAchievementsFade(){
-    var list = document.getElementById("achievements-list");
-    list.classList.toggle("at-end", list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
-  }
-  document.getElementById("achievements-list").addEventListener("scroll", updateAchievementsFade, { passive:true });
   var overlayAchievements = document.getElementById("overlay-achievements");
   function openAchievements(){ ensureToday(); overlayAchievements.classList.add("show"); renderAchievements(); }
   function closeAchievements(){ overlayAchievements.classList.remove("show"); }
@@ -2807,7 +2819,7 @@
     document.getElementById("daily-result").style.display = finished ? "flex" : "none";
     document.getElementById("btn-timeattack-replay").style.display = (currentMode==="timeattack" && finished) ? "block" : "none";
     document.getElementById("btn-daily-home").style.display = (currentMode==="daily" && finished) ? "block" : "none";
-    document.getElementById("daily-target").style.display = (currentMode==="daily" && !finished) ? "block" : "none";
+    document.getElementById("daily-target").style.display = (currentMode==="daily" && !finished) ? "flex" : "none";
     document.getElementById("daily-target-val").textContent = fmtScore(DAILY_TARGET);
     document.getElementById("timeattack-timer").style.display = (currentMode==="timeattack" && !finished) ? "flex" : "none";
     if (currentMode==="timeattack" && !finished) updateTimeattackTimerDisplay();
@@ -2844,7 +2856,6 @@
     setScoreText(document.getElementById("hud-record"), score);
     celebrateNewBest(stat);
   }
-  var NEW_BEST_SVG = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8Z"/></svg>';
   function celebrateNewBest(stat){
     var still = motionReduced();
     var layer = document.getElementById("float-layer");
@@ -2856,7 +2867,7 @@
       var b = document.createElement("div");
       b.className = "newbest-banner";
       b.setAttribute("role", "status");
-      b.innerHTML = NEW_BEST_SVG + "<span>NEW BEST!</span>" + NEW_BEST_SVG;
+      b.innerHTML = ICONS.star + "<span>NEW BEST!</span>" + ICONS.star;
       layer.appendChild(b);
       setTimeout(function(){ if (b.parentNode) b.remove(); }, still ? 1800 : 2100);
       if (!still){
@@ -2962,8 +2973,8 @@
 
     var statusEl = document.getElementById("streak-status");
     statusEl.innerHTML = firstAdAvailable
-      ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;vertical-align:-1px;margin-right:3px"><rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5"/><path d="M12 8v12"/><path d="M12 8C10.5 8 7.5 7.6 7.5 5.6S10.6 3.8 12 8Zm0 0c1.5 0 4.5-.4 4.5-2.4S13.4 3.8 12 8Z"/></svg>Daily Bonus Active'
-      : "✓ Daily Bonus Claimed";
+      ? ICONS.gift + "Daily Bonus Active"
+      : ICONS.check + "Daily Bonus Claimed";
     statusEl.className = "streak-status " + (firstAdAvailable ? "active" : "claimed");
 
     var pipsEl = document.getElementById("streak-pips");
@@ -3047,7 +3058,7 @@
         } else if (piece.kind==="linebreak-row" || piece.kind==="linebreak-col"){
           var dirCls = piece.kind==="linebreak-row" ? "tray-linebreak-row" : "tray-linebreak-col";
           b.className = "tray-block tray-special tray-linebreak "+dirCls;
-          b.innerHTML = piece.kind==="linebreak-row" ? ICONS.rowArrow : ICONS.colArrow;
+          b.innerHTML = piece.kind==="linebreak-row" ? ICONS.row : ICONS.column;
         }
         b.style.gridRow = (rc[0]+1);
         b.style.gridColumn = (rc[1]+1);
@@ -3517,56 +3528,53 @@
       setTimeout(function(){ well.classList.remove("combo-shake"); }, 450);
     }
   }
-  var GLINT_SVG = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11C1 -3 3-1 11 0 3 1 1 3 0 11-1 3-3 1-11 0-3-1-1-3 0-11Z" fill="white" stroke="var(--contour)" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  // a big + small four-point star on the counter crystal's top-right corner
+  // a sparkle on the counter crystal's top-right corner
   function glintCrystal(iconEl){
     if (!iconEl || settings.reduceMotion) return;
     var r = iconEl.getBoundingClientRect();
     if (r.width===0) return;
-    [["", 0.82, 0.12], ["small", 0.2, 0.9]].forEach(function(g){
-      var el = document.createElement("span");
-      el.className = "crystal-glint" + (g[0] ? " " + g[0] : "");
-      el.innerHTML = GLINT_SVG;
-      el.style.left = (r.left + r.width * g[1]) + "px";
-      el.style.top = (r.top + r.height * g[2]) + "px";
-      document.body.appendChild(el);
-      el.addEventListener("animationend", function(){ el.remove(); });
-      setTimeout(function(){ if (el.parentNode) el.remove(); }, 900);
-    });
+    var el = document.createElement("span");
+    el.className = "crystal-glint";
+    el.innerHTML = ICONS.spark;
+    el.style.left = (r.left + r.width/2 + 9) + "px";
+    el.style.top = (r.top + r.height/2 - 12) + "px";
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 670);
   }
+  var FLY_COUNT = 3, FLY_MS = 1000, FLY_GAP_MS = 160, FLY_LAND_MS = 1230;
   function flyCrystalToCounter(originEl){
     if (settings.reduceMotion || !originEl){ sfxCrystal(); return; }
     var gameVisible = document.getElementById("screen-game").style.display !== "none";
     var targetEl = gameVisible ? document.getElementById("hud-crystal") : document.getElementById("home-crystal-count");
     if (!targetEl) return;
-    var originRect = originEl.getBoundingClientRect();
-    var targetRect = targetEl.getBoundingClientRect();
-    if ((originRect.width===0 && originRect.height===0) || (targetRect.width===0 && targetRect.height===0)) return;
-    var fx0 = originRect.left + originRect.width/2, fy0 = originRect.top + originRect.height/2;
-    var fx1 = targetRect.left + targetRect.width/2, fy1 = targetRect.top + targetRect.height/2;
-    var el = document.createElement("span");
-    el.className = "fly-crystal";
-    el.innerHTML = ICONS.crystal;
-    el.style.setProperty("--fx0", fx0+"px"); el.style.setProperty("--fy0", fy0+"px");
-    el.style.setProperty("--fx1", fx1+"px"); el.style.setProperty("--fy1", fy1+"px");
-    document.body.appendChild(el);
-    var bumpTarget = targetEl.parentElement;
-    var landed = false;   // animationend and the fallback timer both call done(); land once
-    var done = function(){
-      if (landed) return;
-      landed = true;
+    var bumpTarget = targetEl.parentElement, goalEl = bumpTarget.querySelector("svg");
+    var originRect = originEl.getBoundingClientRect(), goalRect = goalEl.getBoundingClientRect();
+    if ((originRect.width===0 && originRect.height===0) || goalRect.width===0) return;
+    var x = goalRect.left + goalRect.width/2, y = goalRect.top + goalRect.height/2;
+    var dx = originRect.left + originRect.width/2 - x, dy = originRect.top + originRect.height/2 - y;
+    var still = motionReduced();
+    for (var i=0;i<FLY_COUNT && !still;i++){
+      var el = document.createElement("span");
+      el.className = "fly-crystal";
+      el.innerHTML = ICONS.gem;
+      el.style.left = x+"px"; el.style.top = y+"px";
+      document.body.appendChild(el);
+      if (el.animate) el.animate([
+        { transform:"translate("+dx+"px,"+dy+"px)", opacity:0 },
+        { transform:"translate("+(dx-32+i*28)+"px,"+(dy-35)+"px)", opacity:1, offset:.24 },
+        { transform:"translate("+dx*.7+"px,"+dy*.34+"px)", opacity:1, offset:.63 },
+        { transform:"scale(.5)", opacity:0 }
+      ], { duration:FLY_MS, delay:i*FLY_GAP_MS, fill:"both", easing:"ease-in-out" });
+      setTimeout(function(e){ e.remove(); }, FLY_MS + i*FLY_GAP_MS, el);
+    }
+    setTimeout(function(){
       sfxCrystal();
-      if (el.parentNode) el.remove();
-      if (bumpTarget){
-        bumpTarget.classList.remove("crystal-bump");
-        void bumpTarget.offsetWidth;
-        bumpTarget.classList.add("crystal-bump");
-        setTimeout(function(){ bumpTarget.classList.remove("crystal-bump"); }, 320);
-        glintCrystal(bumpTarget.querySelector("svg"));
-      }
-    };
-    el.addEventListener("animationend", done);
-    setTimeout(done, 650);
+      bumpTarget.classList.remove("crystal-bump");
+      void bumpTarget.offsetWidth;
+      bumpTarget.classList.add("crystal-bump");
+      setTimeout(function(){ bumpTarget.classList.remove("crystal-bump"); }, 320);
+      glintCrystal(goalEl);
+    }, still ? 0 : FLY_LAND_MS);
   }
 
   // A move is one step: the board, points, combo, save and next tray are settled before this
@@ -4276,7 +4284,7 @@
   function updateHomeDailyBadge(){
     var done = peekDailyDoneToday();
     var badge = document.getElementById("menu-daily-badge");
-    badge.textContent = done ? (done.won ? "✓ Done Today" : "Attempted Today") : "";
+    badge.innerHTML = done ? (done.won ? ICONS.check + "Done Today" : "Attempted Today") : "";
   }
   function showHome(){
     cancelDrag();
@@ -4300,11 +4308,8 @@
     if (mode==="endless") loadEndless(); else if (mode==="daily"){ loadDaily(); run = freshRun(0); } else startTimeattack();
     document.getElementById("screen-home").style.display = "none";
     document.getElementById("screen-game").style.display = "flex";
-    document.getElementById("game-mode-label").innerHTML = mode==="endless"
-      ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px"><path d="M12 12c-2-2.6-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.4 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.4-5.6-4Z"/></svg>Endless Mode'
-      : mode==="daily"
-      ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>Daily Puzzle'
-      : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px;margin-right:5px"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10"/><path d="M10 2.8h4"/><path d="M12 2.8V6"/><path d="M18.3 6.8 19.8 5.3"/></svg>Time Attack';
+    document.getElementById("game-mode-label").innerHTML = mode==="endless" ? ICONS.endless + "Endless Mode"
+      : mode==="daily" ? ICONS.calendar + "Daily Puzzle" : ICONS.timer + "Time Attack";
     renderBoard();
     if (!tray[0] && !tray[1] && !tray[2]) refillTray(); else renderTray();
     updateHud();
@@ -4414,7 +4419,6 @@
   ];
   var practice = { on:false, step:0, next:null, stats:null, timer:null };
   var coach = { on:false, timer:null, anims:[], els:null };
-  var COACH_HAND = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff" stroke="#050506" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9 11.5V4.8a1.6 1.6 0 0 1 3.2 0v5.4a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.2 0V16a6.5 6.5 0 0 1-6.5 6.5h-1.6a6 6 0 0 1-4.7-2.3l-3.3-4.2a1.7 1.7 0 0 1 2.6-2.2Z"/></svg>';
 
   function practiceSeen(){
     try{ return !!localStorage.getItem(PRACTICE_KEY); }catch(e){ return true; }
@@ -4499,8 +4503,8 @@
   function coachEls(){
     if (coach.els) return coach.els;
     var ghost=document.createElement("div"); ghost.className="coach-ghost";
-    var hand=document.createElement("div"); hand.className="coach-hand"; hand.innerHTML=COACH_HAND;
-    document.body.appendChild(ghost); document.body.appendChild(hand);
+    var hand=document.createElement("div"); hand.className="coach-hand"; hand.innerHTML=icon("hand");
+    document.body.appendChild(ghost);
     coach.els={ ghost:ghost, hand:hand };
     return coach.els;
   }
@@ -4527,13 +4531,13 @@
     clearTimeout(coach.timer);
     coach.anims.forEach(function(a){ a.cancel(); }); coach.anims=[];
     if (!coach.els) return;
-    [coach.els.ghost, coach.els.hand].forEach(function(el){ el.style.opacity=""; el.style.transform=""; });
+    coach.els.ghost.style.opacity="";
   }
   function coachStop(){
     coachHide();
     coach.on=false;
   }
-  // loops a ghost of the next target's piece from its tray slot onto its spot, with a hand on it
+  // loops a ghost of the next target's piece from its tray slot onto its spot, held by a hand
   function coachLoop(){
     coachHide();
     if (!coach.on) return;
@@ -4558,35 +4562,21 @@
     var t=cellEls[pick.r][pick.c].getBoundingClientRect(), s=slotEl.getBoundingClientRect();
     var gw=bbox.w*size+(bbox.w-1)*gap, gh=bbox.h*size+(bbox.h-1)*gap;
     els.ghost.style.left=t.left+"px"; els.ghost.style.top=t.top+"px";
-    var hx=t.left+gw/2, hy=t.top+gh+DRAG_LIFT_PX;   // where the finger is when the piece sits on its spot
-    els.hand.style.left=hx+"px"; els.hand.style.top=hy+"px";
-    var gFrom="translate("+(s.left-t.left)+"px,"+(s.top-t.top)+"px) scale("+(s.width/gw)+")", gTo="translate(0px,0px) scale(1)";
-    var hFrom="translate("+(s.left+s.width/2-hx)+"px,"+(s.top+s.height/2-hy)+"px)", hTo="translate(0px,0px)";
-    if (motionReduced()){
-      els.ghost.style.transform=gTo; els.ghost.style.opacity=".6";
-      els.hand.style.transform=hTo; els.hand.style.opacity="1";
-      return again(1500);
-    }
-    var D=2600, ease="ease-in-out";
+    els.ghost.appendChild(els.hand);
+    els.hand.style.top = piece.cells.length===1 ? "90%" : "";   // a one-block piece would vanish behind the hand
+    if (motionReduced()){ els.ghost.style.opacity="1"; return again(1500); }
+    var D=2500, from="translate("+(s.left-t.left)+"px,"+(s.top-t.top)+"px) scale("+(s.width/gw)+")";
     coach.anims=[
       els.ghost.animate([
-        { transform:gFrom, opacity:0, offset:0 },
-        { transform:gFrom, opacity:.6, offset:.14, easing:ease },
-        { transform:gTo, opacity:.6, offset:.6 },
-        { transform:gTo, opacity:.6, offset:.78 },
-        { transform:gTo, opacity:0, offset:.94 },
-        { transform:gTo, opacity:0, offset:1 }
-      ], { duration:D }),
-      els.hand.animate([
-        { transform:hFrom+" scale(1)", opacity:0, offset:0 },
-        { transform:hFrom+" scale(.86)", opacity:1, offset:.14, easing:ease },
-        { transform:hTo+" scale(.86)", opacity:1, offset:.6 },
-        { transform:hTo+" scale(1)", opacity:1, offset:.7 },
-        { transform:hTo+" scale(1)", opacity:0, offset:.9 },
-        { transform:hTo+" scale(1)", opacity:0, offset:1 }
-      ], { duration:D })
+        { transform:from, opacity:1, offset:0 },
+        { transform:"none", opacity:1, offset:.55 },
+        { transform:"none", opacity:1, offset:.8 },
+        { transform:"none", opacity:0, offset:.92 },
+        { transform:from, opacity:0, offset:1 }
+      ], { duration:D, easing:"ease-in-out" }),
+      slotEl.animate([{ opacity:.3 }, { opacity:.3 }], { duration:D })   // the piece it stands for
     ];
-    again(D+350);
+    again(D);
   }
   window.addEventListener("resize", function(){ if (coach.on) coachLoop(); });
 
